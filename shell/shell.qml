@@ -8,6 +8,7 @@ import qs.surfaces.dock
 import qs.surfaces.desktop
 import qs.surfaces.notifications
 import qs.surfaces.quicksettings
+import qs.surfaces.launcher
 import qs.style
 
 ShellRoot {
@@ -22,6 +23,7 @@ ShellRoot {
             Scrim { screen: perScreen.modelData; screenName: perScreen.modelData.name }
             QuickSettings { screen: perScreen.modelData; screenName: perScreen.modelData.name }
             Center { screen: perScreen.modelData; screenName: perScreen.modelData.name }
+            Launcher { screen: perScreen.modelData; screenName: perScreen.modelData.name }
         }
     }
     Popups { screen: Quickshell.screens[0] }
@@ -39,6 +41,16 @@ ShellRoot {
         function desktops(): string { return Desktops.currentIndex + 1 + "/" + Desktops.count; }
         function switchDesktop(n: int): void { Desktops.switchTo(n); }
         function launch(id: string): void { Apps.launch(id); }
+        function search(q: string): string { return Apps.search(q).map(r => r.kind + ":" + r.entry.id).join(" "); }
+        function probe(id: string): string {
+            const v = DesktopEntries.applications.values;
+            const e = DesktopEntries.byId(id);
+            return "total=" + v.length + " noDisplay=" + v.filter(x => x.noDisplay).length
+                + " kcm=" + v.filter(x => x.id.indexOf("kcm") >= 0).length
+                + " byId(" + id + ")=" + (e ? e.name + " nd=" + e.noDisplay : "null")
+                + " sample=" + v.slice(0, 3).map(x => x.id).join(",");
+        }
+        function apps(): string { return Apps.all.length + " apps, " + Apps.settingsPages.length + " settings pages, recent: " + Apps.recent.map(e => e.id).join(","); }
         function toggle(popup: string): void { ShellState.toggle(popup, Quickshell.screens[0].name); }
         function dnd(on: bool): void { Notifications.dnd = on; }
         function status(): string {
@@ -48,7 +60,7 @@ ShellRoot {
                 + " profile=" + Power.profileName + " battery=" + (Power.hasBattery ? Power.percent : "none")
                 + " brightness=" + (Display.brightnessAvailable ? Math.round(Display.brightness * 100) : "n/a")
                 + " nightlight=" + (Display.nightLightAvailable ? Display.nightLightEnabled : "n/a")
-                + " notifications=" + Notifications.count + " popups=" + Notifications.popups.length + " dnd=" + Notifications.dnd;
+                + " popup=" + (ShellState.popup || "none") + " notifications=" + Notifications.count + " popups=" + Notifications.popups.length + " dnd=" + Notifications.dnd;
         }
         function activate(appId: string): void {
             Windows.activateApp(Windows.apps.find(a => a.appId === appId));

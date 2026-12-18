@@ -7,6 +7,10 @@
 #   tools/dev/shell-sync.sh --start    # sync, then (re)start the dev shell unit in the VM session
 #   tools/dev/shell-sync.sh --logs     # follow the dev shell's log
 #   tools/dev/shell-sync.sh --shot F   # take a screenshot of the VM session into file F
+#   tools/dev/shell-sync.sh --install-shortcut   # Alt+F1 → launcher (dev desktop file)
+#
+# Note: live reload updates the UI, but IpcHandler functions that already existed keep their
+# old code (new ones are picked up). After changing an IPC function, use --start.
 # Host alias: ASTRA_DEV_HOST (default astra-dev, see docs/spike/00-vm-setup.md).
 set -euo pipefail
 
@@ -27,6 +31,8 @@ case "${1:-}" in
         qs -p \$HOME/astra/$entry >/dev/null && echo 'dev shell started ($entry)'" ;;
   --logs)
     ssh "$host" "journalctl --user -u astra-dev-shell -f -o cat" ;;
+  --install-shortcut)
+    ssh "$host" "$session_env; mkdir -p ~/.local/share/applications && cp ~/astra/shell/dev/astra-launcher.desktop ~/.local/share/applications/ && kbuildsycoca6 >/dev/null 2>&1; echo 'shortcut installed (may need a re-login to register)'" ;;
   --shot)
     out="${2:?file}"
     ssh "$host" "$session_env; timeout 20 spectacle -b -n -f -o /tmp/astra-shot.png >/dev/null 2>&1" && scp -q "$host:/tmp/astra-shot.png" "$out" && echo "screenshot → $out" ;;

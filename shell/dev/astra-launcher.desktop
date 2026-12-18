@@ -1,0 +1,10 @@
+# Development only: Alt+F1 opens the Astra launcher (KDE's standard launcher shortcut).
+# Installed to ~/.local/share/applications by tools/dev/shell-sync.sh --install-shortcut.
+# Production: packaged with astra-shell; the Meta key comes with Astra.Bridge (org.kde.plasmashell).
+[Desktop Entry]
+Type=Application
+Name=Astra Launcher
+Exec=sh -c 'qs -p "$HOME/astra/shell/shell.qml" ipc call astra toggle launcher'
+Icon=search
+NoDisplay=true
+X-KDE-Shortcuts=Alt+F1

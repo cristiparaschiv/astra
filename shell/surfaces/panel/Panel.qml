@@ -27,7 +27,8 @@ PanelWindow {
         PanelButton {
             icon: "search"
             label: "Applications"
-            onClicked: Apps.openSearch()
+            highlighted: ShellState.isOpen("launcher", panel.screenName)
+            onClicked: ShellState.toggle("launcher", panel.screenName)
         }
 
         // Virtual desktops (hidden when there is only one)
