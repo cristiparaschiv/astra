@@ -309,14 +309,33 @@ Requirements: consistent navigation, global search, clear descriptions, immediat
 
 **Approach:** reuse KDE configuration modules (KCMs) where they meet the design system; build Astra pages only where KDE's are inadequate for new users. In the MVP, KDE System Settings is used, themed, and reachable from quick settings.
 
-## 6.9 Application Center [P2]
+## 6.9 Software Sources and Application Center
 
-- Browse, search, install, uninstall and update apps, with descriptions, screenshots and permissions.
-- Curated collections for new users.
-- Flatpak/Flathub as the primary source.
-- Clearly distinguish applications from system components and developer tools.
+**Principle: any free software available on Linux must be installable on Astra.** The image-based design changes *how*
+software is installed, never *whether* it can be. Users should not need to know which mechanism is used; the
+Application Center (P2) hides it.
 
-**MVP:** KDE Discover, themed and configured for Flatpak-only, so users can install apps without a terminal.
+| Kind of software | Route | Updated by | MVP |
+|---|---|---|---|
+| Desktop apps (browsers, Steam, Lutris, OBS, office, media, …) | **Flatpak from Flathub** (enabled and preferred by default) | Update agent (system Flatpaks) | ✅ |
+| Software only packaged as Fedora RPMs (system tools, drivers, CLI tools) | **Layered RPM** (`rpm-ostree install`), survives updates | Update agent (switches to `rpm-ostree upgrade` on layered systems) | ✅ supported, terminal only |
+| Developer tools and environments | **Toolbx** containers with full `dnf` | The user (inside the container) | ✅ (Toolbx preinstalled) |
+| Common command-line tools many users expect | **Included in the image** (curated set) | With the OS | P2 (curated defaults) |
+
+Requirements:
+- [MVP] Flathub enabled system-wide by default and preferred over Fedora's Flatpak collection (stock Kinoite enables
+  neither Flathub nor any third-party source).
+- [MVP] Layered RPMs never stop updates (update agent fallback).
+- [MVP] Discover installs apps from Flathub; it does not manage OS updates (one OS updater, ADR-0010).
+- [P2] **Application Center:** one search over Flathub and Fedora packages; picks the route automatically (Flatpak
+  first, layered RPM when no Flatpak exists, with a clear note that a restart is needed); shows descriptions,
+  screenshots and permissions; manages installed software and updates; curated collections for new users.
+- [P2] Curated command-line tool set in the image (e.g. full vim, htop, git).
+- [P3] Developer environments managed from Astra's settings (create a toolbox with one click).
+- [Future] Gaming: controller device rules and GPU drivers (NVIDIA is outside the MVP, §10).
+
+Architecture note: Steam and Lutris are x86_64-only on Flathub (Valve does not ship Steam for ARM); the aarch64 dev
+VM cannot run them.
 
 ## 6.10 Backup and Recovery [P2]
 
@@ -502,7 +521,7 @@ The MVP is a complete, recognisable desktop delivered as an image — not a coll
 4. **Astra shell** (scope per spike decision): panel/dock, launcher, tray, notifications, quick settings, workspaces, multi-monitor.
 5. **Visual identity:** design tokens, Plasma/Qt colour scheme and style, GTK theming, icons, cursor, wallpaper, boot splash (Plymouth), login screen theme (Fedora 45 KDE uses Plasma Login Manager, not SDDM).
 6. **First-boot welcome (H2)** with layout presets.
-7. **Curated defaults:** Flathub enabled, Discover themed and Flatpak-only, sensible KWin defaults (snapping, animations), default app set.
+7. **Curated defaults:** Flathub enabled and preferred, Discover themed and Flatpak-only, sensible KWin defaults (snapping, animations), default app set. Any free software installable via Flathub, layered RPMs or Toolbx (§6.9).
 8. **Documentation:** install, switch back, recovery, known limitations, supported hardware.
 
 ## 12.2 Excluded from MVP

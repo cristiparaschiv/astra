@@ -35,7 +35,7 @@ sed -i "s/@ASTRA_VERSION@/${ASTRA_VERSION}/; s/@FEDORA_VERSION@/${FEDORA_VERSION
 # --- Services ---------------------------------------------------------------------
 # greenboot isn't enabled by preset; enabling the health check also enables the rollback
 # trigger (Also=). astra-boot-counting puts GRUB boot counting in place (see its script).
-systemctl enable greenboot-healthcheck.service astra-boot-counting.service astra-update-agent.service
+systemctl enable greenboot-healthcheck.service astra-boot-counting.service astra-update-agent.service astra-flathub.service
 
 # --- TEST ONLY (spike step 4) ---------------------------------------------------------
 # ASTRA_BREAK=1 simulates an update that breaks the desktop shell. Never for real builds.

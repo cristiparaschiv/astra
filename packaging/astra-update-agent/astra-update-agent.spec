@@ -1,5 +1,5 @@
-# Astra update agent (ARCHITECTURE §3.5). Crates are fetched from crates.io at build time for now;
-# vendoring for offline, reproducible builds is a follow-up.
+# Astra update agent (ARCHITECTURE §3.5). Dependencies are pinned by the committed Cargo.lock
+# (--locked); crates are fetched from crates.io at build time (vendoring for offline builds: follow-up).
 Name:           astra-update-agent
 Version:        0.1.0
 Release:        1%{?dist}
@@ -13,8 +13,10 @@ BuildRequires:  rust
 BuildRequires:  gcc
 BuildRequires:  systemd-rpm-macros
 Requires:       bootc
+Requires:       rpm-ostree
 Requires:       flatpak
 Requires:       greenboot
+Requires:       polkit
 
 %description
 System service on D-Bus (org.astra.Updates1): periodically downloads and stages OS image
@@ -26,17 +28,20 @@ reports rollbacks so the desktop can explain them.
 
 %build
 export CARGO_HOME=%{_builddir}/cargo-home
-cargo build --release --locked 2>/dev/null || cargo build --release
+cargo build --release --locked
 
 %install
 install -Dm755 target/release/astra-update-agent %{buildroot}%{_libexecdir}/astra/astra-update-agent
 install -Dm644 data/astra-update-agent.service %{buildroot}%{_unitdir}/astra-update-agent.service
 install -Dm644 data/org.astra.Updates1.conf %{buildroot}%{_datadir}/dbus-1/system.d/org.astra.Updates1.conf
+%{_datadir}/polkit-1/actions/org.astra.Updates1.policy
+install -Dm644 data/org.astra.Updates1.policy %{buildroot}%{_datadir}/polkit-1/actions/org.astra.Updates1.policy
 
 %files
 %{_libexecdir}/astra/astra-update-agent
 %{_unitdir}/astra-update-agent.service
 %{_datadir}/dbus-1/system.d/org.astra.Updates1.conf
+%{_datadir}/polkit-1/actions/org.astra.Updates1.policy
 
 %changelog
 * Fri Dec 18 2026 Astra <noreply@astra.invalid> - 0.1.0-1

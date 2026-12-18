@@ -1,0 +1,13 @@
+[Unit]
+Description=Astra: enable Flathub as the default app source
+After=local-fs.target
+Before=astra-update-agent.service
+ConditionPathExists=/usr/share/astra/flatpak/flathub.flatpakrepo
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/astra/setup-flathub
+
+[Install]
+WantedBy=multi-user.target

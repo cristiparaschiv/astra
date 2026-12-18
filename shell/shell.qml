@@ -56,6 +56,8 @@ ShellRoot {
         function launch(id: string): void { Apps.launch(id); }
         function pin(id: string): void { Apps.pin(id); }
         function unpin(id: string): void { Apps.unpin(id); }
+        function checkUpdates(): void { Updates.checkNow(); }
+        function ackRollback(): void { Updates.acknowledgeRollback(); }
         function pinned(): string { return Apps.pinned.join(" "); }
         function search(q: string): string { return Apps.search(q).map(r => r.kind + ":" + r.entry.id).join(" "); }
         function probe(id: string): string {

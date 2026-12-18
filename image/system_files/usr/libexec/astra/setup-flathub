@@ -1,0 +1,10 @@
+#!/bin/bash
+# Make Flathub available system-wide and preferred over Fedora's Flatpak collection (PRD §6.9:
+# "Flatpak/Flathub as the primary source"). Stock Kinoite only ships the small "fedora" remote, so
+# e.g. Steam or Lutris can't be found in Discover. Idempotent; runs at boot (astra-flathub.service).
+set -euo pipefail
+repo=/usr/share/astra/flatpak/flathub.flatpakrepo
+flatpak remote-add --system --if-not-exists flathub "$repo"
+# Higher priority wins when an app exists in several remotes (fedora defaults to 1).
+flatpak remote-modify --system --prio=10 --enable flathub
+echo "astra: Flathub enabled (priority 10)"

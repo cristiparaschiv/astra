@@ -3,6 +3,8 @@
 //! - Periodically checks for a new OS image (`bootc upgrade --check`), downloads and stages it
 //!   (`bootc upgrade`). Never reboots: the shell asks the user to "restart when convenient".
 //! - Updates Flatpak apps (system installation).
+//! - Systems with layered RPMs (`rpm-ostree install`) are upgraded with rpm-ostree instead of
+//!   bootc, which keeps the layered packages.
 //! - Skips automatic checks on metered connections.
 //! - Reports a rollback: greenboot's red.d script leaves a marker when an update fails its boot
 //!   checks; once the system runs a different (working) image, `RolledBack` is true until the
@@ -15,12 +17,40 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use tokio::process::Command;
 use tokio::sync::{mpsc, Mutex};
+use std::collections::HashMap;
+
+use zbus::message::Header;
 use zbus::object_server::SignalEmitter;
+use zbus::zvariant::Value;
 use zbus::{connection, fdo, interface, Connection};
 
 const BUS_NAME: &str = "org.astra.Updates1";
 const PATH: &str = "/org/astra/Updates1";
 const FAILED_MARKER: &str = "/var/lib/astra/update-failed.json";
+const ACTION_CHECK: &str = "org.astra.Updates1.check";
+const ACTION_ACK: &str = "org.astra.Updates1.acknowledge-rollback";
+
+/// Ask polkit whether the D-Bus caller may perform `action` (no interactive prompt).
+/// Policy (org.astra.Updates1.policy): only the active local session is allowed.
+async fn authorized(conn: &Connection, header: &Header<'_>, action: &str) -> fdo::Result<()> {
+    let sender = header.sender().ok_or_else(|| fdo::Error::AccessDenied("no sender".into()))?.to_string();
+    let mut subject_details: HashMap<&str, Value> = HashMap::new();
+    subject_details.insert("name", Value::from(sender.as_str()));
+    let details: HashMap<&str, &str> = HashMap::new();
+    let reply = conn
+        .call_method(
+            Some("org.freedesktop.PolicyKit1"),
+            "/org/freedesktop/PolicyKit1/Authority",
+            Some("org.freedesktop.PolicyKit1.Authority"),
+            "CheckAuthorization",
+            &(("system-bus-name", subject_details), action, details, 0u32, ""),
+        )
+        .await
+        .map_err(|e| fdo::Error::AccessDenied(format!("polkit: {e}")))?;
+    let (is_authorized, _challenge, _details): (bool, bool, HashMap<String, String>) =
+        reply.body().deserialize().map_err(|e| fdo::Error::AccessDenied(format!("polkit: {e}")))?;
+    if is_authorized { Ok(()) } else { Err(fdo::Error::AccessDenied(format!("not authorized: {action}"))) }
+}
 
 #[derive(Default, Clone)]
 struct State {
@@ -56,14 +86,25 @@ impl Updates {
     #[zbus(property)]
     async fn failed_version(&self) -> String { self.shared.lock().await.failed_version.clone() }
 
-    /// Check (and stage) now, even on a metered connection. Benign: allowed for local users.
-    async fn check_now(&self) -> fdo::Result<()> {
+    /// Check (and stage) now, even on a metered connection. Active local session only (polkit).
+    async fn check_now(
+        &self,
+        #[zbus(header)] header: Header<'_>,
+        #[zbus(connection)] conn: &Connection,
+    ) -> fdo::Result<()> {
+        authorized(conn, &header, ACTION_CHECK).await?;
         let _ = self.trigger.try_send(true);
         Ok(())
     }
 
-    /// The user has seen the rollback explanation.
-    async fn acknowledge_rollback(&self, #[zbus(signal_emitter)] emitter: SignalEmitter<'_>) -> fdo::Result<()> {
+    /// The user has seen the rollback explanation. Active local session only (polkit).
+    async fn acknowledge_rollback(
+        &self,
+        #[zbus(header)] header: Header<'_>,
+        #[zbus(connection)] conn: &Connection,
+        #[zbus(signal_emitter)] emitter: SignalEmitter<'_>,
+    ) -> fdo::Result<()> {
+        authorized(conn, &header, ACTION_ACK).await?;
         {
             let mut s = self.shared.lock().await;
             s.rolled_back = false;
@@ -78,6 +119,13 @@ impl Updates {
 
 fn now() -> i64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0)
+}
+
+/// Run a command; returns (exit code, combined output).
+async fn run_code(cmd: &str, args: &[&str]) -> Result<(i32, String), String> {
+    let out = Command::new(cmd).args(args).output().await.map_err(|e| format!("{cmd}: {e}"))?;
+    let text = String::from_utf8_lossy(&out.stdout).to_string() + &String::from_utf8_lossy(&out.stderr);
+    Ok((out.status.code().unwrap_or(-1), text))
 }
 
 async fn run(cmd: &str, args: &[&str]) -> Result<String, String> {
@@ -99,7 +147,8 @@ async fn bootc_status() -> Result<serde_json::Value, String> {
     serde_json::from_str(&text).map_err(|e| format!("bootc status: {e}"))
 }
 
-/// NetworkManager Metered: 1 = yes, 3 = guess yes.
+/// NetworkManager Metered: 1 = yes, 3 = guess yes. Fails closed: if it can't be determined,
+/// treat the connection as metered (automatic checks wait; CheckNow still works).
 async fn metered(system: &Connection) -> bool {
     let reply = system
         .call_method(
@@ -110,9 +159,12 @@ async fn metered(system: &Connection) -> bool {
             &("org.freedesktop.NetworkManager", "Metered"),
         )
         .await;
-    let Ok(reply) = reply else { return false };
-    let Ok(value) = reply.body().deserialize::<zbus::zvariant::OwnedValue>() else { return false };
-    matches!(u32::try_from(value), Ok(1) | Ok(3))
+    let Ok(reply) = reply else { return true };
+    let Ok(value) = reply.body().deserialize::<zbus::zvariant::OwnedValue>() else { return true };
+    match u32::try_from(value) {
+        Ok(m) => matches!(m, 1 | 3),
+        Err(_) => true,
+    }
 }
 
 /// Refresh booted/staged versions and rollback state from bootc + the failure marker.
@@ -171,18 +223,43 @@ async fn cycle(shared: &Arc<Mutex<State>>, conn: &Connection, forced: bool) {
     }
     set_state(shared, conn, "checking", Some(String::new())).await;
 
-    // OS image: check, then download + stage. bootc never reboots without --apply.
+    // OS image: check, then download + stage. Neither path reboots.
+    // If the user layered extra RPMs (`rpm-ostree install`), bootc marks the deployment
+    // "incompatible" and refuses to upgrade; rpm-ostree upgrades the image *and* re-applies
+    // the layered packages, so use it then (layered packages are a supported way to install
+    // software that isn't on Flathub — PRD §6.9).
+    let layered = bootc_status()
+        .await
+        .ok()
+        .and_then(|s| s.pointer("/status/booted/incompatible").and_then(|v| v.as_bool()))
+        .unwrap_or(false);
     let mut error = None;
-    match run("bootc", &["upgrade", "--check"]).await {
-        Ok(out) if out.contains("No changes") => eprintln!("OS image: up to date"),
-        Ok(_) => {
-            set_state(shared, conn, "downloading", None).await;
-            match run("bootc", &["upgrade", "--quiet"]).await {
-                Ok(_) => eprintln!("OS image: update staged for next boot"),
-                Err(e) => error = Some(e),
+    if layered {
+        // rpm-ostree upgrade --check: exit 0 = update available, 77 = none.
+        match run_code("rpm-ostree", &["upgrade", "--check"]).await {
+            Ok((77, _)) => eprintln!("OS image (with layered packages): up to date"),
+            Ok((0, _)) => {
+                set_state(shared, conn, "downloading", None).await;
+                match run("rpm-ostree", &["upgrade"]).await {
+                    Ok(_) => eprintln!("OS image (with layered packages): update staged for next boot"),
+                    Err(e) => error = Some(e),
+                }
             }
+            Ok((code, out)) => error = Some(format!("rpm-ostree upgrade --check ({code}): {}", out.trim())),
+            Err(e) => error = Some(e),
         }
-        Err(e) => error = Some(e),
+    } else {
+        match run("bootc", &["upgrade", "--check"]).await {
+            Ok(out) if out.contains("No changes") => eprintln!("OS image: up to date"),
+            Ok(_) => {
+                set_state(shared, conn, "downloading", None).await;
+                match run("bootc", &["upgrade", "--quiet"]).await {
+                    Ok(_) => eprintln!("OS image: update staged for next boot"),
+                    Err(e) => error = Some(e),
+                }
+            }
+            Err(e) => error = Some(e),
+        }
     }
 
     // Apps: Flatpak (system). Failures are logged, not fatal for the OS update.

@@ -15,8 +15,11 @@
      different image, the agent reports `RolledBack` until `AcknowledgeRollback`.
   5. The shell announces "An update is ready — restart when it suits you" and explains rollbacks in plain language;
      "Restart now" opens KDE's restart confirmation. Announcements are remembered so they aren't repeated per login.
-  6. D-Bus policy: root owns the name; any local user may read properties and call `CheckNow`/`AcknowledgeRollback`
-     (both benign). Actions that change the system beyond staging would need polkit.
+  6. Authorization: root owns the name; anyone may read properties. `CheckNow` (which can override the metered
+     check) and `AcknowledgeRollback` (which deletes root-owned state) are authorized by **polkit** per call: only the
+     active local session (`allow_active=yes`, no prompt). Metered detection fails closed. (Changed after automated
+     security review, 2026-12-18; previously any local user could call them.)
+  8. Dependencies: `Cargo.lock` committed; builds use `--locked`. Vendoring for offline builds is a follow-up.
   7. The image sets `org.opencontainers.image.version` to Astra's version so bootc/agent show it.
 - **Consequences:** one place decides when updates happen. Crates are fetched at build time (vendoring is a
   follow-up). User-installed (per-user) Flatpaks are not yet updated by the agent.
