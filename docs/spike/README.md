@@ -6,9 +6,9 @@ Plan from PRD §15. Each step records the question, what was done, the result an
 |---|---|---|
 | 0 | Fedora Kinoite aarch64 in UTM with accelerated Wayland + SSH | Done |
 | 1 | Derived image: build locally + multi-arch CI, switch, roll back | Done (x86_64 native build pending) |
-| 2 | Quickshell on KWin: panel, dock + window list, virtual desktops, notifications, tray | Not started |
-| 3 | Coexistence: Quickshell without `plasmashell` (A) or alongside Plasma services (C) | Not started |
-| 4 | Automatic rollback when the session fails to start (H1) | Not started |
+| 2 | Quickshell on KWin: panel, dock + window list, virtual desktops, notifications, tray | Done |
+| 3 | Coexistence: Quickshell without `plasmashell` (A) or alongside Plasma services (C) | Done |
+| 4 | Automatic rollback when the session fails to start (H1) | Done |
 
 ## Log
 
