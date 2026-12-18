@@ -37,6 +37,8 @@ ShellRoot {
         target: Bridge.ShellCompat
         function onLauncherRequested() { ShellState.toggle("launcher", Quickshell.screens[0].name); }
     }
+    // Close the login splash once our surfaces have had a moment to map.
+    Timer { interval: 300; running: true; onTriggered: Bridge.ShellCompat.notifySplashReady() }
 
     // Test hooks (session-local), e.g.: qs -p ~/astra/shell/shell.qml ipc call astra dock
     IpcHandler {

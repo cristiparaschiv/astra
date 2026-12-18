@@ -2,6 +2,7 @@
 
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
+#include <QDBusMessage>
 #include <QDBusServiceWatcher>
 #include <QLoggingCategory>
 
@@ -41,6 +42,17 @@ void ShellCompat::tryRegister()
         qCInfo(lcCompat) << "registered" << kService << "(OSD, launcher key)";
     else
         qCWarning(lcCompat) << kService << "is owned by another process; will retry when it leaves";
+}
+
+void ShellCompat::notifySplashReady()
+{
+    for (const auto *stage : {"desktop", "ready"}) {
+        auto msg = QDBusMessage::createMethodCall(QStringLiteral("org.kde.KSplash"), QStringLiteral("/KSplash"),
+                                                  QStringLiteral("org.kde.KSplash"), QStringLiteral("setStage"));
+        msg << QString::fromLatin1(stage);
+        QDBusConnection::sessionBus().send(msg); // no-op if no splash is running
+    }
+    qCInfo(lcCompat) << "notified splash: desktop, ready";
 }
 
 // ---- org.kde.osdService ---------------------------------------------------------

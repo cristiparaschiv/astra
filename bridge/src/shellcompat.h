@@ -25,6 +25,10 @@ public:
     ~ShellCompat() override;
     bool registered() const { return m_registered; }
 
+    // Tell Plasma's login splash (ksplashqml) the desktop is up. plasmashell normally sends these
+    // stages; without them the splash waits for its ~30 s timeout.
+    Q_INVOKABLE void notifySplashReady();
+
 Q_SIGNALS:
     void registeredChanged();
     // kind: volume | microphone | mediaPlayer | brightness | keyboardBrightness | text

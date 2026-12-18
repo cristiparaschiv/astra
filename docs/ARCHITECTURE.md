@@ -88,9 +88,10 @@ KRunner, the polkit agent, the lock screen and the rest of the Plasma session st
   - **Astra** (default).
   - **Plasma** (fallback): the unmodified Plasma session. If the Astra shell is ever broken in a way health checks
     didn't catch, the user can still log in and use the computer. Also useful for development and comparisons.
-- **[verify]** How the drop-in tells the two sessions apart: preferred is a systemd `ConditionEnvironment=` on a
-  variable set by the Astra session entry, which requires the variable to reach the user manager before
-  `plasma-core.target` starts. Fallback: a separate target for the Astra session.
+- The drop-in tells the sessions apart with `ConditionEnvironment=!ASTRA_SESSION=1`; the Astra entry runs
+  `env ASTRA_SESSION=1 startplasma-wayland`, and startplasma syncs it into the user manager (verified, V1).
+- The shell replaces plasmashell's other session duties found so far: claiming `org.kde.plasmashell` (OSD, Meta key)
+  and signalling the login splash (`org.kde.KSplash.setStage("desktop"|"ready")`).
 
 ### 3.3 Astra Shell (`shell/`, QML on Quickshell)
 
@@ -438,7 +439,7 @@ revised and recorded as an ADR before work continues.
 
 | # | Assumption | Milestone | Fallback |
 |---|---|---|---|
-| V1 | Session variable reaches the systemd user manager in time for `ConditionEnvironment=` | M1 | Separate Astra target / session wrapper |
+| V1 | Session variable reaches the systemd user manager in time for `ConditionEnvironment=` | M1 | **Verified 2026-12-18**: login entry `env ASTRA_SESSION=1 startplasma-wayland` → variable in user manager; astra-shell started, plasmashell skipped. Also found: the shell must send ksplash stages `desktop`/`ready` (else 31 s splash timeout → now 1.4 s) |
 | V2 | Only `osdService` (and known callers) need `org.kde.plasmashell` | M1 | **Verified 2026-12-18** by bus monitoring: kded audio shortcuts → `volumeChanged`/`microphoneVolumeChanged`; powerdevil → `screenBrightnessChanged` (`issi(iiii)`); KWin Meta → `/PlasmaShell activateLauncherMenu`. Implemented in `Astra.Bridge` |
 | V3 | Headless "config loads" check for the shell is feasible at boot | M0/M4 | Check files and units only |
 | V4 | `plymouth display-message` works from greenboot `red.d` on Astra | M4 | Message on the login screen instead |
