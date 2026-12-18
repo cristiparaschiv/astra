@@ -1,0 +1,16 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [ { "Name": "Astra" } ],
+        "Category": "",
+        "Description": "Astra Ember: deep black with a crimson accent",
+        "Id": "org.astra.ember.desktop",
+        "License": "GPL-3.0-or-later",
+        "Name": "Astra Ember",
+        "Version": "0.1"
+    },
+    "X-Plasma-APIVersion": "2",
+    "X-Plasma-MainScript": "defaults",
+    "X-KPackage-Dependencies": [],
+    "X-Plasma-RootPath": "org.kde.breeze.desktop"
+}

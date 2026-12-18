@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Astra
+Description=Astra boot splash: the star on black, crimson progress, calm messages
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/astra
+ScriptFile=/usr/share/plymouth/themes/astra/astra.script

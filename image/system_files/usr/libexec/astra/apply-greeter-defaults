@@ -1,0 +1,26 @@
+#!/bin/bash
+# Give the login screen (Plasma Login Manager's greeter, user "plasmalogin") Astra's look:
+# write the look-and-feel package's defaults into the greeter's KDE "kdedefaults" layer, which is
+# what System Settings' "Apply Plasma settings" does. Idempotent; runs at boot (astra-greeter-defaults.service).
+set -euo pipefail
+lnf="${1:-/usr/share/plasma/look-and-feel/org.astra.ember.desktop/contents/defaults}"
+home="$(getent passwd plasmalogin | cut -d: -f6)"
+[ -n "$home" ] && [ -r "$lnf" ] || { echo "astra: greeter user or $lnf missing; nothing to do"; exit 0; }
+dest="$home/.config/kdedefaults"
+install -d -o plasmalogin -g plasmalogin "$home/.config" "$dest"
+
+file=""; group=""
+while IFS= read -r line; do
+    case "$line" in
+        ""|"#"*) continue ;;
+        "["*"]["*"]")                       # [file][group]
+            file="${line#[}"; file="${file%%]*}"
+            group="${line#*][}"; group="${group%]}" ;;
+        "["*"]") file=""; group="" ;;        # e.g. [Wallpaper]: not a config file
+        *=*)
+            [ -n "$file" ] || continue
+            kwriteconfig6 --file "$dest/$file" --group "$group" --key "${line%%=*}" "${line#*=}" ;;
+    esac
+done < "$lnf"
+chown -R plasmalogin:plasmalogin "$dest"
+echo "astra: greeter defaults applied from $lnf"
