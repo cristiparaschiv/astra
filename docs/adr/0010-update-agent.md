@@ -23,3 +23,13 @@
   7. The image sets `org.opencontainers.image.version` to Astra's version so bootc/agent show it.
 - **Consequences:** one place decides when updates happen. Crates are fetched at build time (vendoring is a
   follow-up). User-installed (per-user) Flatpaks are not yet updated by the agent.
+
+## Addendum (2026-12-18): apps installed per user
+
+The agent is a system service and updates system-wide Flatpaks only. Apps installed with `--user` (in
+`~/.local/share/flatpak`) are updated by `astra-flatpak-user-update.timer`, a user timer enabled for every user
+(15 min after login, then every 6 h, randomised by 20 min). It runs only if the user has Flatpaks of their own
+(otherwise `flatpak update` would still download the ~45 MB catalogue) and not on metered connections
+(`/usr/libexec/astra/astra-not-metered`, fail-closed like the agent). Discover's update notifier is hidden from
+autostart: its notices would duplicate Astra's automatic updates.
+

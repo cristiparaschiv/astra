@@ -1,0 +1,15 @@
+[Unit]
+Description=Update apps installed for this user (Flatpak)
+Documentation=https://github.com/cristiparaschiv/astra/blob/main/docs/network.md
+# Apps installed for all users are updated by astra-update-agent (system); this covers ~/.local/share/flatpak.
+ConditionPathExists=%h/.local/share/flatpak/repo
+
+[Service]
+Type=oneshot
+# Only if this user has apps or runtimes of their own (otherwise flatpak would still download the ~45 MB
+# app catalogue every time), and not on a metered connection.
+ExecCondition=/bin/sh -c 'flatpak --user list --columns=ref | grep -q .'
+ExecCondition=/usr/libexec/astra/astra-not-metered
+ExecStart=/usr/bin/flatpak update --user --noninteractive -y
+Nice=10
+IOSchedulingClass=idle

@@ -1,0 +1,10 @@
+#!/bin/sh
+# Exit 0 if the current connection is not metered (NetworkManager), else 1. Fails closed: if it can't be
+# determined, treat it as metered. Used as ExecCondition= by automatic downloads (per-user Flatpak updates).
+# NMMetered: 0 unknown, 1 yes, 2 no, 3 guess-yes, 4 guess-no.
+m=$(busctl --system get-property org.freedesktop.NetworkManager /org/freedesktop/NetworkManager \
+    org.freedesktop.NetworkManager Metered 2>/dev/null | awk '{print $2}')
+case "$m" in
+    0|2|4) exit 0 ;;
+    *) echo "metered or unknown connection (NetworkManager Metered=${m:-?}): skipping"; exit 1 ;;
+esac

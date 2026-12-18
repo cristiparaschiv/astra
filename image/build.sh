@@ -52,6 +52,9 @@ kwriteconfig6 --file /etc/xdg/konsolerc --group "Desktop Entry" --key DefaultPro
 # /etc/xdg/autostart/astra-kdeconnect.desktop starts it only once a device is paired; opening the app starts it
 # on demand. The original autostart entry belongs to kdeconnectd, so hide it here rather than ship a copy.
 kwriteconfig6 --file /etc/xdg/autostart/org.kde.kdeconnect.daemon.desktop --group "Desktop Entry" --key Hidden true
+# Discover's update notifier: Astra updates the OS and apps automatically (astra-update-agent, per-user timer)
+# and says so in the shell, so the notifier's "updates available" messages would be duplicates.
+kwriteconfig6 --file /etc/xdg/autostart/org.kde.discover.notifier.desktop --group "Desktop Entry" --key Hidden true
 
 # Boot splash: Astra Plymouth theme, baked into the initramfs (bootc: regenerate it in the image).
 plymouth-set-default-theme astra
