@@ -1,0 +1,44 @@
+import QtQuick
+import Quickshell
+import Quickshell.Wayland
+import qs.services
+
+// A card that drops down below the panel. Open state comes from ShellState.
+// Usage: Popover { name: "x"; screen: s; anchors { top: true; right: true } ColumnLayout { ... } }
+PanelWindow {
+    id: root
+    property string name: ""
+    property int cardWidth: 380
+    required property string screenName      // explicit: deriving it from `screen` loops on `visible`
+    readonly property bool open: ShellState.popup === name && ShellState.screenName === screenName
+    default property alias content: body.data
+
+    visible: open || card.opacity > 0
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.namespace: "astra-popover"
+    WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    exclusionMode: ExclusionMode.Ignore
+    margins { top: Tokens.panelHeight + Tokens.spaceSm; right: Tokens.spaceSm; left: Tokens.spaceSm }
+    implicitWidth: cardWidth
+    implicitHeight: body.childrenRect.height + Tokens.spaceLg * 2
+    color: "transparent"
+
+    Rectangle {
+        id: card
+        anchors.fill: parent
+        radius: Tokens.radiusLg
+        color: Tokens.surface
+        border.color: Tokens.border
+        opacity: root.open ? 1 : 0
+        transform: Translate { y: root.open ? 0 : -8; Behavior on y { NumberAnimation { duration: Tokens.motionNormal; easing.type: Easing.OutCubic } } }
+        Behavior on opacity { NumberAnimation { duration: Tokens.motionFast } }
+
+        Item {
+            id: body
+            focus: true
+            anchors { left: parent.left; right: parent.right; top: parent.top; margins: Tokens.spaceLg }
+            height: childrenRect.height
+            Keys.onEscapePressed: ShellState.close()
+        }
+    }
+}

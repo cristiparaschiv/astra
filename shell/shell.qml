@@ -7,6 +7,8 @@ import qs.surfaces.panel
 import qs.surfaces.dock
 import qs.surfaces.desktop
 import qs.surfaces.notifications
+import qs.surfaces.quicksettings
+import qs.style
 
 ShellRoot {
     Variants {
@@ -15,11 +17,14 @@ ShellRoot {
             id: perScreen
             required property var modelData
             Wallpaper { screen: perScreen.modelData }
-            Panel { screen: perScreen.modelData }
+            Panel { screen: perScreen.modelData; screenName: perScreen.modelData.name }
             Dock { screen: perScreen.modelData }
+            Scrim { screen: perScreen.modelData; screenName: perScreen.modelData.name }
+            QuickSettings { screen: perScreen.modelData; screenName: perScreen.modelData.name }
+            Center { screen: perScreen.modelData; screenName: perScreen.modelData.name }
         }
     }
-    Popups {}
+    Popups { screen: Quickshell.screens[0] }
 
     // Test hooks (session-local), e.g.: qs -p ~/astra/shell/shell.qml ipc call astra dock
     IpcHandler {
@@ -31,6 +36,17 @@ ShellRoot {
         function desktops(): string { return Desktops.currentIndex + 1 + "/" + Desktops.count; }
         function switchDesktop(n: int): void { Desktops.switchTo(n); }
         function launch(id: string): void { Apps.launch(id); }
+        function toggle(popup: string): void { ShellState.toggle(popup, Quickshell.screens[0].name); }
+        function dnd(on: bool): void { Notifications.dnd = on; }
+        function status(): string {
+            return "net=" + Network.summary + " wifi=" + Network.wifiAvailable + " bt=" + Bluetooth.summary
+                + " vol=" + Math.round(Audio.volume * 100) + (Audio.muted ? "(muted)" : "")
+                + " out=" + Audio.label(Audio.sink) + " outputs=" + Audio.outputs.length
+                + " profile=" + Power.profileName + " battery=" + (Power.hasBattery ? Power.percent : "none")
+                + " brightness=" + (Display.brightnessAvailable ? Math.round(Display.brightness * 100) : "n/a")
+                + " nightlight=" + (Display.nightLightAvailable ? Display.nightLightEnabled : "n/a")
+                + " notifications=" + Notifications.count + " popups=" + Notifications.popups.length + " dnd=" + Notifications.dnd;
+        }
         function activate(appId: string): void {
             Windows.activateApp(Windows.apps.find(a => a.appId === appId));
         }

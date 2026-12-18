@@ -4,15 +4,17 @@ import Quickshell.Wayland
 import qs.style
 import qs.services
 
-// Notification popups, top right. MINIMAL until M2 (grouping, actions, center, DND).
+// Notification popups, top right below the panel. Hiding a popup keeps it in the center.
+// Timeout: the app's expireTimeout, else 6 s; paused while hovered; critical ones stay.
 PanelWindow {
     anchors { top: true; right: true }
-    margins { top: Tokens.spaceSm; right: Tokens.spaceSm }
+    margins { top: Tokens.panelHeight + Tokens.spaceSm; right: Tokens.spaceSm }
     WlrLayershell.layer: WlrLayer.Overlay
-    exclusionMode: ExclusionMode.Normal
-    implicitWidth: 360
+    WlrLayershell.namespace: "astra-notifications"
+    exclusionMode: ExclusionMode.Ignore
+    implicitWidth: 380
     implicitHeight: Math.max(1, column.implicitHeight)
-    visible: Notifications.list.values.length > 0
+    visible: Notifications.popups.length > 0 && !ShellState.popup
     color: "transparent"
 
     Column {
@@ -20,25 +22,19 @@ PanelWindow {
         width: parent.width
         spacing: Tokens.spaceSm
         Repeater {
-            model: Notifications.list
-            delegate: Rectangle {
+            model: Notifications.popups.slice(-3).reverse()   // newest on top, at most 3
+            delegate: NotificationCard {
                 id: card
                 required property var modelData
+                notification: modelData
+                popup: true
                 width: column.width
-                height: content.implicitHeight + Tokens.spaceMd * 2
-                radius: Tokens.radiusMd
-                color: Tokens.surface
-                border.color: Tokens.border
-                Column {
-                    id: content
-                    anchors { left: parent.left; right: parent.right; top: parent.top; margins: Tokens.spaceMd }
-                    spacing: 2
-                    Text { text: card.modelData.appName; color: Tokens.textMuted; font.pixelSize: Tokens.fontSm }
-                    Text { text: card.modelData.summary; color: Tokens.text; font.pixelSize: Tokens.fontMd; font.weight: Font.DemiBold; wrapMode: Text.Wrap; width: parent.width }
-                    Text { text: card.modelData.body; visible: text !== ""; color: Tokens.textMuted; font.pixelSize: Tokens.fontMd; wrapMode: Text.Wrap; width: parent.width; textFormat: Text.StyledText }
+                Timer {
+                    readonly property real seconds: card.notification.expireTimeout > 0 ? card.notification.expireTimeout : 6
+                    interval: seconds * (seconds > 1000 ? 1 : 1000)   // tolerate ms or s
+                    running: !card.hovered && !Notifications.isCritical(card.notification)
+                    onTriggered: Notifications.hidePopup(card.notification)
                 }
-                MouseArea { anchors.fill: parent; onClicked: card.modelData.dismiss() }
-                Timer { interval: 6000; running: true; onTriggered: card.modelData.expire() }
             }
         }
     }

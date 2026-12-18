@@ -2,12 +2,14 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.SystemTray
+import org.kde.kirigami as Kirigami
 import qs.style
 import qs.services
 
 // Top panel: apps/search · desktops ······ clock ······ tray · settings
 PanelWindow {
     id: panel
+    required property string screenName
     anchors { top: true; left: true; right: true }
     implicitHeight: Tokens.panelHeight
     color: Tokens.surfaceGlass
@@ -54,12 +56,37 @@ PanelWindow {
 
         Item { Layout.fillWidth: true }
 
-        Text {   // clock (centred by the two fill items)
-            SystemClock { id: clock; precision: SystemClock.Minutes }
-            text: Qt.formatDateTime(clock.date, "ddd d MMM   HH:mm")
-            color: Tokens.text
-            font.pixelSize: Tokens.fontMd
-            font.weight: Font.DemiBold
+        // Clock: opens the notification center. Dot = unread notifications.
+        Rectangle {
+            implicitWidth: clockRow.implicitWidth + Tokens.spaceMd * 2
+            implicitHeight: Tokens.panelHeight - 8
+            radius: Tokens.radiusSm
+            color: ShellState.isOpen("notifications", panel.screenName) ? Tokens.surfaceRaised
+                 : clockMouse.containsMouse ? Tokens.surfaceHover : "transparent"
+            Row {
+                id: clockRow
+                anchors.centerIn: parent
+                spacing: Tokens.spaceSm
+                Text {
+                    SystemClock { id: clock; precision: SystemClock.Minutes }
+                    text: Qt.formatDateTime(clock.date, "ddd d MMM   HH:mm")
+                    color: Tokens.text
+                    font.pixelSize: Tokens.fontMd
+                    font.weight: Font.DemiBold
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+                Kirigami.Icon {
+                    visible: Notifications.dnd
+                    width: 14; height: 14; source: "notifications-disabled"; isMask: true; color: Tokens.textMuted
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+                Rectangle {
+                    visible: Notifications.count > 0 && !Notifications.dnd
+                    width: 7; height: 7; radius: 4; color: Tokens.accent
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+            }
+            MouseArea { id: clockMouse; anchors.fill: parent; hoverEnabled: true; onClicked: ShellState.toggle("notifications", panel.screenName) }
         }
 
         Item { Layout.fillWidth: true }
@@ -102,10 +129,28 @@ PanelWindow {
             }
         }
 
-        // Placeholder until quick settings (M2): opens KDE System Settings.
-        PanelButton {
-            icon: "configure"
-            onClicked: Apps.launch("systemsettings")
+        // Status icons: opens quick settings.
+        Rectangle {
+            implicitWidth: statusRow.implicitWidth + Tokens.spaceMd * 2
+            implicitHeight: Tokens.panelHeight - 8
+            radius: Tokens.radiusSm
+            color: ShellState.isOpen("quicksettings", panel.screenName) ? Tokens.surfaceRaised
+                 : statusMouse.containsMouse ? Tokens.surfaceHover : "transparent"
+            Row {
+                id: statusRow
+                anchors.centerIn: parent
+                spacing: Tokens.spaceSm + 2
+                Kirigami.Icon { width: 16; height: 16; source: Network.icon; isMask: true; color: Tokens.text; anchors.verticalCenter: parent.verticalCenter }
+                Kirigami.Icon { visible: Bluetooth.connectedDevices.length > 0; width: 16; height: 16; source: "network-bluetooth"; isMask: true; color: Tokens.text; anchors.verticalCenter: parent.verticalCenter }
+                Kirigami.Icon { width: 16; height: 16; source: Audio.icon; isMask: true; color: Tokens.text; anchors.verticalCenter: parent.verticalCenter }
+                Text {
+                    visible: Power.hasBattery
+                    text: Power.percent + "%"
+                    color: Tokens.text; font.pixelSize: Tokens.fontSm
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+            }
+            MouseArea { id: statusMouse; anchors.fill: parent; hoverEnabled: true; onClicked: ShellState.toggle("quicksettings", panel.screenName) }
         }
     }
 }
