@@ -184,3 +184,19 @@ counter reaches 0 (needed ~2 more failed boots, ~1 min). Broken deployment remov
 that looks like a broken computer. Requirements for the real implementation: show a calm boot-splash message during
 health-check failures ("Checking the update… restoring the previous version"), and after fallback a plain-language
 notification explaining what happened. Consider fewer attempts (`GREENBOOT_MAX_BOOT_ATTEMPTS`) for desktop use.
+
+### 2026-12-18 — step 4 complete: fully automatic recovery
+
+Rerun with the VM left alone. Staged `astra:broken`, trigger armed, one reboot. Journal:
+
+| Boot | Image | greenboot |
+|---|---|---|
+| 1 (10:10:39) | broken | `qs is missing` → reboot |
+| 2 (10:10:56) | broken | `Boot counter is 2, rebooting to try again` |
+| 3 (10:11:13) | broken | `Boot counter is 1, rebooting to try again` |
+| 4 (10:11:29) | broken | `Boot counter exhausted and next-deployment-id is set - initiating rollback` → `Deployment manager 'bootc' detected, attempting rollback` |
+| 5 (10:11:49) | `astra:dev` | `greenboot health-check passed` |
+
+**Broken update → working system in ~70 s with no user action.** In this run greenboot itself performed the
+`bootc rollback` when the counter ran out; in the interrupted run, booting the previous entry was detected as a GRUB
+fallback and made permanent. Both paths work. Broken deployment removed afterwards. **Step 4 complete.**
