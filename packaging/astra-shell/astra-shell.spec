@@ -29,7 +29,6 @@ Wayland session with Astra's shell instead of plasmashell.
 install -d %{buildroot}%{_datadir}/astra/shell
 cp -a shell.qml services style surfaces %{buildroot}%{_datadir}/astra/shell/
 install -Dm644 session/astra.desktop %{buildroot}%{_datadir}/wayland-sessions/astra.desktop
-%{_datadir}/applications/astra-welcome.desktop
 install -Dm644 session/astra-welcome.desktop %{buildroot}%{_datadir}/applications/astra-welcome.desktop
 install -Dm644 session/astra-shell.service %{buildroot}%{_userunitdir}/astra-shell.service
 install -Dm644 session/plasmashell-astra.conf %{buildroot}%{_userunitdir}/plasma-plasmashell.service.d/50-astra.conf
@@ -39,6 +38,7 @@ ln -s ../astra-shell.service %{buildroot}%{_userunitdir}/plasma-core.target.want
 %files
 %{_datadir}/astra/shell
 %{_datadir}/wayland-sessions/astra.desktop
+%{_datadir}/applications/astra-welcome.desktop
 %{_userunitdir}/astra-shell.service
 %{_userunitdir}/plasma-core.target.wants/astra-shell.service
 %dir %{_userunitdir}/plasma-plasmashell.service.d
