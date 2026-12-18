@@ -45,6 +45,10 @@ gtk-update-icon-cache -q -f /usr/share/icons/Papirus || true
 gtk-update-icon-cache -q -f /usr/share/icons/Papirus-Dark || true
 fc-cache -f >/dev/null
 
+# Konsole: /etc/xdg/konsolerc belongs to konsole-part, so add Astra's default profile to it
+# instead of shipping the file (keeps Konsole's own defaults, e.g. no menu bar).
+kwriteconfig6 --file /etc/xdg/konsolerc --group "Desktop Entry" --key DefaultProfile Astra.profile
+
 # Boot splash: Astra Plymouth theme, baked into the initramfs (bootc: regenerate it in the image).
 plymouth-set-default-theme astra
 kver="$(cd /usr/lib/modules && ls | head -1)"

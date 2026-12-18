@@ -59,7 +59,6 @@ install -m644 login/50-astra.conf %{buildroot}%{_sysconfdir}/plasmalogin.conf.d/
 %config(noreplace) %{_sysconfdir}/xdg/kdeglobals
 %config(noreplace) %{_sysconfdir}/xdg/ksplashrc
 %config(noreplace) %{_sysconfdir}/xdg/kscreenlockerrc
-%config(noreplace) %{_sysconfdir}/xdg/konsolerc
 %config(noreplace) %{_sysconfdir}/xdg/kwinrc
 %config(noreplace) %{_sysconfdir}/plasmalogin.conf.d/50-astra.conf
 
