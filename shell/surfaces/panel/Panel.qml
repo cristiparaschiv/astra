@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.SystemTray
+import Quickshell.Wayland
 import org.kde.kirigami as Kirigami
 import qs.style
 import qs.services
@@ -13,6 +14,7 @@ PanelWindow {
     anchors { top: true; left: true; right: true }
     implicitHeight: Tokens.panelHeight
     color: Tokens.surfaceGlass
+    BackgroundEffect.blurRegion: Region { item: Tokens.blur ? panel.contentItem : null }
 
     Rectangle {   // hairline at the bottom edge
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
@@ -78,7 +80,7 @@ PanelWindow {
                 }
                 Kirigami.Icon {
                     visible: Notifications.dnd
-                    width: 14; height: 14; source: "notifications-disabled"; isMask: true; color: Tokens.textMuted
+                    width: 14; height: 14; source: Tokens.symbolic("notifications-disabled"); fallback: "notifications-disabled"; isMask: true; color: Tokens.textMuted
                     anchors.verticalCenter: parent.verticalCenter
                 }
                 Rectangle {
@@ -141,9 +143,9 @@ PanelWindow {
                 id: statusRow
                 anchors.centerIn: parent
                 spacing: Tokens.spaceSm + 2
-                Kirigami.Icon { width: 16; height: 16; source: Network.icon; isMask: true; color: Tokens.text; anchors.verticalCenter: parent.verticalCenter }
-                Kirigami.Icon { visible: Bluetooth.connectedDevices.length > 0; width: 16; height: 16; source: "network-bluetooth"; isMask: true; color: Tokens.text; anchors.verticalCenter: parent.verticalCenter }
-                Kirigami.Icon { width: 16; height: 16; source: Audio.icon; isMask: true; color: Tokens.text; anchors.verticalCenter: parent.verticalCenter }
+                Kirigami.Icon { width: 16; height: 16; source: Tokens.symbolic(Network.icon); fallback: Network.icon; isMask: true; color: Tokens.text; anchors.verticalCenter: parent.verticalCenter }
+                Kirigami.Icon { visible: Bluetooth.connectedDevices.length > 0; width: 16; height: 16; source: Tokens.symbolic("network-bluetooth"); fallback: "network-bluetooth"; isMask: true; color: Tokens.text; anchors.verticalCenter: parent.verticalCenter }
+                Kirigami.Icon { width: 16; height: 16; source: Tokens.symbolic(Audio.icon); fallback: Audio.icon; isMask: true; color: Tokens.text; anchors.verticalCenter: parent.verticalCenter }
                 Text {
                     visible: Power.hasBattery
                     text: Power.percent + "%"

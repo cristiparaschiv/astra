@@ -1,0 +1,65 @@
+{
+  "_comment": "Astra design tokens: single source of truth (ARCHITECTURE §3.7). Run design/generate.py after editing.",
+  "default": "ember",
+  "themes": {
+    "ember": {
+      "label": "Ember",
+      "description": "Deep black, crimson accent, soft corners",
+      "blur": false,
+      "shell": {
+        "surface": "#141416", "surfaceGlass": "#f2141416", "surfaceRaised": "#1f1f23", "surfaceHover": "#2b2b31",
+        "border": "#1affffff", "text": "#eeeef1", "textMuted": "#9d9da6",
+        "accent": "#e2273c", "accentHover": "#f53d52", "textOnAccent": "#ffffff"
+      },
+      "shape": { "radiusSm": 8, "radiusMd": 12, "radiusLg": 20 },
+      "kde": {
+        "window": "#141416", "windowAlt": "#18181b", "view": "#0e0e10", "viewAlt": "#141417",
+        "button": "#202024", "header": "#101012", "text": "#eeeef1", "textInactive": "#9d9da6",
+        "accent": "#e2273c", "accentHover": "#f53d52", "link": "#ff6a7a", "visited": "#c48b93",
+        "negative": "#ff5a5f", "neutral": "#f0a33a", "positive": "#3fbf7f"
+      },
+      "wallpaper": "astra-ember.svg"
+    },
+    "carbon": {
+      "label": "Carbon",
+      "description": "Graphite, signal red, sharp corners",
+      "blur": false,
+      "shell": {
+        "surface": "#1b1c1f", "surfaceGlass": "#f71b1c1f", "surfaceRaised": "#25272b", "surfaceHover": "#303338",
+        "border": "#24ffffff", "text": "#f3f3f4", "textMuted": "#a5a8ae",
+        "accent": "#ff3344", "accentHover": "#ff5563", "textOnAccent": "#ffffff"
+      },
+      "shape": { "radiusSm": 3, "radiusMd": 5, "radiusLg": 8 },
+      "kde": {
+        "window": "#1b1c1f", "windowAlt": "#202125", "view": "#141518", "viewAlt": "#1a1b1e",
+        "button": "#26282c", "header": "#17181b", "text": "#f3f3f4", "textInactive": "#a5a8ae",
+        "accent": "#ff3344", "accentHover": "#ff5563", "link": "#ff6b78", "visited": "#c9939a",
+        "negative": "#ff5a5f", "neutral": "#f0a33a", "positive": "#43c486"
+      },
+      "wallpaper": "astra-carbon.svg"
+    },
+    "obsidian": {
+      "label": "Obsidian",
+      "description": "Black glass with blur, deep crimson, round corners",
+      "blur": true,
+      "shell": {
+        "surface": "#0b0b0c", "surfaceGlass": "#b8050506", "surfaceRaised": "#1a1a1e", "surfaceHover": "#26262c",
+        "border": "#2effffff", "text": "#f6f6f8", "textMuted": "#90909a",
+        "accent": "#c8102e", "accentHover": "#e0243f", "textOnAccent": "#ffffff"
+      },
+      "shape": { "radiusSm": 10, "radiusMd": 16, "radiusLg": 26 },
+      "kde": {
+        "window": "#0f0f11", "windowAlt": "#131316", "view": "#08080a", "viewAlt": "#0e0e11",
+        "button": "#1b1b1f", "header": "#0b0b0d", "text": "#f6f6f8", "textInactive": "#90909a",
+        "accent": "#c8102e", "accentHover": "#e0243f", "link": "#ff5c70", "visited": "#b8848c",
+        "negative": "#ff4f5a", "neutral": "#e9a13b", "positive": "#3bb97a"
+      },
+      "wallpaper": "astra-obsidian.svg"
+    }
+  },
+  "typography": {
+    "ui": "Inter", "uiSizePt": 10, "uiSmallPt": 8, "mono": "JetBrains Mono", "monoSizePt": 10,
+    "rendering": { "antialias": true, "hinting": "hintslight", "subpixel": "rgb", "lcdfilter": "lcddefault" }
+  },
+  "icons": { "theme": "Papirus-Dark", "folderColor": "red" }
+}

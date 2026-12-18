@@ -3,7 +3,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs.style
 
-// Desktop background (plasmashell drew it before). TODO: wallpaper from Astra branding.
+// Desktop background (plasmashell drew it before): the active theme's wallpaper.
 PanelWindow {
     anchors { top: true; bottom: true; left: true; right: true }
     WlrLayershell.layer: WlrLayer.Background
@@ -16,6 +16,6 @@ PanelWindow {
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
         sourceSize: Qt.size(width, height)
-        source: "file:///usr/share/wallpapers/F45/contents/images/3840x2160.jxl"
+        source: "file://" + Tokens.wallpaper
     }
 }

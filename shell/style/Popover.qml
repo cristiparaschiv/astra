@@ -22,12 +22,13 @@ PanelWindow {
     implicitWidth: cardWidth
     implicitHeight: body.childrenRect.height + Tokens.spaceLg * 2
     color: "transparent"
+    BackgroundEffect.blurRegion: Region { item: Tokens.blur && root.open ? card : null; radius: Tokens.radiusLg }
 
     Rectangle {
         id: card
         anchors.fill: parent
         radius: Tokens.radiusLg
-        color: Tokens.surface
+        color: Tokens.blur ? Tokens.surfaceGlass : Tokens.surface
         border.color: Tokens.border
         opacity: root.open ? 1 : 0
         transform: Translate { y: root.open ? 0 : -8; Behavior on y { NumberAnimation { duration: Tokens.motionNormal; easing.type: Easing.OutCubic } } }

@@ -41,7 +41,7 @@ PanelWindow {
         RowLayout {
             anchors { fill: parent; leftMargin: Tokens.spaceSm; rightMargin: Tokens.spaceSm }
             spacing: Tokens.spaceSm
-            Kirigami.Icon { Layout.preferredWidth: 16; Layout.preferredHeight: 16; source: entry.icon; isMask: true; color: Tokens.text; visible: entry.icon !== "" }
+            Kirigami.Icon { Layout.preferredWidth: 16; Layout.preferredHeight: 16; source: Tokens.symbolic(entry.icon); fallback: entry.icon; isMask: true; color: Tokens.text; visible: entry.icon !== "" }
             Item { Layout.preferredWidth: 16; visible: entry.icon === "" }
             Text { Layout.fillWidth: true; text: entry.text; color: Tokens.text; font.pixelSize: Tokens.fontMd; elide: Text.ElideRight }
         }

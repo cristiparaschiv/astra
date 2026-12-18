@@ -18,13 +18,13 @@ Rectangle {
     RowLayout {
         anchors { fill: parent; leftMargin: Tokens.spaceSm; rightMargin: Tokens.spaceSm }
         spacing: Tokens.spaceSm
-        Kirigami.Icon { Layout.preferredWidth: 18; Layout.preferredHeight: 18; source: root.icon; isMask: true; color: root.selected ? Tokens.accent : Tokens.text }
+        Kirigami.Icon { Layout.preferredWidth: 18; Layout.preferredHeight: 18; source: Tokens.symbolic(root.icon); fallback: root.icon; isMask: true; color: root.selected ? Tokens.accent : Tokens.text }
         ColumnLayout {
             Layout.fillWidth: true; spacing: 0
             Text { Layout.fillWidth: true; text: root.title; color: Tokens.text; font.pixelSize: Tokens.fontMd; font.weight: root.selected ? Font.DemiBold : Font.Normal; elide: Text.ElideRight }
             Text { Layout.fillWidth: true; visible: text !== ""; text: root.subtitle; color: Tokens.textMuted; font.pixelSize: Tokens.fontSm; elide: Text.ElideRight }
         }
-        Kirigami.Icon { visible: root.trailingIcon !== ""; Layout.preferredWidth: 14; Layout.preferredHeight: 14; source: root.trailingIcon; isMask: true; color: Tokens.textMuted }
+        Kirigami.Icon { visible: root.trailingIcon !== ""; Layout.preferredWidth: 14; Layout.preferredHeight: 14; source: Tokens.symbolic(root.trailingIcon); fallback: root.trailingIcon; isMask: true; color: Tokens.textMuted }
     }
     MouseArea { id: mouse; anchors.fill: parent; hoverEnabled: true; onClicked: root.clicked() }
 }

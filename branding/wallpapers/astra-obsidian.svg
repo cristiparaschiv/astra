@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3840" height="2160" viewBox="0 0 3840 2160">
+  <!-- Astra "Obsidian": black with deep crimson nebula glows (looks good under blurred glass). -->
+  <defs>
+    <radialGradient id="a" cx="24%" cy="82%" r="42%">
+      <stop offset="0" stop-color="#c8102e" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="b" cx="82%" cy="18%" r="40%">
+      <stop offset="0" stop-color="#6d0717" stop-opacity="0.60"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="c" cx="58%" cy="64%" r="30%">
+      <stop offset="0" stop-color="#ff2d4a" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="3840" height="2160" fill="#000000"/>
+  <rect width="3840" height="2160" fill="url(#b)"/>
+  <rect width="3840" height="2160" fill="url(#a)"/>
+  <rect width="3840" height="2160" fill="url(#c)"/>
+</svg>

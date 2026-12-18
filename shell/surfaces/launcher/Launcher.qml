@@ -25,6 +25,7 @@ PanelWindow {
     implicitWidth: 720
     implicitHeight: 580
     color: "transparent"
+    BackgroundEffect.blurRegion: Region { item: Tokens.blur && launcher.open ? card : null; radius: Tokens.radiusLg }
 
     onOpenChanged: if (open) { search.text = ""; grid.currentIndex = 0; search.forceActiveFocus(); }
     onResultsChanged: resultIndex = 0
@@ -50,7 +51,7 @@ PanelWindow {
         id: card
         anchors.fill: parent
         radius: Tokens.radiusLg
-        color: Tokens.surface
+        color: Tokens.blur ? Tokens.surfaceGlass : Tokens.surface
         border.color: Tokens.border
         opacity: launcher.open ? 1 : 0
         scale: launcher.open ? 1 : 0.97
@@ -71,7 +72,7 @@ PanelWindow {
                 RowLayout {
                     anchors { fill: parent; leftMargin: Tokens.spaceMd; rightMargin: Tokens.spaceMd }
                     spacing: Tokens.spaceSm
-                    Kirigami.Icon { Layout.preferredWidth: 18; Layout.preferredHeight: 18; source: "search"; isMask: true; color: Tokens.textMuted }
+                    Kirigami.Icon { Layout.preferredWidth: 18; Layout.preferredHeight: 18; source: Tokens.symbolic("search"); fallback: "search"; isMask: true; color: Tokens.textMuted }
                     TextField {
                         id: search
                         Layout.fillWidth: true

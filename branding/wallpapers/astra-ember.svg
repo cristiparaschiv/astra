@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3840" height="2160" viewBox="0 0 3840 2160">
+  <!-- Astra "Ember": black with a low crimson glow and a faint arc. Gradients only (Qt SVG Tiny). -->
+  <defs>
+    <radialGradient id="glow" cx="78%" cy="112%" r="75%">
+      <stop offset="0" stop-color="#e2273c" stop-opacity="0.60"/>
+      <stop offset="0.45" stop-color="#7a0f1c" stop-opacity="0.25"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ambient" cx="8%" cy="-15%" r="60%">
+      <stop offset="0" stop-color="#3b0b12" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="arc" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e2273c" stop-opacity="0"/>
+      <stop offset="0.55" stop-color="#ff5a6a" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#e2273c" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="3840" height="2160" fill="#070708"/>
+  <rect width="3840" height="2160" fill="url(#ambient)"/>
+  <rect width="3840" height="2160" fill="url(#glow)"/>
+  <path d="M -200 1900 Q 1700 900 4100 1350" fill="none" stroke="url(#arc)" stroke-width="5"/>
+  <path d="M -200 1960 Q 1800 1010 4100 1460" fill="none" stroke="url(#arc)" stroke-width="2" opacity="0.6"/>
+</svg>

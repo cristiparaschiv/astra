@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Wayland
 import qs.style
 import qs.services
 
@@ -13,6 +14,7 @@ PanelWindow {
     implicitHeight: pill.height + Tokens.dockMargin + 34   // room above the pill for the tooltip
     color: "transparent"
     mask: Region { item: pill }                             // only the pill takes input
+    BackgroundEffect.blurRegion: Region { item: Tokens.blur ? pill : null; radius: Tokens.radiusLg }
 
     readonly property var items: {
         const running = Windows.apps;

@@ -22,7 +22,7 @@ Rectangle {
         spacing: Tokens.spaceSm
         Kirigami.Icon {
             visible: root.icon !== ""
-            source: root.icon
+            source: Tokens.symbolic(root.icon); fallback: root.icon
             width: 16; height: 16
             anchors.verticalCenter: parent.verticalCenter
             color: root.highlighted ? Tokens.textOnAccent : Tokens.text

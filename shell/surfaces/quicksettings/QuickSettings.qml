@@ -105,11 +105,24 @@ Popover {
             Item { implicitWidth: 32 }
         }
 
+        // Appearance (theme preview; a full appearance page comes with the settings work)
+        ListRow {
+            Layout.fillWidth: true
+            icon: "applications-graphics"
+            title: "Appearance: " + Tokens.t.label
+            subtitle: Tokens.t.description + " · click for next"
+            onClicked: {
+                const keys = Object.keys(Themes.all);
+                const next = keys[(keys.indexOf(Tokens.themeKey) + 1) % keys.length];
+                Appearance.setTheme(next, Themes.all[next].label);
+            }
+        }
+
         // System updates (astra-update-agent)
         ListRow {
             visible: Updates.available
             Layout.fillWidth: true
-            icon: Updates.rolledBack ? "edit-undo" : Updates.ready ? "system-reboot" : "system-software-update"
+            icon: Updates.rolledBack ? "edit-undo" : Updates.ready ? "system-reboot" : "software-update-available"
             title: Updates.ready && !Updates.rolledBack ? "Restart to update" : "System updates"
             subtitle: Updates.summary
             selected: Updates.ready || Updates.rolledBack

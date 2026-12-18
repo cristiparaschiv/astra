@@ -26,7 +26,7 @@ Rectangle {
         spacing: Tokens.spaceSm
         Kirigami.Icon {
             Layout.preferredWidth: 20; Layout.preferredHeight: 20
-            source: root.icon; isMask: true; color: root.fg
+            source: Tokens.symbolic(root.icon); fallback: root.icon; isMask: true; color: root.fg
         }
         ColumnLayout {
             Layout.fillWidth: true
@@ -38,7 +38,7 @@ Rectangle {
             visible: root.hasDetails
             Layout.preferredWidth: 34; Layout.fillHeight: true
             Rectangle { anchors { left: parent.left; verticalCenter: parent.verticalCenter } width: 1; height: parent.height * 0.5; color: root.fg; opacity: 0.25 }
-            Kirigami.Icon { anchors.centerIn: parent; width: 16; height: 16; source: "go-next"; isMask: true; color: root.fg }
+            Kirigami.Icon { anchors.centerIn: parent; width: 16; height: 16; source: Tokens.symbolic("go-next"); fallback: "go-next"; isMask: true; color: root.fg }
             MouseArea { anchors.fill: parent; enabled: root.available; onClicked: root.details() }
         }
     }

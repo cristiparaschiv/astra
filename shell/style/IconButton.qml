@@ -15,7 +15,7 @@ Rectangle {
     Kirigami.Icon {
         anchors.centerIn: parent
         width: root.iconSize; height: width
-        source: root.icon
+        source: Tokens.symbolic(root.icon); fallback: root.icon
         isMask: root.mask
         color: root.iconColor
     }

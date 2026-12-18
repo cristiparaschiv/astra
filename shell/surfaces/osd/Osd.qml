@@ -59,7 +59,7 @@ PanelWindow {
         RowLayout {
             anchors { fill: parent; leftMargin: Tokens.spaceLg; rightMargin: Tokens.spaceLg }
             spacing: Tokens.spaceMd
-            Kirigami.Icon { Layout.preferredWidth: 22; Layout.preferredHeight: 22; source: osd.icon; isMask: true; color: Tokens.text }
+            Kirigami.Icon { Layout.preferredWidth: 22; Layout.preferredHeight: 22; source: Tokens.symbolic(osd.icon); fallback: osd.icon; isMask: true; color: Tokens.text }
             Rectangle {   // level bar
                 visible: osd.isLevel
                 Layout.fillWidth: true
