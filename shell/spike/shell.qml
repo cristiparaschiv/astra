@@ -4,10 +4,40 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Io
 import org.kde.taskmanager as TaskManager
+import org.kde.kirigami as Kirigami
 
 ShellRoot {
     TaskManager.VirtualDesktopInfo { id: desktops }
+
+    // VirtualDesktopInfo exposes no switching method to QML; KWin's D-Bus API does.
+    // Spike-only: shell out to qdbus. Production: small native module.
+    function activateDesktop(n) {
+        Quickshell.execDetached(["qdbus-qt6", "org.kde.KWin", "/KWin",
+                                 "org.kde.KWin.setCurrentDesktop", String(n + 1)]);
+    }
+
+    // Test hooks (same calls the click handlers use), e.g.:
+    //   qs -p ~/astra/shell/spike/shell.qml ipc call spike listWindows
+    IpcHandler {
+        target: "spike"
+        function listWindows(): string {
+            let out = [];
+            for (let i = 0; i < tasks.count; i++) {
+                const idx = tasks.makeModelIndex(i);
+                out.push(i + ":" + tasks.data(idx, Qt.DisplayRole)
+                         + (tasks.data(idx, TaskManager.AbstractTasksModel.IsActive) ? " [active]" : ""));
+            }
+            return out.join("\n");
+        }
+        function activateWindow(i: int): void { tasks.requestActivate(tasks.makeModelIndex(i)); }
+        function desktopInfo(): string {
+            return "count=" + desktops.numberOfDesktops + " current=" + desktops.currentDesktop
+                   + " ids=" + JSON.stringify(desktops.desktopIds);
+        }
+        function switchDesktop(n: int): void { activateDesktop(n); }
+    }
 
     TaskManager.TasksModel {
         id: tasks
@@ -55,7 +85,7 @@ ShellRoot {
                             }
                             MouseArea {
                                 anchors.fill: parent
-                                onClicked: desktops.requestActivate(parent.modelData)
+                                onClicked: activateDesktop(parent.index)
                             }
                         }
                     }
@@ -105,11 +135,10 @@ ShellRoot {
                                 width: 44; height: 44; radius: 10
                                 color: tile.model.IsActive ? "#3b3f4c" : "transparent"
 
-                                Image {
+                                Kirigami.Icon {
                                     anchors.centerIn: parent
                                     width: 32; height: 32
-                                    sourceSize: Qt.size(64, 64)
-                                    source: "image://icon/" + (tile.model.AppId ? tile.model.AppId : "application-x-executable")
+                                    source: tile.model.decoration
                                 }
                                 Rectangle {   // running indicator
                                     anchors.horizontalCenter: parent.horizontalCenter

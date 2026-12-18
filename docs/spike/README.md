@@ -65,3 +65,23 @@ COPR `errornointernet/quickshell` carries `0.3.1`. An official-repo package mean
 ⇒ **Hypothesis C′:** Quickshell renders Astra's UI; KDE's QML models supply data (windows, desktops,
 network, Bluetooth, volume, battery). Test: `shell/spike/shell.qml` (panel with desktop switcher + clock,
 dock with live window list via `TaskManager.TasksModel`). Waiting on Quickshell installation in the VM.
+
+### 2026-12-18 — step 2: panel, dock, windows, desktops (first results)
+
+Quickshell **0.3.1** layered in the VM from COPR `errornointernet/quickshell` (`rpm-ostree install --apply-live`;
+pulls in `cpptrace`, `jemalloc`, `libdwarf`). An earlier `bootc usr-overlay` is still mounted until the next reboot.
+
+Running `shell/spike/shell.qml` alongside plasmashell (see `shell/spike/README.md`):
+
+| Capability | Result | How |
+|---|---|---|
+| Panel / dock surfaces on KWin | ✅ works | `PanelWindow` over `zwlr_layer_shell_v1` |
+| Live window list with icons | ✅ works | `org.kde.taskmanager` `TasksModel` inside Quickshell; icons via `Kirigami.Icon { source: model.decoration }` |
+| Activate a window from the dock | ✅ works | `TasksModel.requestActivate()`; verified Discover → Konsole active |
+| Virtual desktop list, live updates | ✅ works | `VirtualDesktopInfo`; a desktop created via KWin D-Bus appeared immediately |
+| Switch virtual desktop | ⚠️ works with workaround | `VirtualDesktopInfo` has no QML-callable switch method (`requestActivate ... is not a function`); KWin D-Bus `org.kde.KWin.setCurrentDesktop(int)` works. Spike calls it via `Quickshell.execDetached(qdbus-qt6 …)`; production needs a small native module |
+| Live reload from the Mac | ✅ works | `rsync` → Quickshell reloads; a failed reload keeps the previous working config running |
+| Scripted testing | ✅ | `IpcHandler` + `qs … ipc call spike <fn>`; screenshots via `spectacle -b -n -f` over SSH |
+
+Not yet tested (step 3, conflicts with plasmashell's ownership): notification server, system tray host.
+Observation: the dock's exclusive zone stacks with Plasma's panel; irrelevant once plasmashell is replaced.
