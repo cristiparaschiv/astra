@@ -9,7 +9,7 @@ Popover {
     id: center
     name: "notifications"
     onOpenChanged: if (open) Notifications.markSeen()
-    anchors { top: true }
+    alignRight: !DesktopLayout.clockCentered     // under/over the clock
     cardWidth: 400
 
     ColumnLayout {

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome to Astra
+Comment=Set up your desktop layout and apps
+Exec=sh -c 'qs -p "$HOME/astra/shell/shell.qml" ipc call astra welcome'
+Icon=preferences-desktop
+Categories=System;Settings;
+Keywords=welcome;setup;layout;windows;mac;tour;

@@ -10,6 +10,7 @@ import qs.surfaces.notifications
 import qs.surfaces.quicksettings
 import qs.surfaces.launcher
 import qs.surfaces.osd
+import qs.surfaces.welcome
 import Astra.Bridge as Bridge
 import qs.style
 
@@ -31,6 +32,7 @@ ShellRoot {
     }
     Popups { screen: Quickshell.screens[0] }
     Osd { id: osdSurface; screen: Quickshell.screens[0] }
+    Welcome { id: welcomeSurface; screen: Quickshell.screens[0] }
 
     // Plasma shell compatibility (Astra.Bridge): Meta key → launcher. Referencing ShellCompat
     // here also creates it at startup, so it claims org.kde.plasmashell (OSD service) right away.
@@ -57,6 +59,9 @@ ShellRoot {
         function pin(id: string): void { Apps.pin(id); }
         function unpin(id: string): void { Apps.unpin(id); }
         function checkUpdates(): void { Updates.checkNow(); }
+        function welcome(): void { welcomeSurface.show(); }
+        function welcomeStep(n: int): void { welcomeSurface.step = n; }
+        function layout(key: string): void { DesktopLayout.setLayout(key); }
         function clearNotifications(): void { Notifications.clearAll(); }
         function theme(key: string): void { if (Themes.all[key]) Appearance.setTheme(key, Themes.all[key].label); }
         function currentTheme(): string { return Tokens.themeKey; }

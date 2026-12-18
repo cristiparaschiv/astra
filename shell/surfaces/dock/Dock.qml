@@ -8,6 +8,7 @@ import qs.services
 PanelWindow {
     id: dock
     required property string screenName
+    visible: DesktopLayout.dock
     anchors { bottom: true }
     exclusiveZone: pill.height + Tokens.dockMargin
     implicitWidth: Math.max(pill.width, tooltip.width) + 40
@@ -16,21 +17,6 @@ PanelWindow {
     mask: Region { item: pill }                             // only the pill takes input
     BackgroundEffect.blurRegion: Region { item: Tokens.blur ? pill : null; radius: Tokens.radiusLg }
 
-    readonly property var items: {
-        const running = Windows.apps;
-        const pinned = Apps.pinned;
-        const out = [];
-        for (const id of pinned) {
-            const entry = Apps.entry(id);
-            const run = running.find(a => a.appId === id) || null;
-            if (entry === null && run === null) continue;   // pinned app no longer installed
-            out.push({ id: id, pinned: true, entry: entry, run: run });
-        }
-        for (const a of running)
-            if (!pinned.includes(a.appId))
-                out.push({ id: a.appId, pinned: false, entry: Apps.entry(a.appId), run: a });
-        return out;
-    }
     property var hoveredItem: null
     // keep the tooltip out of the way while the menu is open
     readonly property bool menuOpen: ShellState.popup === "dockmenu" && ShellState.screenName === screenName
@@ -72,7 +58,7 @@ PanelWindow {
             anchors.centerIn: parent
             spacing: 2
             Repeater {
-                model: dock.items
+                model: DockModel.items
                 delegate: DockItem {
                     id: tile
                     required property var modelData

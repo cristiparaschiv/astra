@@ -7,8 +7,8 @@ import qs.services
 // Notification popups, top right below the panel. Hiding a popup keeps it in the center.
 // Timeout: the app's expireTimeout, else 6 s; paused while hovered; critical ones stay.
 PanelWindow {
-    anchors { top: true; right: true }
-    margins { top: Tokens.panelHeight + Tokens.spaceSm; right: Tokens.spaceSm }
+    anchors { top: !DesktopLayout.panelAtBottom; bottom: DesktopLayout.panelAtBottom; right: true }
+    margins { top: DesktopLayout.panelHeight + Tokens.spaceSm; bottom: DesktopLayout.panelHeight + Tokens.spaceSm; right: Tokens.spaceSm }
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "astra-notifications"
     exclusionMode: ExclusionMode.Ignore

@@ -9,6 +9,7 @@ PanelWindow {
     id: root
     property string name: ""
     property int cardWidth: 380
+    property bool alignRight: false          // else centred horizontally
     required property string screenName      // explicit: deriving it from `screen` loops on `visible`
     readonly property bool open: ShellState.popup === name && ShellState.screenName === screenName
     default property alias content: body.data
@@ -18,7 +19,9 @@ PanelWindow {
     WlrLayershell.namespace: "astra-popover"
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     exclusionMode: ExclusionMode.Ignore
-    margins { top: Tokens.panelHeight + Tokens.spaceSm; right: Tokens.spaceSm; left: Tokens.spaceSm }
+    // Opens from the panel: below a top bar, above a bottom taskbar.
+    anchors { top: !DesktopLayout.panelAtBottom; bottom: DesktopLayout.panelAtBottom; right: alignRight }
+    margins { top: DesktopLayout.panelHeight + Tokens.spaceSm; bottom: DesktopLayout.panelHeight + Tokens.spaceSm; right: Tokens.spaceSm; left: Tokens.spaceSm }
     implicitWidth: cardWidth
     implicitHeight: body.childrenRect.height + Tokens.spaceLg * 2
     color: "transparent"
@@ -31,7 +34,7 @@ PanelWindow {
         color: Tokens.blur ? Tokens.surfaceGlass : Tokens.surface
         border.color: Tokens.border
         opacity: root.open ? 1 : 0
-        transform: Translate { y: root.open ? 0 : -8; Behavior on y { NumberAnimation { duration: Tokens.motionNormal; easing.type: Easing.OutCubic } } }
+        transform: Translate { y: root.open ? 0 : (DesktopLayout.panelAtBottom ? 8 : -8); Behavior on y { NumberAnimation { duration: Tokens.motionNormal; easing.type: Easing.OutCubic } } }
         Behavior on opacity { NumberAnimation { duration: Tokens.motionFast } }
 
         Item {

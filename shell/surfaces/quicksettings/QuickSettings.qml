@@ -8,7 +8,7 @@ import qs.services
 Popover {
     id: qs
     name: "quicksettings"
-    anchors { top: true; right: true }
+    alignRight: true
     cardWidth: 380
 
     property string page: "main"     // main | wifi | bluetooth | audio

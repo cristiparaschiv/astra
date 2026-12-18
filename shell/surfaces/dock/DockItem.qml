@@ -7,6 +7,7 @@ import qs.services
 Item {
     id: root
     required property var item          // { id, pinned, entry, run }
+    property int iconSize: Tokens.dockIconSize
     signal menuRequested()
 
     readonly property bool running: item.run !== null && item.run !== undefined
@@ -14,12 +15,12 @@ Item {
     readonly property string name: item.entry ? item.entry.name : (running ? (item.run.appName || item.run.title) : item.id)
     readonly property bool hovered: mouse.containsMouse
 
-    width: Tokens.dockIconSize + Tokens.spaceSm
-    height: Tokens.dockIconSize + Tokens.spaceMd
+    width: iconSize + Tokens.spaceSm
+    height: iconSize + Tokens.spaceMd
 
     Rectangle {   // hover / active backdrop
         anchors.centerIn: icon
-        width: Tokens.dockIconSize + 6; height: width
+        width: root.iconSize + 6; height: width
         radius: Tokens.radiusMd
         color: root.hovered ? Tokens.surfaceHover : (root.active ? Tokens.surfaceRaised : "transparent")
         Behavior on color { ColorAnimation { duration: Tokens.motionFast } }
@@ -28,8 +29,9 @@ Item {
     Kirigami.Icon {
         id: icon
         anchors.horizontalCenter: parent.horizontalCenter
-        y: 2
-        width: Tokens.dockIconSize; height: width
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenterOffset: -2
+        width: root.iconSize; height: width
         source: root.item.entry ? root.item.entry.icon : (root.running ? root.item.run.icon : "application-x-executable")
         scale: mouse.pressed ? 0.9 : (root.hovered ? 1.08 : 1.0)
         Behavior on scale { NumberAnimation { duration: Tokens.motionFast; easing.type: Easing.OutCubic } }

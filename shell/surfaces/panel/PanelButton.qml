@@ -1,6 +1,7 @@
 import QtQuick
 import org.kde.kirigami as Kirigami
 import qs.style
+import qs.services
 
 // Flat button for the panel: optional icon + optional label, hover highlight.
 Rectangle {
@@ -8,9 +9,11 @@ Rectangle {
     property string icon: ""
     property string label: ""
     property bool highlighted: false
+    property bool mask: true
+    property int iconSize: 16
     signal clicked()
 
-    implicitHeight: Tokens.panelHeight - 8
+    implicitHeight: DesktopLayout.panelHeight - 8
     implicitWidth: row.implicitWidth + (label ? Tokens.spaceMd * 2 : Tokens.spaceSm * 2)
     radius: Tokens.radiusSm
     color: highlighted ? Tokens.accent : (mouse.containsMouse ? Tokens.surfaceHover : "transparent")
@@ -23,10 +26,10 @@ Rectangle {
         Kirigami.Icon {
             visible: root.icon !== ""
             source: Tokens.symbolic(root.icon); fallback: root.icon
-            width: 16; height: 16
+            width: root.iconSize; height: root.iconSize
             anchors.verticalCenter: parent.verticalCenter
             color: root.highlighted ? Tokens.textOnAccent : Tokens.text
-            isMask: true
+            isMask: root.mask
         }
         Text {
             visible: root.label !== ""

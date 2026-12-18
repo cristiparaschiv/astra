@@ -18,7 +18,8 @@ PanelWindow {
     visible: open
     anchors { bottom: true; left: true }
     margins {
-        bottom: Tokens.dockIconSize + Tokens.spaceMd + Tokens.dockPadding * 2 + Tokens.dockMargin + Tokens.spaceSm
+        bottom: DesktopLayout.taskbar ? DesktopLayout.panelHeight + Tokens.spaceSm
+              : Tokens.dockIconSize + Tokens.spaceMd + Tokens.dockPadding * 2 + Tokens.dockMargin + Tokens.spaceSm
         left: Math.max(Tokens.spaceSm, ShellState.dockMenuX - implicitWidth / 2)
     }
     WlrLayershell.layer: WlrLayer.Overlay
