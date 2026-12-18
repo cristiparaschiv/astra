@@ -34,7 +34,6 @@ cargo build --release --locked
 install -Dm755 target/release/astra-update-agent %{buildroot}%{_libexecdir}/astra/astra-update-agent
 install -Dm644 data/astra-update-agent.service %{buildroot}%{_unitdir}/astra-update-agent.service
 install -Dm644 data/org.astra.Updates1.conf %{buildroot}%{_datadir}/dbus-1/system.d/org.astra.Updates1.conf
-%{_datadir}/polkit-1/actions/org.astra.Updates1.policy
 install -Dm644 data/org.astra.Updates1.policy %{buildroot}%{_datadir}/polkit-1/actions/org.astra.Updates1.policy
 
 %files
