@@ -58,6 +58,8 @@ dracut --no-hostonly --reproducible --force --kver "$kver" "/usr/lib/modules/$kv
 # greenboot isn't enabled by preset; enabling the health check also enables the rollback
 # trigger (Also=). astra-boot-counting puts GRUB boot counting in place (see its script).
 systemctl enable greenboot-healthcheck.service astra-boot-counting.service astra-update-agent.service astra-flathub.service astra-greeter-defaults.service
+# Privacy (PRD §7.3: no telemetry without opt-in): turn off Fedora's weekly anonymous "countme" ping.
+systemctl mask rpm-ostree-countme.timer rpm-ostree-countme.service
 
 # --- TEST ONLY (spike step 4) ---------------------------------------------------------
 # ASTRA_BREAK=1 simulates an update that breaks the desktop shell. Never for real builds.
