@@ -46,7 +46,8 @@ cp -a look-and-feel/org.astra.ember.desktop %{buildroot}%{_datadir}/plasma/look-
 install -m644 plymouth/astra/astra.plymouth plymouth/astra/astra.script plymouth/astra/*.png %{buildroot}%{_datadir}/plymouth/themes/astra/
 install -m644 fontconfig/50-astra-rendering.conf %{buildroot}%{_datadir}/fontconfig/conf.avail/
 ln -s ../../..%{_datadir}/fontconfig/conf.avail/50-astra-rendering.conf %{buildroot}%{_sysconfdir}/fonts/conf.d/50-astra-rendering.conf
-install -m644 xdg/* %{buildroot}%{_sysconfdir}/xdg/
+find xdg -maxdepth 1 -type f -exec install -m644 {} %{buildroot}%{_sysconfdir}/xdg/ \;
+install -Dm644 xdg/autostart/astra-kdeconnect.desktop %{buildroot}%{_sysconfdir}/xdg/autostart/astra-kdeconnect.desktop
 install -m644 login/50-astra.conf %{buildroot}%{_sysconfdir}/plasmalogin.conf.d/50-astra.conf
 
 %files
@@ -61,6 +62,7 @@ install -m644 login/50-astra.conf %{buildroot}%{_sysconfdir}/plasmalogin.conf.d/
 %config(noreplace) %{_sysconfdir}/xdg/ksplashrc
 %config(noreplace) %{_sysconfdir}/xdg/kscreenlockerrc
 %config(noreplace) %{_sysconfdir}/xdg/kwinrc
+%{_sysconfdir}/xdg/autostart/astra-kdeconnect.desktop
 %config(noreplace) %{_sysconfdir}/plasmalogin.conf.d/50-astra.conf
 
 %changelog

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=KDE Connect (if a device is paired)
+Comment=Starts KDE Connect at login only after a phone or other device has been paired
+Exec=/usr/libexec/astra/kdeconnect-if-paired
+X-KDE-autostart-phase=1
+NoDisplay=true

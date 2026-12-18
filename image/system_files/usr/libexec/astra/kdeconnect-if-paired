@@ -1,0 +1,6 @@
+#!/bin/sh
+# KDE Connect starts at login only once a device is paired (docs/network.md): until then it doesn't announce
+# this computer on every network. Opening KDE Connect starts it on demand (D-Bus activation).
+f="${XDG_CONFIG_HOME:-$HOME/.config}/kdeconnect/trusted_devices"
+[ -s "$f" ] && grep -q '^\[' "$f" && exec /usr/bin/kdeconnectd
+exit 0
