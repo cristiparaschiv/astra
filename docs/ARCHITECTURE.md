@@ -439,7 +439,7 @@ revised and recorded as an ADR before work continues.
 | # | Assumption | Milestone | Fallback |
 |---|---|---|---|
 | V1 | Session variable reaches the systemd user manager in time for `ConditionEnvironment=` | M1 | Separate Astra target / session wrapper |
-| V2 | Only `osdService` (and known callers) need `org.kde.plasmashell` | M1 | Implement further compatibility objects as found |
+| V2 | Only `osdService` (and known callers) need `org.kde.plasmashell` | M1 | **Verified 2026-12-18** by bus monitoring: kded audio shortcuts → `volumeChanged`/`microphoneVolumeChanged`; powerdevil → `screenBrightnessChanged` (`issi(iiii)`); KWin Meta → `/PlasmaShell activateLauncherMenu`. Implemented in `Astra.Bridge` |
 | V3 | Headless "config loads" check for the shell is feasible at boot | M0/M4 | Check files and units only |
 | V4 | `plymouth display-message` works from greenboot `red.d` on Astra | M4 | Message on the login screen instead |
 | V5 | bootc enforces signature policy for registry images | M0 | Verify via `bootc status` in agent; document |

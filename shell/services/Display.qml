@@ -1,74 +1,62 @@
 pragma Singleton
 import QtQuick
 import Quickshell
-import Quickshell.Io
+import Astra.Bridge as Bridge
 
-// Brightness (KDE PowerDevil org.kde.ScreenBrightness) and night light (KWin).
-// Reads via busctl until Astra.Bridge provides D-Bus access (ARCHITECTURE §3.4).
+// Brightness (KDE PowerDevil org.kde.ScreenBrightness) and night light (KWin), via Astra.Bridge:
+// live D-Bus properties, no polling.
 Singleton {
     id: root
 
-    property string brightnessDisplay: ""
-    readonly property bool brightnessAvailable: brightnessDisplay !== ""
-    property real brightness: 1.0          // 0..1
-    property int maxBrightness: 1
-    property bool nightLightAvailable: false
-    property bool nightLightEnabled: false
+    readonly property string brightnessDisplay: displays.valid && displays.value && displays.value.length > 0 ? displays.value[0] : ""
+    readonly property bool brightnessAvailable: brightnessDisplay !== "" && maxBrightness.valid && maxBrightness.value > 0
+    readonly property real brightness: brightnessAvailable && current.valid ? current.value / maxBrightness.value : 1.0
+    readonly property bool nightLightAvailable: nlAvailable.valid && nlAvailable.value === true
+    readonly property bool nightLightEnabled: nlEnabled.valid && nlEnabled.value === true
 
-    function refresh() { reader.running = true; }
+    function refresh() { displays.refresh(); current.refresh(); nlEnabled.refresh(); }
 
+    property real pending: -1
     function setBrightness(v) {
-        brightness = Math.max(0.05, Math.min(1, v));
+        pending = Math.max(0.05, Math.min(1, v));
         writeThrottle.restart();
     }
     function setNightLight(on) {
-        nightLightEnabled = on;
-        Quickshell.execDetached(["sh", "-c",
-            "kwriteconfig6 --file kwinrc --group NightColor --key Active " + (on ? "true" : "false")
-            + " && qdbus-qt6 org.kde.KWin /KWin reconfigure"]);
-        refreshLater.restart();
+        // KWin has no D-Bus setter for the night light switch; it's a config key + reconfigure.
+        Quickshell.execDetached(["kwriteconfig6", "--file", "kwinrc", "--group", "NightColor", "--key", "Active", on ? "true" : "false"]);
+        reconfigureLater.restart();
     }
 
     Timer {
         id: writeThrottle
-        interval: 40
-        onTriggered: Quickshell.execDetached(["busctl", "--user", "call", "org.kde.ScreenBrightness",
-            "/org/kde/ScreenBrightness/" + root.brightnessDisplay, "org.kde.ScreenBrightness.Display",
-            "SetBrightness", "iu", String(Math.round(root.brightness * root.maxBrightness)), "0"])
+        interval: 30
+        onTriggered: Bridge.DBus.call("org.kde.ScreenBrightness", "/org/kde/ScreenBrightness/" + root.brightnessDisplay,
+                                      "org.kde.ScreenBrightness.Display", "SetBrightness",
+                                      [Math.round(root.pending * maxBrightness.value), 0], "iu")
     }
-    Timer { id: refreshLater; interval: 800; onTriggered: root.refresh() }
+    Timer { id: reconfigureLater; interval: 150; onTriggered: Bridge.KWin.reconfigure() }
 
-    Process {
-        id: reader
-        command: ["sh", "-c", `
-            p() { busctl --user get-property "$@" 2>/dev/null | cut -d' ' -f2- | tr -d '"'; }
-            d=$(p org.kde.ScreenBrightness /org/kde/ScreenBrightness org.kde.ScreenBrightness DisplaysDBusNames | cut -d' ' -f2)
-            echo "display=$d"
-            if [ -n "$d" ]; then
-              echo "brightness=$(p org.kde.ScreenBrightness /org/kde/ScreenBrightness/$d org.kde.ScreenBrightness.Display Brightness)"
-              echo "max=$(p org.kde.ScreenBrightness /org/kde/ScreenBrightness/$d org.kde.ScreenBrightness.Display MaxBrightness)"
-            fi
-            echo "nlavailable=$(p org.kde.KWin /org/kde/KWin/NightLight org.kde.KWin.NightLight available)"
-            echo "nlenabled=$(p org.kde.KWin /org/kde/KWin/NightLight org.kde.KWin.NightLight enabled)"
-        `]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const kv = {};
-                for (const line of text.split("\n")) {
-                    const i = line.indexOf("=");
-                    if (i > 0) kv[line.slice(0, i)] = line.slice(i + 1).trim();
-                }
-                root.brightnessDisplay = kv.display || "";
-                const max = parseInt(kv.max || "0");
-                if (max > 0) {
-                    root.maxBrightness = max;
-                    root.brightness = parseInt(kv.brightness || "0") / max;
-                }
-                root.nightLightAvailable = kv.nlavailable === "true";
-                root.nightLightEnabled = kv.nlenabled === "true";
-            }
-        }
+    Bridge.DBusProperty {
+        id: displays
+        service: "org.kde.ScreenBrightness"; path: "/org/kde/ScreenBrightness"
+        iface: "org.kde.ScreenBrightness"; name: "DisplaysDBusNames"
     }
-
-    Component.onCompleted: refresh()
+    Bridge.DBusProperty {
+        id: current
+        service: "org.kde.ScreenBrightness"; path: "/org/kde/ScreenBrightness/" + root.brightnessDisplay
+        iface: "org.kde.ScreenBrightness.Display"; name: "Brightness"
+    }
+    Bridge.DBusProperty {
+        id: maxBrightness
+        service: "org.kde.ScreenBrightness"; path: "/org/kde/ScreenBrightness/" + root.brightnessDisplay
+        iface: "org.kde.ScreenBrightness.Display"; name: "MaxBrightness"
+    }
+    Bridge.DBusProperty {
+        id: nlAvailable
+        service: "org.kde.KWin"; path: "/org/kde/KWin/NightLight"; iface: "org.kde.KWin.NightLight"; name: "available"
+    }
+    Bridge.DBusProperty {
+        id: nlEnabled
+        service: "org.kde.KWin"; path: "/org/kde/KWin/NightLight"; iface: "org.kde.KWin.NightLight"; name: "enabled"
+    }
 }

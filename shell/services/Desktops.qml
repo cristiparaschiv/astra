@@ -2,9 +2,10 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import org.kde.taskmanager as TaskManager
+import Astra.Bridge as Bridge
 
-// Virtual desktops. Data: KDE VirtualDesktopInfo. Switching: KWin D-Bus
-// (VirtualDesktopInfo has no QML-callable switch; moves to Astra.Bridge in M1, ARCHITECTURE §3.4).
+// Virtual desktops. Data: KDE VirtualDesktopInfo. Switching: Astra.Bridge → KWin D-Bus
+// (VirtualDesktopInfo has no QML-callable switch).
 Singleton {
     id: root
 
@@ -16,8 +17,7 @@ Singleton {
 
     function switchTo(index) {
         if (index < 0 || index >= count) return;
-        Quickshell.execDetached(["qdbus-qt6", "org.kde.KWin", "/KWin",
-                                 "org.kde.KWin.setCurrentDesktop", String(index + 1)]);
+        Bridge.KWin.setCurrentDesktop(index + 1);
     }
 
     TaskManager.VirtualDesktopInfo { id: info }

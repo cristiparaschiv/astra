@@ -9,6 +9,8 @@ import qs.surfaces.desktop
 import qs.surfaces.notifications
 import qs.surfaces.quicksettings
 import qs.surfaces.launcher
+import qs.surfaces.osd
+import Astra.Bridge as Bridge
 import qs.style
 
 ShellRoot {
@@ -27,6 +29,14 @@ ShellRoot {
         }
     }
     Popups { screen: Quickshell.screens[0] }
+    Osd { id: osdSurface; screen: Quickshell.screens[0] }
+
+    // Plasma shell compatibility (Astra.Bridge): Meta key → launcher. Referencing ShellCompat
+    // here also creates it at startup, so it claims org.kde.plasmashell (OSD service) right away.
+    Connections {
+        target: Bridge.ShellCompat
+        function onLauncherRequested() { ShellState.toggle("launcher", Quickshell.screens[0].name); }
+    }
 
     // Test hooks (session-local), e.g.: qs -p ~/astra/shell/shell.qml ipc call astra dock
     IpcHandler {
@@ -60,6 +70,8 @@ ShellRoot {
                 + " profile=" + Power.profileName + " battery=" + (Power.hasBattery ? Power.percent : "none")
                 + " brightness=" + (Display.brightnessAvailable ? Math.round(Display.brightness * 100) : "n/a")
                 + " nightlight=" + (Display.nightLightAvailable ? Display.nightLightEnabled : "n/a")
+                + " compat=" + Bridge.ShellCompat.registered
+                + " lastOsd=" + osdSurface.kind + ":" + (osdSurface.isLevel ? osdSurface.value : osdSurface.text)
                 + " popup=" + (ShellState.popup || "none") + " notifications=" + Notifications.count + " popups=" + Notifications.popups.length + " dnd=" + Notifications.dnd;
         }
         function activate(appId: string): void {
