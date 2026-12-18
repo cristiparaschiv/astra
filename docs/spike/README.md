@@ -5,7 +5,7 @@ Plan from PRD §15. Each step records the question, what was done, the result an
 | Step | Question | Status |
 |---|---|---|
 | 0 | Fedora Kinoite aarch64 in UTM with accelerated Wayland + SSH | Done |
-| 1 | Derived image: build locally + multi-arch CI, switch, roll back | Done (x86_64 native build pending) |
+| 1 | Derived image: build locally + multi-arch CI, switch, roll back | Done |
 | 2 | Quickshell on KWin: panel, dock + window list, virtual desktops, notifications, tray | Done |
 | 3 | Coexistence: Quickshell without `plasmashell` (A) or alongside Plasma services (C) | Done |
 | 4 | Automatic rollback when the session fails to start (H1) | Done |
@@ -200,3 +200,10 @@ Rerun with the VM left alone. Staged `astra:broken`, trigger armed, one reboot. 
 **Broken update → working system in ~70 s with no user action.** In this run greenboot itself performed the
 `bootc rollback` when the counter ran out; in the interrupted run, booting the previous entry was detected as a GRUB
 fallback and made permanent. Both paths work. Broken deployment removed afterwards. **Step 4 complete.**
+
+### 2026-12-18 — x86_64 confirmed natively (CI)
+
+CI run 50256255912 (manual trigger), commit 88626ef: **Build amd64 ✅ (5 min 16 s), Build arm64 ✅ (8 min 52 s),
+multi-arch manifest ✅.** Both: `bootc container lint` 14 checks passed, quickshell 0.3.2 installed for the native
+arch, `uname -m` = x86_64 / aarch64. Published `ghcr.io/cristiparaschiv/astra:latest` and `:45`
+(linux/amd64 + linux/arm64); the package is publicly pullable (anonymous manifest fetch: HTTP 200).

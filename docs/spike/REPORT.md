@@ -158,7 +158,7 @@ main input that could change the total.
 
 | Risk | Severity | Mitigation |
 |---|---|---|
-| **x86_64 never built natively.** Only an emulated local build so far; CI's first run failed on a mirror | High until done | Push and run CI once now (decision 4) |
+| ~~x86_64 never built natively~~ | Closed | CI 2026-12-18: amd64 and arm64 built natively, lint clean, multi-arch image published |
 | Quickshell is young, and the COPR changes daily | Medium | Build our own pinned RPM; track upstream releases deliberately |
 | KDE QML models are partly private APIs (e.g. `org.kde.plasma.private.*`) and may change between Plasma releases | Medium | Pin through the image; test every Fedora/Plasma bump in a beta image first; wrap usage behind Astra components |
 | VM-only testing hides real-hardware issues (GPU, sleep, firmware, NVIDIA) | Medium | x86_64 reference hardware before MVP release |
