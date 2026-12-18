@@ -2,7 +2,8 @@
 # greenboot red.d: this boot failed its health checks.
 # 1. Leave a marker naming the image that failed, so astra-update-agent can explain the rollback
 #    to the user after the system recovers.
-# 2. Tell the user calmly on the boot screen (best effort; V4).
+# The boot screen message is shown on the *next* boot by astra-boot-message.service: on this boot the
+# boot screen has already closed when the health checks run (verified, V4).
 set -uo pipefail
 
 mkdir -p /var/lib/astra
@@ -14,7 +15,4 @@ json.dump({"digest": d.get("container-image-reference-digest", ""), "version": d
            "time": int(time.time())}, open("/var/lib/astra/update-failed.json", "w"))
 ' || true
 
-if command -v plymouth >/dev/null 2>&1 && plymouth --ping 2>/dev/null; then
-    plymouth display-message --text="Checking the latest update… if it doesn't work, the previous version will be restored." || true
-fi
 exit 0

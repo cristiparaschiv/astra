@@ -1,0 +1,15 @@
+[Unit]
+Description=Astra: explain an automatic recovery on the boot screen
+# Runs only after a failed update (marker from greenboot red.d), while the boot screen is still up.
+ConditionPathExists=/var/lib/astra/update-failed.json
+After=plymouth-start.service local-fs.target dbus.service
+Wants=dbus.service
+Before=plymouth-quit.service plymouth-quit-wait.service display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/astra/boot-message
+TimeoutStartSec=20s
+
+[Install]
+WantedBy=multi-user.target

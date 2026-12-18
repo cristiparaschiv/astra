@@ -1,0 +1,30 @@
+#!/bin/bash
+# Boot screen message after an automatic recovery (V4). The failed boot's greenboot red.d script leaves
+# /var/lib/astra/update-failed.json; when the computer then starts the previous version, this shows a calm
+# message on the boot screen, once. (The failing boot itself can't show it: its boot screen has already
+# closed when the health checks run.) The desktop notification after login comes from astra-update-agent.
+set -uo pipefail
+marker=/var/lib/astra/update-failed.json
+[ -f "$marker" ] || exit 0
+booted=$(rpm-ostree status --json 2>/dev/null | python3 -c '
+import json, sys
+d = next((d for d in json.load(sys.stdin).get("deployments", []) if d.get("booted")), {})
+print(d.get("container-image-reference-digest", ""))') || exit 0
+show=$(python3 - "$marker" "$booted" <<'PY'
+import json, sys
+path, booted = sys.argv[1], sys.argv[2]
+m = json.load(open(path))
+# Only when running something other than the image that failed, and only once.
+if m.get("digest") and m.get("digest") != booted and not m.get("boot_message_shown"):
+    m["boot_message_shown"] = True
+    json.dump(m, open(path, "w"))
+    print("yes")
+PY
+)
+[ "$show" = yes ] || exit 0
+echo "showing recovery message on the boot screen"
+if plymouth --ping 2>/dev/null; then
+    plymouth display-message --text="The latest update didn't start correctly, so Astra went back to the previous version. Nothing was lost."
+    sleep 5    # long enough to read; only on this one boot
+fi
+exit 0

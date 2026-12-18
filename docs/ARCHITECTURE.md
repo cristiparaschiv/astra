@@ -442,7 +442,7 @@ revised and recorded as an ADR before work continues.
 | V1 | Session variable reaches the systemd user manager in time for `ConditionEnvironment=` | M1 | **Verified 2026-12-18**: login entry `env ASTRA_SESSION=1 startplasma-wayland` → variable in user manager; astra-shell started, plasmashell skipped. Also found: the shell must send ksplash stages `desktop`/`ready` (else 31 s splash timeout → now 1.4 s) |
 | V2 | Only `osdService` (and known callers) need `org.kde.plasmashell` | M1 | **Verified 2026-12-18** by bus monitoring: kded audio shortcuts → `volumeChanged`/`microphoneVolumeChanged`; powerdevil → `screenBrightnessChanged` (`issi(iiii)`); KWin Meta → `/PlasmaShell activateLauncherMenu`. Implemented in `Astra.Bridge` |
 | V3 | Headless "config loads" check for the shell is feasible at boot | M0/M4 | Check files and units only |
-| V4 | `plymouth display-message` works from greenboot `red.d` on Astra | M4 | Message on the login screen instead |
+| V4 | `plymouth display-message` works from greenboot `red.d` on Astra | M4 | **Result (2026-12-18): no** — the boot screen closes (7.11 s) before the health checks run (7.17 s). Fallback used: `astra-boot-message.service` shows the message on the *recovery* boot, before the boot screen closes, once; verified on the VM screen. |
 | V5 | bootc enforces signature policy for registry images | M0 | Verify via `bootc status` in agent; document |
 | V6 | KRunner usable as a search backend from the bridge | M3 | Settings search from a static index |
 | V7 | KVM available for arm64 VM boot tests in CI | M4 | x86_64-only boot tests; arm64 tested in the dev VM |
