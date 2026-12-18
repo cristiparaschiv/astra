@@ -59,7 +59,11 @@ kwriteconfig6 --file /etc/xdg/autostart/org.kde.discover.notifier.desktop --grou
 # Boot splash: Astra Plymouth theme, baked into the initramfs (bootc: regenerate it in the image).
 plymouth-set-default-theme astra
 kver="$(cd /usr/lib/modules && ls | head -1)"
+# /root links to /var/roothome, which only exists on an installed system; dracut tries to copy /root and logs a
+# (harmless) error without it. Create it for this step only (/var must stay empty in the image).
+roothome_created=0; [ -e /var/roothome ] || { mkdir -p /var/roothome; roothome_created=1; }
 dracut --no-hostonly --reproducible --force --kver "$kver" "/usr/lib/modules/$kver/initramfs.img"
+[ "$roothome_created" = 1 ] && rmdir /var/roothome
 
 # --- Services ---------------------------------------------------------------------
 # greenboot isn't enabled by preset; enabling the health check also enables the rollback
