@@ -59,6 +59,10 @@ PanelWindow {
         MouseArea { anchors.fill: parent; onClicked: ShellState.close() }
     }
 
+    // Test hook: scroll the page to a fraction (0..1) of its length.
+    function scrollTo(f) { scroller.ScrollBar.vertical.position = f * (1 - scroller.ScrollBar.vertical.size); }
+    Connections { target: ShellState; function onTestScrollChanged() { if (ShellState.testScroll >= 0) page.scrollTo(ShellState.testScroll); } }
+
     Rectangle {
         id: card
         anchors.centerIn: parent
@@ -82,9 +86,12 @@ PanelWindow {
         }
 
         ScrollView {
+            id: scroller
             anchors { left: parent.left; right: parent.right; top: header.bottom; bottom: footer.top; topMargin: Tokens.spaceSm; leftMargin: 28; rightMargin: 12 }
             clip: true
             ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+            // Always show the scrollbar when there's more below, so it's clear the page continues.
+            ScrollBar.vertical.policy: contentHeight > height ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
             ColumnLayout {
                 width: card.width - 56
                 spacing: Tokens.spaceLg
@@ -257,6 +264,36 @@ PanelWindow {
                         }
                     }
                 }
+                // ---- Apps ----
+                SectionTitle { text: qsTr("Apps") }
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: Tokens.spaceMd
+                    Text {
+                        Layout.fillWidth: true; wrapMode: Text.Wrap
+                        text: AppearanceControl.manageApps
+                            ? qsTr("Apps use Astra's look and follow the style above.")
+                            : qsTr("Apps keep your own look (%1). The style above changes only the desktop.").arg(AppearanceControl.appsScheme)
+                        color: Tokens.textMuted; font.pixelSize: Tokens.fontMd
+                    }
+                    Rectangle {
+                        readonly property bool restore: AppearanceControl.manageApps
+                        visible: !restore || AppearanceControl.backupExists
+                        implicitWidth: appsBtn.implicitWidth + 28; implicitHeight: 34
+                        radius: Tokens.radiusSm
+                        color: appsMouse.containsMouse ? Tokens.surfaceHover : Tokens.surfaceRaised
+                        activeFocusOnTab: visible
+                        Keys.onReturnPressed: appsMouse.clicked(null)
+                        Keys.onSpacePressed: appsMouse.clicked(null)
+                        Accessible.role: Accessible.Button
+                        Accessible.ignored: !visible
+                        Accessible.name: appsBtn.text
+                        FocusRing {}
+                        Text { id: appsBtn; anchors.centerIn: parent; text: parent.restore ? qsTr("Restore my previous look") : qsTr("Use Astra's look for apps"); color: Tokens.text; font.pixelSize: Tokens.fontMd }
+                        MouseArea { id: appsMouse; anchors.fill: parent; hoverEnabled: true; onClicked: parent.restore ? AppearanceControl.restorePreviousLook() : AppearanceControl.useAstraLook() }
+                    }
+                }
+
                 // ---- Accessibility ----
                 SectionTitle { text: qsTr("Accessibility") }
                 SwitchRow {

@@ -4,6 +4,8 @@ import Quickshell
 
 // Which popover is open, and on which screen. One at a time.
 Singleton {
+    property real testScroll: -1        // test hook: Appearance page scroll position
+
     id: root
     property string popup: ""        // "", "quicksettings", "notifications", "launcher", "dockmenu"
     property string screenName: ""

@@ -152,7 +152,32 @@ PanelWindow {
                 visible: welcome.step === 2
                 spacing: Tokens.spaceMd
                 Text { text: qsTr("Choose your style"); color: Tokens.text; font.pixelSize: 24; font.weight: Font.Bold }
+                // Existing user with their own look: ask before changing how apps look (PRD §6.1)
+                Rectangle {
+                    visible: AppearanceControl.needsConsent
+                    Layout.fillWidth: true
+                    implicitHeight: consentCol.implicitHeight + Tokens.spaceMd * 2
+                    radius: Tokens.radiusMd
+                    color: Tokens.surfaceRaised
+                    border.color: Tokens.accent
+                    ColumnLayout {
+                        id: consentCol
+                        anchors { left: parent.left; right: parent.right; top: parent.top; margins: Tokens.spaceMd }
+                        spacing: Tokens.spaceSm
+                        Text {
+                            Layout.fillWidth: true; wrapMode: Text.Wrap
+                            text: qsTr("Your apps use a different look (%1). Use Astra's look for them too? Your current settings are backed up first, and you can restore them any time in Appearance.").arg(AppearanceControl.appsScheme)
+                            color: Tokens.text; font.pixelSize: Tokens.fontMd
+                        }
+                        RowLayout {
+                            spacing: Tokens.spaceSm
+                            WButton { primary: true; text: qsTr("Use Astra's look"); onClicked: AppearanceControl.useAstraLook() }
+                            WButton { text: qsTr("Keep my current look"); onClicked: Appearance.setAppsLook("own") }
+                        }
+                    }
+                }
                 Text {
+                    visible: !AppearanceControl.needsConsent      // make room for the consent card
                     Layout.fillWidth: true; wrapMode: Text.Wrap
                     text: qsTr("Dark or light, and a colour for highlights. Apps follow along. You can change this any time in Appearance.")
                     color: Tokens.textMuted; font.pixelSize: Tokens.fontMd
@@ -176,7 +201,8 @@ PanelWindow {
                             Accessible.name: sc.modelData.label
                             Accessible.onPressAction: AppearanceControl.setStyle(sc.modelData.mode)
                             FocusRing {}
-                            implicitWidth: 240; implicitHeight: 160
+                            implicitWidth: AppearanceControl.needsConsent ? 200 : 240
+                            implicitHeight: AppearanceControl.needsConsent ? 124 : 160
                             radius: Tokens.radiusMd
                             color: "transparent"
                             border.width: selected ? 2 : 1
@@ -195,7 +221,7 @@ PanelWindow {
                     }
                 }
                 RowLayout {
-                    Layout.topMargin: Tokens.spaceLg
+                    Layout.topMargin: AppearanceControl.needsConsent ? Tokens.spaceXs : Tokens.spaceLg
                     Layout.alignment: Qt.AlignHCenter
                     spacing: Tokens.spaceMd
                     Repeater {

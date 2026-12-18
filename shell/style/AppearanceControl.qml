@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import qs.services
 
 // Applies appearance choices everywhere: shell tokens (via Appearance state), KDE apps (colour
@@ -9,6 +10,56 @@ Singleton {
     id: root
 
     readonly property string themeKey: Tokens.themeKey
+
+    // ---- Consent for existing users (PRD §6.1) ----------------------------------------------
+    // Current KDE colour scheme of the user's apps (read once at start).
+    property string appsScheme: ""
+    property bool backupExists: false
+    readonly property bool appsAreAstra: appsScheme.startsWith("Astra")
+    // Astra may change the apps' look if the user agreed, or if apps already use Astra's look
+    // (new users get it from the system defaults).
+    readonly property bool manageApps: Appearance.appsLook === "astra" || (Appearance.appsLook === "" && appsAreAstra)
+    readonly property bool needsConsent: Appearance.appsLook === "" && appsScheme !== "" && !appsAreAstra
+    readonly property string backupDir: Quickshell.env("HOME") + "/.local/state/astra/look-backup"
+
+    function refreshAppsLook() { reader.running = true; }
+    Process {
+        id: reader
+        command: ["sh", "-c", "echo scheme=$(kreadconfig6 --file kdeglobals --group General --key ColorScheme); [ -d '" + root.backupDir + "' ] && echo backup=1 || echo backup=0"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                for (const line of text.split("\n")) {
+                    if (line.startsWith("scheme=")) root.appsScheme = line.slice(7) || "BreezeLight";
+                    if (line.startsWith("backup=")) root.backupExists = line.endsWith("1");
+                }
+            }
+        }
+    }
+    Component.onCompleted: refreshAppsLook()
+
+    // Back up the user's KDE look (first time only), then apply Astra's look-and-feel and theme.
+    function useAstraLook() {
+        Appearance.setAppsLook("astra");
+        Quickshell.execDetached(["sh", "-c",
+            "d='" + backupDir + "'; if [ ! -d \"$d\" ]; then mkdir -p \"$d\" && cd ~/.config && "
+            + "cp -a kdeglobals kwinrc ksplashrc kscreenlockerrc kcminputrc plasmarc konsolerc kdedefaults \"$d\"/ 2>/dev/null; fi; "
+            + "plasma-apply-lookandfeel -a org.astra.ember.desktop"]);
+        backupExists = true;
+        applyKde();
+        appsScheme = Themes.all[themeKey].kdeScheme;
+    }
+    // Put the user's previous look back (the shell itself stays Astra).
+    function restorePreviousLook() {
+        Appearance.setAppsLook("own");
+        Quickshell.execDetached(["sh", "-c",
+            "d='" + backupDir + "'; [ -d \"$d\" ] || exit 0; cd \"$d\" && cp -a kdeglobals kwinrc ksplashrc kscreenlockerrc kcminputrc plasmarc konsolerc ~/.config/ 2>/dev/null; "
+            + "[ -d kdedefaults ] && rm -rf ~/.config/kdedefaults && cp -a kdedefaults ~/.config/; "
+            + "s=$(kreadconfig6 --file \"$d/kdeglobals\" --group General --key ColorScheme); [ -n \"$s\" ] || s=$(kreadconfig6 --file \"$d/kdedefaults/kdeglobals\" --group General --key ColorScheme); "
+            + "i=$(kreadconfig6 --file \"$d/kdeglobals\" --group Icons --key Theme); [ -n \"$i\" ] || i=$(kreadconfig6 --file \"$d/kdedefaults/kdeglobals\" --group Icons --key Theme); "
+            + "plasma-apply-colorscheme \"${s:-BreezeLight}\"; /usr/libexec/plasma-changeicons \"${i:-breeze}\"; qdbus-qt6 org.kde.KWin /KWin reconfigure"]);
+        restoreReread.restart();
+    }
+    Timer { id: restoreReread; interval: 1500; onTriggered: root.refreshAppsLook() }
     readonly property bool dark: Tokens.t.mode !== "light"
     readonly property string accentKey: Appearance.accent !== "" ? Appearance.accent : "crimson"
 
@@ -56,6 +107,8 @@ Singleton {
         id: applyTimer
         interval: 50
         onTriggered: {
+            root.applyLockScreen();
+            if (!root.manageApps) return;              // the user keeps their own look for apps
             const t = Themes.all[root.themeKey];
             const cmd = ["plasma-apply-colorscheme", t.kdeScheme];
             if (Appearance.accent !== "") cmd.push("--accent-color", root.accentHex(Appearance.accent, t.mode));
@@ -66,7 +119,7 @@ Singleton {
                 + "/usr/libexec/plasma-changeicons '" + t.iconTheme + "'; "
                 + "mkdir -p ~/.local/share/konsole; [ -f '" + konsoleProfile + "' ] || cp /usr/share/konsole/Astra.profile '" + konsoleProfile + "' 2>/dev/null; "
                 + "kwriteconfig6 --file '" + konsoleProfile + "' --group Appearance --key ColorScheme '" + t.kdeScheme + "'"]);
-            root.applyLockScreen();
+            root.appsScheme = t.kdeScheme;
         }
     }
     function applyLockScreen() {

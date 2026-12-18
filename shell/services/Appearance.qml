@@ -14,6 +14,10 @@ Singleton {
     readonly property bool reduceMotion: config.reduceMotion
     readonly property bool highContrast: config.highContrast
     readonly property real textScale: config.textScale > 0 ? config.textScale : 1.0
+    // Apps' look (KDE colour scheme, icons, fonts): Astra changes it only with consent (PRD §6.1).
+    // "" = not decided yet, "astra" = Astra manages it, "own" = keep the user's own look.
+    readonly property string appsLook: config.appsLook
+    function setAppsLook(v) { config.appsLook = v; store.writeAdapter(); }
     function setAccessibility(reduceMotion, highContrast, textScale) {
         config.reduceMotion = reduceMotion; config.highContrast = highContrast; config.textScale = textScale;
         store.writeAdapter();
@@ -39,6 +43,7 @@ Singleton {
             property bool reduceMotion: false
             property bool highContrast: false
             property real textScale: 1.0
+            property string appsLook: ""
         }
     }
 }

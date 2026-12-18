@@ -66,6 +66,7 @@ ShellRoot {
         function unpin(id: string): void { Apps.unpin(id); }
         function checkUpdates(): void { Updates.checkNow(); }
         function welcome(): void { welcomeSurface.show(); }
+        function appearanceScroll(f: real): void { ShellState.testScroll = f; }
         function appearance(): void { ShellState.toggle("appearance", Quickshell.screens[0].name); }
         function style(mode: string): void { AppearanceControl.setStyle(mode); }
         function accent(key: string): void { AppearanceControl.setAccent(key); }
@@ -73,6 +74,9 @@ ShellRoot {
         function a11y(reduceMotion: bool, highContrast: bool, textScale: real): void { AppearanceControl.setAccessibility(reduceMotion, highContrast, textScale); }
         function welcomeStep(n: int): void { welcomeSurface.step = n; }
         function layout(key: string): void { DesktopLayout.setLayout(key); }
+        function appsLook(): string { return "appsScheme=" + AppearanceControl.appsScheme + " manage=" + AppearanceControl.manageApps + " consent=" + AppearanceControl.needsConsent + " backup=" + AppearanceControl.backupExists + " decision=" + Appearance.appsLook; }
+        function useAstraLook(): void { AppearanceControl.useAstraLook(); }
+        function restoreLook(): void { AppearanceControl.restorePreviousLook(); }
         function clearNotifications(): void { Notifications.clearAll(); }
         function theme(key: string): void { if (Themes.all[key]) Appearance.setTheme(key, Themes.all[key].label); }
         function currentTheme(): string { return Tokens.themeKey; }

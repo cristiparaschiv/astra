@@ -23,6 +23,12 @@ version="45.dev.$(date +%Y%m%d).${source_hash:0:8}"
 
 echo "quickshell=$qs_hash astra=$astra_hash source=$source_hash version=$version tag=$tag"
 start=$(date +%s)
+# Build and tag the builder stages first, so `podman image prune` (disk cleanup) keeps their cache.
+for stage in qs-builder astra-builder; do
+    sudo podman build -q -f image/Containerfile --target "$stage" \
+        --build-arg QS_HASH="$qs_hash" --build-arg ASTRA_HASH="$astra_hash" \
+        -t "localhost/astra-cache:$stage" . >/dev/null
+done
 sudo podman build -f image/Containerfile \
     --build-arg QS_HASH="$qs_hash" \
     --build-arg ASTRA_HASH="$astra_hash" \
@@ -30,3 +36,5 @@ sudo podman build -f image/Containerfile \
     --build-arg ASTRA_VERSION="$version" \
     -t "$tag" "$@" .
 echo "built $tag in $(( $(date +%s) - start ))s"
+# Free space: drop layers of earlier builds (tagged images and the cached builder stages are kept).
+sudo podman image prune -f >/dev/null && echo "pruned old build layers ($(sudo podman system df --format '{{.Size}}' | head -1) in images)"
