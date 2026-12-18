@@ -85,3 +85,29 @@ Running `shell/spike/shell.qml` alongside plasmashell (see `shell/spike/README.m
 
 Not yet tested (step 3, conflicts with plasmashell's ownership): notification server, system tray host.
 Observation: the dock's exclusive zone stacks with Plasma's panel; irrelevant once plasmashell is replaced.
+
+### 2026-12-18 — step 3: Quickshell as the only shell (plasmashell stopped)
+
+`systemctl --user stop plasma-plasmashell`, spike shell kept running. Before stopping, service owners were:
+notifications → plasmashell; `org.kde.StatusNotifierWatcher` → **kded6** (unaffected); polkit agent →
+`plasma-polkit-agent.service` (unaffected).
+
+| Capability | Result | Notes |
+|---|---|---|
+| Notification server | ✅ works | Quickshell `NotificationServer` claimed `org.freedesktop.Notifications` automatically when plasmashell released it; `notify-send` with markup rendered as a popup card |
+| System tray | ✅ works | `Quickshell.Services.SystemTray` sees both registered SNI items (Discover notifier, Xwayland video bridge); menus not yet exercised |
+| Wallpaper | ✅ works | Background-layer `PanelWindow`; JPEG XL via `kimg_jxl` |
+| Session without plasmashell | ✅ stable | Windows, KWin, polkit agent unaffected |
+| Shell crash (SIGKILL) | ✅ session survives | KWin and all windows keep running |
+| Auto-restart | ✅ works | `Restart=on-failure`: after SIGSEGV the shell restarted (`NRestarts=1`) and re-took the notification service |
+
+Lost with plasmashell and **to be provided by Astra** (option A/C′ scope): application launcher (Meta key),
+volume/brightness OSDs (`org.kde.osdService`), desktop right-click menu / desktop icons, Plasma's quick-settings
+applets (network, Bluetooth, audio, battery were plasmoids, not SNI items).
+Still separate processes (kept): KRunner, lock screen greeter, logout greeter, polkit agent, kded6.
+
+Quickshell 0.3.1 also ships native `Bluetooth`, `Networking`, `WlSessionLock` (no `ext_session_lock` in KWin, so
+lock screen stays KDE's) and `DBusMenu` modules — to compare with KDE's models for quick settings.
+
+**Interim conclusion:** option A/C′ is technically viable on KWin 6.8. The remaining shell risk is effort
+(launcher, quick settings, OSDs), not feasibility. Desktop switching needs a small native helper.

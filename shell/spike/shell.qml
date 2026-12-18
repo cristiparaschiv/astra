@@ -5,6 +5,9 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
+import Quickshell.Wayland
+import Quickshell.Services.SystemTray
+import Quickshell.Services.Notifications
 import org.kde.taskmanager as TaskManager
 import org.kde.kirigami as Kirigami
 
@@ -16,6 +19,16 @@ ShellRoot {
     function activateDesktop(n) {
         Quickshell.execDetached(["qdbus-qt6", "org.kde.KWin", "/KWin",
                                  "org.kde.KWin.setCurrentDesktop", String(n + 1)]);
+    }
+
+    // ---- Notifications (step 3): Quickshell owns org.freedesktop.Notifications
+    NotificationServer {
+        id: notifServer
+        keepOnReload: true
+        actionsSupported: true
+        bodyMarkupSupported: true
+        imageSupported: true
+        onNotification: n => { n.tracked = true; }
     }
 
     // Test hooks (same calls the click handlers use), e.g.:
@@ -37,6 +50,14 @@ ShellRoot {
                    + " ids=" + JSON.stringify(desktops.desktopIds);
         }
         function switchDesktop(n: int): void { activateDesktop(n); }
+        function notifications(): string {
+            return notifServer.trackedNotifications.values
+                .map(n => n.appName + ": " + n.summary + " | " + n.body).join("\n");
+        }
+        function trayItems(): string {
+            return SystemTray.items.values
+                .map(i => i.id + " (" + i.title + ") menu=" + i.hasMenu).join("\n");
+        }
     }
 
     TaskManager.TasksModel {
@@ -56,8 +77,66 @@ ShellRoot {
             id: perScreen
             required property var modelData
 
+            // ---- Wallpaper (plasmashell used to draw it) ------------------
+            PanelWindow {
+                screen: perScreen.modelData
+                anchors { top: true; bottom: true; left: true; right: true }
+                WlrLayershell.layer: WlrLayer.Background
+                exclusionMode: ExclusionMode.Ignore
+                color: "#1e1f24"
+                Image {
+                    anchors.fill: parent
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    source: "file:///usr/share/wallpapers/F45/contents/images/1920x1080.jxl"
+                }
+            }
+
+            // ---- Notification popups (top right) ------------------------
+            PanelWindow {
+                screen: perScreen.modelData
+                anchors { top: true; right: true }
+                margins { top: 8; right: 8 }
+                WlrLayershell.layer: WlrLayer.Overlay
+                exclusionMode: ExclusionMode.Ignore
+                implicitWidth: 340
+                implicitHeight: Math.max(1, popupColumn.implicitHeight)
+                visible: notifServer.trackedNotifications.values.length > 0
+                color: "transparent"
+
+                Column {
+                    id: popupColumn
+                    width: parent.width
+                    spacing: 8
+                    Repeater {
+                        model: notifServer.trackedNotifications
+                        delegate: Rectangle {
+                            id: card
+                            required property var modelData
+                            width: popupColumn.width
+                            implicitHeight: cardText.implicitHeight + 24
+                            height: implicitHeight
+                            radius: 12
+                            color: "#ee262832"
+                            border.color: "#3a3c46"
+                            Column {
+                                id: cardText
+                                anchors { left: parent.left; right: parent.right; top: parent.top; margins: 12 }
+                                spacing: 4
+                                Text { text: card.modelData.appName; color: "#8b90a0"; font.pixelSize: 11 }
+                                Text { text: card.modelData.summary; color: "#e6e8ef"; font.pixelSize: 14; font.bold: true; wrapMode: Text.Wrap; width: parent.width }
+                                Text { text: card.modelData.body; color: "#c0c4d0"; font.pixelSize: 12; wrapMode: Text.Wrap; width: parent.width; textFormat: Text.StyledText }
+                            }
+                            MouseArea { anchors.fill: parent; onClicked: card.modelData.dismiss() }
+                            Timer { interval: 8000; running: true; onTriggered: card.modelData.expire() }
+                        }
+                    }
+                }
+            }
+
             // ---- Top panel: virtual desktops + clock --------------------
             PanelWindow {
+                id: topPanel
                 screen: perScreen.modelData
                 anchors { top: true; left: true; right: true }
                 implicitHeight: 32
@@ -91,6 +170,30 @@ ShellRoot {
                     }
 
                     Item { Layout.fillWidth: true }
+
+                    // System tray (StatusNotifierItem; watcher is kded6)
+                    Repeater {
+                        model: SystemTray.items
+                        delegate: Image {
+                            id: trayIcon
+                            required property var modelData
+                            Layout.preferredWidth: 18; Layout.preferredHeight: 18
+                            sourceSize: Qt.size(36, 36)
+                            source: modelData.icon
+                            MouseArea {
+                                anchors.fill: parent
+                                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                onClicked: mouse => {
+                                    if (mouse.button === Qt.RightButton || trayIcon.modelData.onlyMenu) {
+                                        const p = trayIcon.mapToItem(null, 0, trayIcon.height + 6);
+                                        trayIcon.modelData.display(topPanel, p.x, p.y);
+                                    } else {
+                                        trayIcon.modelData.activate();
+                                    }
+                                }
+                            }
+                        }
+                    }
 
                     Text {
                         id: clock
