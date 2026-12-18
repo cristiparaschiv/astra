@@ -80,7 +80,7 @@
         ]
       },
       "mode": "dark",
-      "iconTheme": "Papirus-Dark",
+      "iconTheme": "WhiteSur-red-dark",
       "offered": true,
       "pair": "emberlight"
     },
@@ -124,7 +124,7 @@
       },
       "wallpaper": "astra-carbon.svg",
       "mode": "dark",
-      "iconTheme": "Papirus-Dark",
+      "iconTheme": "WhiteSur-red-dark",
       "offered": false
     },
     "obsidian": {
@@ -167,14 +167,14 @@
       },
       "wallpaper": "astra-obsidian.svg",
       "mode": "dark",
-      "iconTheme": "Papirus-Dark",
+      "iconTheme": "WhiteSur-red-dark",
       "offered": false
     },
     "emberlight": {
       "label": "Ember Light",
       "description": "Warm white, crimson accent, soft corners",
       "mode": "light",
-      "iconTheme": "Papirus",
+      "iconTheme": "WhiteSur-red",
       "offered": true,
       "pair": "ember",
       "blur": false,
@@ -256,7 +256,7 @@
       "label": "Ember High Contrast",
       "description": "Black and white with strong borders and a bright red accent",
       "mode": "dark",
-      "iconTheme": "Papirus-Dark",
+      "iconTheme": "WhiteSur-red-dark",
       "offered": false,
       "pair": "",
       "blur": false,
@@ -350,7 +350,7 @@
     }
   },
   "icons": {
-    "theme": "Papirus-Dark",
+    "theme": "WhiteSur-red-dark",
     "folderColor": "red"
   },
   "accents": [

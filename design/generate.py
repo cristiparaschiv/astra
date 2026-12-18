@@ -59,7 +59,7 @@ def qml_themes() -> str:
     for key, t in spec["themes"].items():
         themes[key] = {"label": t["label"], "description": t["description"], "blur": t["blur"],
                        "wallpaper": t["wallpaper"], "mode": t.get("mode", "dark"),
-                       "iconTheme": t.get("iconTheme", "Papirus-Dark"), "offered": t.get("offered", False),
+                       "iconTheme": t.get("iconTheme", "WhiteSur-red-dark"), "offered": t.get("offered", False),
                        "pair": t.get("pair", ""), "kdeScheme": "Astra" + t["label"].replace(" ", ""),
                        **t["shell"], **t["shape"]}
     body = json.dumps(themes, indent=4).replace("\n", "\n    ")

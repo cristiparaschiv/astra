@@ -11,9 +11,15 @@
     KDE colour schemes (`branding/color-schemes/`), Konsole scheme + profile (`branding/konsole/`).
   - **Typography:** Inter 4.1 (static) for UI, 10 pt (window titles Medium); JetBrains Mono 2.304 for monospace;
     fontconfig: antialias, hintslight, RGB subpixel, lcddefault.
-  - **Icons:** Papirus-Dark with red folders; the shell uses symbolic variants where it recolours icons.
+  - **Icons (revised 2026-12-18, product owner's choice after a side-by-side with Colloid and Papirus):**
+    WhiteSur, red variant (`WhiteSur-red-dark` for dark styles, `WhiteSur-red` for Ember Light), installed with
+    the KDE logo in place of Apple's (`install.sh -p`; Apple's logo is a trademark). App icons in the dock and
+    launcher are shown as **uniform tiles** by default (`style/AppIcon.qml`): each icon on the same
+    rounded-square plate and clipped to it, so apps the theme doesn't cover still match. Appearance offers
+    "As designed" to turn this off. Papirus stays installed as an alternative. The shell uses symbolic
+    variants where it recolours icons.
 - **Packaging (next image build, `astra-branding`):** fonts (`rsms-inter-fonts`, `jetbrains-mono-fonts`),
-  `papirus-icon-theme` (+ red folder links set at build time), colour schemes and Konsole files in `/usr/share`,
+  `whitesur-icon-theme` (our package, pinned upstream release + sha256), `papirus-icon-theme` (+ red folder links), colour schemes and Konsole files in `/usr/share`,
   fontconfig in `/etc/fonts/conf.d`, defaults in `/etc/xdg/kdeglobals` (fonts, icons, Xft, `ColorScheme=AstraEmber`)
   and `/etc/xdg/konsolerc`, wallpapers in `/usr/share/astra/wallpapers`.
 - **Consequences:** a light variant (PRD: "excellent dark and light themes") is still to be designed in the same

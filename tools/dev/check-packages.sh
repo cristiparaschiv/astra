@@ -10,6 +10,6 @@ podman run --rm -v "$PWD:/src:ro,z" registry.fedoraproject.org/fedora:45 bash -c
   cp -r /src/packaging /tmp/packaging
   # build-rpms.sh expects /src/packaging; run it against the read-only repo, output to /rpms
   mkdir -p /rpms
-  /src/packaging/build-rpms.sh astra-shell astra-shell-bridge astra-update-agent astra-branding 2>&1 \
+  /src/packaging/build-rpms.sh astra-shell astra-shell-bridge astra-update-agent astra-branding whitesur-icon-theme 2>&1 \
     | grep -E "^(error|Built:)|Bad exit|^astra-.*\.rpm$|line [0-9]+:" || true
   ls /rpms'

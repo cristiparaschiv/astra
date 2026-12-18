@@ -16,9 +16,11 @@ echo "== Outgoing connections (count, protocol, destination:port)"
 declare -A name
 while read -r ip host; do name[$ip]=$host; done < <(run -v 'udp src port 53' 2>/dev/null \
   | grep -oE '[^ ]+\. A [0-9.]+|[^ ]+\. AAAA [0-9a-f:]+' | awk '{print $3, $1}' | sort -u)
-{ run 'tcp[tcpflags] & (tcp-syn) != 0 and tcp[tcpflags] & (tcp-ack) == 0 or ip6[13+40] & 2 != 0 and ip6[13+40] & 16 == 0' \
-    | awk '{print "tcp", $5}' || true
-  run 'udp and not port 53 and not port 5353 and not port 1716 and not port 67 and not port 68 and not port 546 and not port 547' \
+# Only packets this computer sends (replies coming in are not "connections").
+local=$(ip -o addr show scope global | awk '{print $4}' | cut -d/ -f1 | sed 's/^/src host /' | paste -sd' ' - | sed 's/ src/ or src/g')
+{ run "($local) and tcp[13] == 2" | awk '{print "tcp", $5}' || true            # IPv4 SYN
+  run "($local) and ip6 and ip6[6] == 6 and ip6[53] == 2" | awk '{print "tcp", $5}' || true   # IPv6 SYN
+  run "($local) and udp and not port 53 and not port 5353 and not port 1716 and not port 67 and not port 68 and not port 546 and not port 547" \
     | awk '{print "udp", $5}' || true
 } | sed 's/:$//' | sort | uniq -c | sort -rn | while read -r n proto dst; do
     ip=${dst%.*}; port=${dst##*.}

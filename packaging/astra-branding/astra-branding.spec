@@ -11,6 +11,7 @@ BuildRequires:  librsvg2-tools
 
 Requires:       rsms-inter-fonts
 Requires:       jetbrains-mono-fonts
+Requires:       whitesur-icon-theme
 Requires:       papirus-icon-theme
 Requires:       papirus-icon-theme-dark
 Requires:       plymouth-plugin-script

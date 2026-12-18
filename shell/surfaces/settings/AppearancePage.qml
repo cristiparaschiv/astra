@@ -171,6 +171,33 @@ PanelWindow {
                 }
 
                 // ---- Wallpaper ----
+                // ---- App icons: uniform tiles or as drawn ----
+                RowLayout {
+                    spacing: Tokens.spaceSm
+                    Text { text: qsTr("App icons"); color: Tokens.text; font.pixelSize: Tokens.fontMd; font.weight: Font.DemiBold; Layout.rightMargin: Tokens.spaceMd }
+                    Repeater {
+                        model: [{ label: qsTr("Uniform tiles"), key: "tiles" }, { label: qsTr("As designed"), key: "natural" }]
+                        delegate: Rectangle {
+                            id: ic
+                            required property var modelData
+                            readonly property bool selected: Appearance.iconStyle === modelData.key
+                            implicitWidth: icLabel.implicitWidth + 28; implicitHeight: 34
+                            radius: Tokens.radiusSm
+                            color: selected ? Tokens.accent : (icMouse.containsMouse ? Tokens.surfaceHover : Tokens.surfaceRaised)
+                            Text { id: icLabel; anchors.centerIn: parent; text: ic.modelData.label; color: ic.selected ? Tokens.textOnAccent : Tokens.text; font.pixelSize: Tokens.fontMd }
+                            activeFocusOnTab: true
+                            Keys.onReturnPressed: Appearance.setIconStyle(ic.modelData.key)
+                            Keys.onSpacePressed: Appearance.setIconStyle(ic.modelData.key)
+                            Accessible.role: Accessible.RadioButton
+                            Accessible.ignored: !visible
+                            Accessible.name: qsTr("App icons: %1").arg(ic.modelData.label)
+                            Accessible.checked: ic.selected
+                            FocusRing {}
+                            MouseArea { id: icMouse; anchors.fill: parent; hoverEnabled: true; onClicked: Appearance.setIconStyle(ic.modelData.key) }
+                        }
+                    }
+                }
+
                 SectionTitle { text: qsTr("Wallpaper") }
                 Flow {
                     Layout.fillWidth: true

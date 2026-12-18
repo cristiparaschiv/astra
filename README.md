@@ -9,6 +9,7 @@ built on Fedora Kinoite and delivered as a bootable container image (bootc).
 - Architecture and implementation plan: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 - Spike plan and log: [`docs/spike/`](docs/spike/) — report: [`docs/spike/REPORT.md`](docs/spike/REPORT.md)
 - Install, switch back, recovery: [`docs/install.md`](docs/install.md)
+- Network connections and privacy: [`docs/network.md`](docs/network.md)
 - Developing Astra (dev loop, tools, lessons): [`docs/development.md`](docs/development.md)
 
 ## Try the current image (testers only)

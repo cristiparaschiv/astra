@@ -11,7 +11,7 @@ XftHintStyle=hintslight
 XftSubPixel=rgb
 
 [Icons]
-Theme=Papirus-Dark
+Theme=WhiteSur-red-dark
 
 [KDE]
 LookAndFeelPackage=org.astra.ember.desktop

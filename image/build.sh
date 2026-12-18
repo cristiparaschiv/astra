@@ -12,7 +12,7 @@ set -euo pipefail
 # greenboot: boot health checks + automatic rollback (PRD H1).
 shopt -s nullglob
 astra_rpms=(/rpms/*/*.rpm)
-for want in quickshell astra-shell astra-shell-bridge astra-update-agent astra-branding; do
+for want in quickshell astra-shell astra-shell-bridge astra-update-agent astra-branding whitesur-icon-theme; do
     ls /rpms/*/"$want"-[0-9]*.rpm >/dev/null 2>&1 || { echo "missing Astra RPM: $want" >&2; exit 1; }
 done
 for i in 1 2 3; do

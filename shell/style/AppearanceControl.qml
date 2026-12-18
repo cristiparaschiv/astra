@@ -5,7 +5,7 @@ import Quickshell.Io
 import qs.services
 
 // Applies appearance choices everywhere: shell tokens (via Appearance state), KDE apps (colour
-// scheme + accent), icons (Papirus light/dark), Konsole profile, lock-screen wallpaper.
+// scheme + accent), icons (WhiteSur red light/dark), Konsole profile, lock-screen wallpaper.
 Singleton {
     id: root
 
