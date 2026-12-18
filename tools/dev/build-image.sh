@@ -3,8 +3,8 @@
 #
 # podman does not include files read through RUN --mount in its cache key, so an edit to
 # build.sh or a spec could silently reuse an old layer. We pass content hashes as build
-# args instead: the builder stage reruns only when packaging/ changes, the final stage
-# only when image/ or packaging/ changes.
+# args instead: quickshell rebuilds only when its packaging changes, Astra's packages when
+# shell/, bridge/ or packaging/ change, and the final stage when any of those or image/ change.
 #
 # Usage: tools/dev/build-image.sh [tag] [extra podman build args...]
 #   e.g. tools/dev/build-image.sh localhost/astra:dev
@@ -16,14 +16,16 @@ cd "$root"
 tag="${1:-localhost/astra:dev}"; shift || true
 
 hash_dir() { find "$@" -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-12; }
-packaging_hash="$(hash_dir packaging)"
-source_hash="$(hash_dir packaging image)"
+qs_hash="$(hash_dir packaging/quickshell packaging/build-rpms.sh)"
+astra_hash="$(hash_dir packaging shell bridge)"
+source_hash="$(hash_dir packaging shell bridge image)"
 version="45.dev.$(date +%Y%m%d).${source_hash:0:8}"
 
-echo "packaging=$packaging_hash source=$source_hash version=$version tag=$tag"
+echo "quickshell=$qs_hash astra=$astra_hash source=$source_hash version=$version tag=$tag"
 start=$(date +%s)
 sudo podman build -f image/Containerfile \
-    --build-arg PACKAGING_HASH="$packaging_hash" \
+    --build-arg QS_HASH="$qs_hash" \
+    --build-arg ASTRA_HASH="$astra_hash" \
     --build-arg SOURCE_HASH="$source_hash" \
     --build-arg ASTRA_VERSION="$version" \
     -t "$tag" "$@" .

@@ -11,8 +11,10 @@ set -euo pipefail
 # /rpms: Astra-built RPMs from the builder stage (quickshell, ...), built against this base.
 # greenboot: boot health checks + automatic rollback (PRD H1).
 shopt -s nullglob
-astra_rpms=(/rpms/*.rpm)
-[ "${#astra_rpms[@]}" -gt 0 ] || { echo "no Astra RPMs in /rpms" >&2; exit 1; }
+astra_rpms=(/rpms/*/*.rpm)
+for want in quickshell astra-shell astra-shell-bridge; do
+    ls /rpms/*/"$want"-[0-9]*.rpm >/dev/null 2>&1 || { echo "missing Astra RPM: $want" >&2; exit 1; }
+done
 for i in 1 2 3; do
     # zchunk off: Fedora mirrors occasionally serve mismatched .zck metadata.
     dnf -y --setopt=zchunk=False --setopt=install_weak_deps=False install \
