@@ -19,3 +19,15 @@ Plan from PRD §15. Each step records the question, what was done, the result an
 - An official aarch64 installer exists: `Fedora-Kinoite-Installer-45-1.4.aarch64.iso`
   at `https://dl.fedoraproject.org/pub/fedora/linux/releases/45/Kinoite/aarch64/iso/`.
 - Development host: Apple M5 Pro, 64 GB RAM, UTM installed.
+
+### 2026-12-18 — step 1: first image build
+
+- First CI run failed on arm64 at `dnf install`: `Librepo error: ... Unable to validate zchunk checksums`
+  (a Fedora mirror served mismatched zchunk metadata; transient, not our bug).
+  Fix: `--setopt=zchunk=False` plus up to 3 retries.
+- Local build on the Mac (Docker, arm64 native): passes, `bootc container lint` 11 checks passed.
+- Local amd64 build under emulation: package install passes (`fastfetch-2.68.1-1.fc45.x86_64`);
+  `bootc container lint` fails with `Function not implemented (os error 38)` because the emulator lacks a syscall.
+  Added `BOOTC_LINT=0` build arg for emulated local builds only; CI builds natively with lint on.
+- Working rule: validate locally first, push only once confident.
+- Still to do for step 1: switch the VM to the image and roll back (needs the VM from step 0).

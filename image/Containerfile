@@ -7,7 +7,13 @@ ARG FEDORA_VERSION
 ARG ASTRA_VERSION=dev
 
 # Spike step 1: one added package...
-RUN dnf -y install fastfetch && dnf clean all
+# zchunk metadata off + retries: Fedora mirrors occasionally serve mismatched .zck metadata.
+RUN for i in 1 2 3; do \
+        dnf -y --setopt=zchunk=False install fastfetch && break; \
+        echo "dnf attempt $i failed, retrying"; dnf clean all; sleep 10; \
+        [ "$i" = 3 ] && exit 1; \
+    done && \
+    dnf clean all
 
 # ...and one changed default (dark look-and-feel for new users), plus image metadata.
 COPY system_files/ /
@@ -19,4 +25,7 @@ LABEL org.opencontainers.image.title="Astra" \
       org.opencontainers.image.licenses="GPL-3.0-or-later" \
       containers.bootc="1"
 
-RUN bootc container lint
+# Set BOOTC_LINT=0 only for local builds under CPU emulation (the linter needs
+# syscalls that user-mode emulators don't implement). CI builds natively with lint on.
+ARG BOOTC_LINT=1
+RUN if [ "$BOOTC_LINT" = 1 ]; then bootc container lint; else echo "bootc lint skipped (emulated build)"; fi

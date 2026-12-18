@@ -26,6 +26,21 @@ systemctl reboot
 
 The previous system also remains selectable in the boot menu.
 
+## Building locally
+
+Validate locally before pushing; CI is the confirmation, not the first test.
+
+```sh
+# Native architecture (arm64 on Apple Silicon), with bootc lint
+docker build -f image/Containerfile -t astra:local image/
+
+# Other architecture under emulation (lint can't run under emulation)
+docker build --platform linux/amd64 --build-arg BOOTC_LINT=0 \
+  -f image/Containerfile -t astra:local-amd64 image/
+```
+
+`podman build` works the same way inside the development VM.
+
 ## Repository layout
 
 | Path | Contents |
