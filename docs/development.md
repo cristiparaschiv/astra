@@ -40,3 +40,17 @@ Shell IPC test hooks: `qs -p ~/astra/shell/shell.qml ipc call astra <function>` 
 - **KDE CLI tools** (`plasma-apply-colorscheme`, `kscreen-doctor`) need the session's `WAYLAND_DISPLAY`; without it
   they abort and KDE's crash reporter shows "Service Crash" notifications.
 - **`pgrep -f` / `pkill -f`** over SSH match the SSH command line itself; use PIDs or `[x]` patterns.
+
+## Releases
+
+1. **Build** (`build-image.yml`): weekly on Mondays, or by hand. Builds x86_64 and aarch64, **boot-tests the
+   x86_64 image in a VM** (`tools/test/boot-test.sh`: disk image → QEMU/KVM → health checks pass and the login
+   manager starts; the console log is kept as an artifact), then publishes `:<version>` and `:testing`, signed.
+   Nothing is published if the boot test fails.
+2. **Try it**: `sudo bootc switch --enforce-container-sigpolicy ghcr.io/cristiparaschiv/astra:testing` in the
+   dev VM (or `bootc upgrade` if already on testing), reboot, look around.
+3. **Promote** (`promote.yml`, by hand): moves that build to `:latest` (what users receive) and `:45`.
+
+Signing key: created once with `tools/setup-signing.sh` (private key in `~/.astra-signing` and GitHub secrets;
+public key in `image/system_files/etc/pki/containers/astra.pub`). New Fedora base: `tools/bump-base.sh`.
+

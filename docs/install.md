@@ -19,6 +19,14 @@
 
 2. Restart, then choose **Astra** on the login screen.
 
+**Updates are signed.** The switch script installs Astra's public key first and switches with signature
+checking on, so this download and every later update must be signed by Astra's build
+(`/etc/containers/policy.json`, key in `/etc/pki/containers/astra.pub`).
+
+**Channels.** `ghcr.io/cristiparaschiv/astra:latest` is what users receive. New builds (weekly, Mondays) first go
+to `:testing`; to try them: `sudo bootc switch --enforce-container-sigpolicy ghcr.io/cristiparaschiv/astra:testing`
+(and back with `:latest`).
+
 **What is kept:** your files, your accounts, your apps from Flathub, packages you added with `rpm-ostree`.
 
 **What Astra asks about:** if your apps use your own look (for example Breeze Dark), the welcome asks whether
@@ -52,5 +60,4 @@ own look is restored from the backup above if you used **Restore my previous loo
 - No installer ISO yet; switch from Fedora Kinoite 45.
 - Tested in a virtual machine (aarch64) and built for x86_64; real-hardware testing is next.
 - NVIDIA's proprietary driver isn't included (open `nouveau` driver only).
-- Image signatures aren't enforced yet (planned: signed images and a verified update path).
 - Shell text is English; translations can be added (`shell/translations/`).

@@ -1,29 +1,54 @@
 name: Build image
 
-# Manual only during Phase 0: day-to-day work happens live in the dev VM and
-# images are built locally there. CI is for publishing and native x86_64 builds.
+# Builds Astra for x86_64 and aarch64, boot-tests the x86_64 image in a VM, and publishes to the
+# **testing** channel (ghcr.io/<owner>/astra:testing and :<version>), signed with Astra's key.
+# Users receive :latest, which only changes through promote.yml after a build has been tried.
 on:
+  schedule:
+    - cron: "17 3 * * 1"     # Mondays 03:17 UTC: picks up Fedora's updates of the week
   workflow_dispatch:
+    inputs:
+      boot_test:
+        description: "Boot-test the x86_64 image before publishing"
+        type: boolean
+        default: true
 
 env:
   FEDORA_VERSION: "45"
   IMAGE_NAME: astra
 
 jobs:
+  meta:
+    runs-on: ubuntu-24.04
+    outputs:
+      image: ${{ steps.n.outputs.image }}
+      version: ${{ steps.n.outputs.version }}
+    steps:
+      - id: n
+        run: |
+          echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/${IMAGE_NAME}" >> "$GITHUB_OUTPUT"
+          echo "version=${FEDORA_VERSION}.$(date -u +%Y%m%d).${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
   build:
     name: Build ${{ matrix.arch }}
+    needs: meta
     strategy:
       fail-fast: false
       matrix:
         include:
           - arch: amd64
             runner: ubuntu-24.04
+            boot_test: true
           - arch: arm64
             runner: ubuntu-24.04-arm
+            boot_test: false        # no KVM for arm64 on hosted runners
     runs-on: ${{ matrix.runner }}
     permissions:
       contents: read
       packages: write
+    env:
+      IMAGE: ${{ needs.meta.outputs.image }}
+      VERSION: ${{ needs.meta.outputs.version }}
     steps:
       - uses: actions/checkout@v4
 
@@ -32,47 +57,74 @@ jobs:
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost || true
           df -h /
 
-      - name: Compute names
-        id: names
-        run: |
-          owner="${GITHUB_REPOSITORY_OWNER,,}"
-          echo "image=ghcr.io/${owner}/${IMAGE_NAME}" >> "$GITHUB_OUTPUT"
-          echo "version=${FEDORA_VERSION}.$(date -u +%Y%m%d).${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
-
       - name: Build
         run: |
           sudo podman build \
             --build-arg FEDORA_VERSION="${FEDORA_VERSION}" \
-            --build-arg ASTRA_VERSION="${{ steps.names.outputs.version }}" \
+            --build-arg ASTRA_VERSION="${VERSION}" \
             -f image/Containerfile \
-            -t "${{ steps.names.outputs.image }}:latest-${{ matrix.arch }}" \
+            -t "${IMAGE}:${VERSION}-${{ matrix.arch }}" \
             .
 
       - name: Inspect
         run: |
-          sudo podman run --rm "${{ steps.names.outputs.image }}:latest-${{ matrix.arch }}" \
-            sh -c 'uname -m; cat /usr/share/astra/image-info; rpm -q quickshell greenboot; qs --version'
+          sudo podman run --rm "${IMAGE}:${VERSION}-${{ matrix.arch }}" \
+            sh -c 'uname -m; cat /usr/share/astra/image-info; rpm -q quickshell greenboot whitesur-icon-theme; qs --version'
+
+      - name: Boot test (VM)
+        if: matrix.boot_test && (github.event_name == 'schedule' || inputs.boot_test)
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q qemu-system-x86 >/dev/null
+          sudo chmod 666 /dev/kvm
+          sudo tools/test/boot-test.sh "${IMAGE}:${VERSION}-${{ matrix.arch }}" 900
+
+      - name: Keep the boot log
+        if: always() && matrix.boot_test
+        uses: actions/upload-artifact@v4
+        with:
+          name: boot-serial-log
+          path: tests/boot/out/serial.log
+          if-no-files-found: ignore
 
       - name: Push
-        if: github.event_name != 'pull_request'
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | sudo podman login ghcr.io -u "${{ github.actor }}" --password-stdin
-          sudo podman push "${{ steps.names.outputs.image }}:latest-${{ matrix.arch }}"
+          sudo podman push "${IMAGE}:${VERSION}-${{ matrix.arch }}"
 
-  manifest:
-    name: Publish multi-arch manifest
-    needs: build
-    if: github.event_name != 'pull_request'
+  publish:
+    name: Publish to testing (signed)
+    needs: [meta, build]
     runs-on: ubuntu-24.04
     permissions:
       packages: write
+    env:
+      IMAGE: ${{ needs.meta.outputs.image }}
+      VERSION: ${{ needs.meta.outputs.version }}
+      HAS_KEY: ${{ secrets.COSIGN_PRIVATE_KEY != '' }}
     steps:
-      - name: Create and push manifest
+      - name: Multi-arch manifest
+        id: m
         run: |
-          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/${IMAGE_NAME}"
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-          for tag in latest "${FEDORA_VERSION}"; do
-            docker buildx imagetools create -t "${image}:${tag}" \
-              "${image}:latest-amd64" "${image}:latest-arm64"
+          for tag in "${VERSION}" testing; do
+            docker buildx imagetools create -t "${IMAGE}:${tag}" "${IMAGE}:${VERSION}-amd64" "${IMAGE}:${VERSION}-arm64"
           done
-          docker buildx imagetools inspect "${image}:latest"
+          digest=$(docker buildx imagetools inspect "${IMAGE}:${VERSION}" --format '{{json .Manifest}}' | jq -r .digest)
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          echo "Published ${IMAGE}:${VERSION} (= :testing) ${digest}" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: sigstore/cosign-installer@v3
+        if: env.HAS_KEY == 'true'
+
+      - name: Sign
+        env:
+          COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+        run: |
+          if [ "$HAS_KEY" != "true" ]; then
+            echo "::warning::No signing key (run tools/setup-signing.sh): image published unsigned"; exit 0
+          fi
+          cosign login ghcr.io -u "${{ github.actor }}" -p "${{ secrets.GITHUB_TOKEN }}"
+          # --recursive: the multi-arch list and each architecture's image
+          cosign sign --yes --recursive --key env://COSIGN_PRIVATE_KEY "${IMAGE}@${{ steps.m.outputs.digest }}"
+          echo "Signed ${{ steps.m.outputs.digest }}" >> "$GITHUB_STEP_SUMMARY"

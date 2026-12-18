@@ -1,0 +1,4 @@
+# bootc-image-builder settings for the boot test only (tools/test/boot-test.sh): send the system journal to the
+# serial console so the test can see the health checks and the login manager start.
+[customizations.kernel]
+append = "console=tty0 console=ttyS0,115200 systemd.journald.forward_to_console=1"

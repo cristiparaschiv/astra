@@ -65,6 +65,26 @@ dracut --no-hostonly --reproducible --force --kver "$kver" "/usr/lib/modules/$kv
 # greenboot isn't enabled by preset; enabling the health check also enables the rollback
 # trigger (Also=). astra-boot-counting puts GRUB boot counting in place (see its script).
 systemctl enable greenboot-healthcheck.service astra-boot-message.service astra-boot-counting.service astra-update-agent.service astra-flathub.service astra-greeter-defaults.service
+# Signed updates (PRD §7.3): Astra images must be signed with Astra's key. bootc enforces this for systems
+# installed with --enforce-container-sigpolicy (tools/switch-to-astra.sh, the installer). Skipped until the
+# key exists (tools/setup-signing.sh).
+if [ -f /etc/pki/containers/astra.pub ]; then
+    python3 - <<'PY'
+import json, os
+# /etc/containers/policy.json takes precedence; Fedora ships the default in /usr/share/containers.
+path = "/etc/containers/policy.json"
+policy = json.load(open(path if os.path.exists(path) else "/usr/share/containers/policy.json"))
+policy.setdefault("transports", {}).setdefault("docker", {})["ghcr.io/cristiparaschiv/astra"] = [{
+    "type": "sigstoreSigned",
+    "keyPath": "/etc/pki/containers/astra.pub",
+    "signedIdentity": {"type": "matchRepository"},
+}]
+json.dump(policy, open(path, "w"), indent=4)
+PY
+else
+    echo "WARNING: no /etc/pki/containers/astra.pub - image signature policy not installed"
+fi
+
 # Privacy (PRD §7.3: no telemetry without opt-in): turn off Fedora's weekly anonymous "countme" ping.
 systemctl mask rpm-ostree-countme.timer rpm-ostree-countme.service
 

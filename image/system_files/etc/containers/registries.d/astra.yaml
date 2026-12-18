@@ -1,0 +1,4 @@
+# Astra images are signed with cosign; signatures are stored next to the image in the registry.
+docker:
+  ghcr.io/cristiparaschiv/astra:
+    use-sigstore-attachments: true

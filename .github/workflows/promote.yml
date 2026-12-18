@@ -1,0 +1,32 @@
+name: Promote to users
+
+# Move a tested build to the channel users receive (:latest and :<fedora>). Run after the build has been
+# tried (e.g. booted in the dev VM). The signature belongs to the image digest, so it carries over.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to promote (e.g. 45.20261221.abc1234), or 'testing' for the current testing build"
+        required: true
+        default: testing
+
+env:
+  FEDORA_VERSION: "45"
+  IMAGE_NAME: astra
+
+jobs:
+  promote:
+    runs-on: ubuntu-24.04
+    permissions:
+      packages: write
+    steps:
+      - name: Retag
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/${IMAGE_NAME}"
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          src="${image}:${{ inputs.version }}"
+          digest=$(docker buildx imagetools inspect "$src" --format '{{json .Manifest}}' | jq -r .digest)
+          for tag in latest "${FEDORA_VERSION}"; do
+            docker buildx imagetools create -t "${image}:${tag}" "${image}@${digest}"
+          done
+          echo "Promoted ${src} (${digest}) to :latest and :${FEDORA_VERSION}" >> "$GITHUB_STEP_SUMMARY"

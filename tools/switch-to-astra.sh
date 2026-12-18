@@ -55,4 +55,26 @@ What happens next:
 MSG
 read -r -p "Switch to Astra now? [y/N] " answer
 case "$answer" in y|Y|yes|Yes) ;; *) echo "Nothing was changed."; exit 0;; esac
-sudo bootc switch "$IMAGE" && echo "Done. Restart when you're ready: systemctl reboot"
+# Signed images: install Astra's public key and policy first, so even this first download is verified,
+# and later updates keep being verified (--enforce-container-sigpolicy is remembered by bootc).
+RAW="${ASTRA_RAW:-https://raw.githubusercontent.com/cristiparaschiv/astra/main}"
+enforce=()
+if key=$(curl -fsSL "$RAW/image/system_files/etc/pki/containers/astra.pub" 2>/dev/null) && [ -n "$key" ]; then
+    printf '%s\n' "$key" | sudo install -D -m 644 /dev/stdin /etc/pki/containers/astra.pub
+    printf 'docker:\n  ghcr.io/cristiparaschiv/astra:\n    use-sigstore-attachments: true\n' \
+        | sudo install -D -m 644 /dev/stdin /etc/containers/registries.d/astra.yaml
+    sudo python3 - <<'PY'
+import json, os
+path = "/etc/containers/policy.json"
+policy = json.load(open(path if os.path.exists(path) else "/usr/share/containers/policy.json"))
+policy.setdefault("transports", {}).setdefault("docker", {})["ghcr.io/cristiparaschiv/astra"] = [{
+    "type": "sigstoreSigned", "keyPath": "/etc/pki/containers/astra.pub",
+    "signedIdentity": {"type": "matchRepository"}}]
+json.dump(policy, open(path, "w"), indent=4)
+PY
+    enforce=(--enforce-container-sigpolicy)
+    echo "Astra's signing key installed: the download will be verified."
+else
+    echo "Note: Astra's signing key isn't published yet; the download can't be verified."
+fi
+sudo bootc switch "${enforce[@]}" "$IMAGE" && echo "Done. Restart when you're ready: systemctl reboot"
