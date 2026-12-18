@@ -30,7 +30,7 @@ Item {
         Behavior on color { ColorAnimation { duration: Tokens.motionFast } }
     }
 
-    Kirigami.Icon {
+    AppIcon {
         id: icon
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.verticalCenter: parent.verticalCenter

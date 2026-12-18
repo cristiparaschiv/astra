@@ -16,13 +16,12 @@ Rectangle {
     radius: Tokens.radiusMd
     color: current ? Tokens.surfaceRaised : (mouse.containsMouse ? Tokens.surfaceHover : "transparent")
     border.color: current ? Tokens.accent : "transparent"
-    Kirigami.Icon {
+    AppIcon {
         id: icon
         anchors.horizontalCenter: parent.horizontalCenter
         y: Tokens.spaceSm + 2
         width: 44; height: 44
         source: root.entry ? root.entry.icon : ""
-        fallback: "application-x-executable"
     }
     Text {
         anchors { top: icon.bottom; topMargin: Tokens.spaceXs; left: parent.left; right: parent.right; leftMargin: Tokens.spaceXs; rightMargin: Tokens.spaceXs }

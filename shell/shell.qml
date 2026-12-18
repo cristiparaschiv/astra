@@ -74,6 +74,7 @@ ShellRoot {
         function a11y(reduceMotion: bool, highContrast: bool, textScale: real): void { AppearanceControl.setAccessibility(reduceMotion, highContrast, textScale); }
         function welcomeStep(n: int): void { welcomeSurface.step = n; }
         function layout(key: string): void { DesktopLayout.setLayout(key); }
+        function iconStyle(v: string): void { Appearance.setIconStyle(v); }
         function appsLook(): string { return "appsScheme=" + AppearanceControl.appsScheme + " manage=" + AppearanceControl.manageApps + " consent=" + AppearanceControl.needsConsent + " backup=" + AppearanceControl.backupExists + " decision=" + Appearance.appsLook; }
         function useAstraLook(): void { AppearanceControl.useAstraLook(); }
         function restoreLook(): void { AppearanceControl.restorePreviousLook(); }

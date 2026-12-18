@@ -17,6 +17,9 @@ Singleton {
     // Apps' look (KDE colour scheme, icons, fonts): Astra changes it only with consent (PRD §6.1).
     // "" = not decided yet, "astra" = Astra manages it, "own" = keep the user's own look.
     readonly property string appsLook: config.appsLook
+    // App icons: "natural" (as the icon theme draws them) or "tiles" (uniform rounded squares)
+    readonly property string iconStyle: config.iconStyle || "natural"
+    function setIconStyle(v) { config.iconStyle = v; store.writeAdapter(); }
     function setAppsLook(v) { config.appsLook = v; store.writeAdapter(); }
     function setAccessibility(reduceMotion, highContrast, textScale) {
         config.reduceMotion = reduceMotion; config.highContrast = highContrast; config.textScale = textScale;
@@ -44,6 +47,7 @@ Singleton {
             property bool highContrast: false
             property real textScale: 1.0
             property string appsLook: ""
+            property string iconStyle: ""
         }
     }
 }

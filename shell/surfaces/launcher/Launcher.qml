@@ -160,7 +160,7 @@ PanelWindow {
                     RowLayout {
                         anchors { fill: parent; leftMargin: Tokens.spaceSm; rightMargin: Tokens.spaceSm }
                         spacing: Tokens.spaceMd
-                        Kirigami.Icon { Layout.preferredWidth: 32; Layout.preferredHeight: 32; source: row.modelData.entry.icon; fallback: "application-x-executable" }
+                        AppIcon { Layout.preferredWidth: 32; Layout.preferredHeight: 32; source: row.modelData.entry.icon }
                         ColumnLayout {
                             Layout.fillWidth: true; spacing: 0
                             Text { Layout.fillWidth: true; text: row.modelData.entry.name; color: Tokens.text; font.pixelSize: Tokens.fontMd; elide: Text.ElideRight }
