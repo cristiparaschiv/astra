@@ -21,7 +21,7 @@ PanelWindow {
 
     property bool open: false
     property int step: 0
-    readonly property int steps: 4
+    readonly property int steps: 5
 
     function show() { step = 0; open = true; }
     function finish() {
@@ -138,10 +138,74 @@ PanelWindow {
                 }
             }
 
-            // ---- 2: apps ----------------------------------------------------------------
+            // ---- 2: style -------------------------------------------------------------------
             ColumnLayout {
                 anchors.fill: parent
                 visible: welcome.step === 2
+                spacing: Tokens.spaceMd
+                Text { text: "Choose your style"; color: Tokens.text; font.pixelSize: 24; font.weight: Font.Bold }
+                Text {
+                    Layout.fillWidth: true; wrapMode: Text.Wrap
+                    text: "Dark or light, and a colour for highlights. Apps follow along. You can change this any time in Appearance."
+                    color: Tokens.textMuted; font.pixelSize: Tokens.fontMd
+                }
+                RowLayout {
+                    Layout.topMargin: Tokens.spaceMd
+                    Layout.alignment: Qt.AlignHCenter
+                    spacing: Tokens.spaceMd
+                    Repeater {
+                        model: [{ mode: "dark", label: "Dark", key: "ember" }, { mode: "light", label: "Light", key: "emberlight" }]
+                        delegate: Rectangle {
+                            id: sc
+                            required property var modelData
+                            readonly property var th: Themes.all[modelData.key]
+                            readonly property bool selected: Tokens.t.mode === modelData.mode
+                            implicitWidth: 240; implicitHeight: 160
+                            radius: Tokens.radiusMd
+                            color: "transparent"
+                            border.width: selected ? 2 : 1
+                            border.color: selected ? Tokens.accent : Tokens.border
+                            Rectangle {
+                                anchors { fill: parent; margins: 8; bottomMargin: 34 }
+                                radius: Tokens.radiusSm; color: sc.th.surface; border.color: sc.th.border
+                                Rectangle { width: parent.width; height: 12; radius: Tokens.radiusSm; color: sc.th.surfaceRaised }
+                                Rectangle { x: 12; y: 26; width: parent.width * 0.55; height: 8; radius: 4; color: sc.th.text; opacity: 0.85 }
+                                Rectangle { x: 12; y: 42; width: parent.width * 0.4; height: 8; radius: 4; color: sc.th.textMuted }
+                                Rectangle { x: 12; y: 66; width: 64; height: 20; radius: 6; color: AppearanceControl.accentHex(AppearanceControl.accentKey, sc.modelData.mode) }
+                            }
+                            Text { anchors { left: parent.left; bottom: parent.bottom; margins: 10 } text: sc.modelData.label; color: Tokens.text; font.pixelSize: Tokens.fontMd; font.weight: Font.DemiBold }
+                            MouseArea { anchors.fill: parent; onClicked: AppearanceControl.setStyle(sc.modelData.mode) }
+                        }
+                    }
+                }
+                RowLayout {
+                    Layout.topMargin: Tokens.spaceLg
+                    Layout.alignment: Qt.AlignHCenter
+                    spacing: Tokens.spaceMd
+                    Repeater {
+                        model: Themes.accents
+                        delegate: ColumnLayout {
+                            id: ac
+                            required property var modelData
+                            readonly property bool selected: AppearanceControl.accentKey === modelData.key
+                            spacing: 6
+                            Rectangle {
+                                Layout.alignment: Qt.AlignHCenter
+                                width: 32; height: 32; radius: 16
+                                color: ac.modelData[Tokens.t.mode]
+                                border.width: ac.selected ? 3 : 0; border.color: Tokens.text
+                                MouseArea { anchors.fill: parent; onClicked: AppearanceControl.setAccent(ac.modelData.key) }
+                            }
+                            Text { Layout.alignment: Qt.AlignHCenter; text: ac.modelData.label; color: ac.selected ? Tokens.text : Tokens.textMuted; font.pixelSize: Tokens.fontSm }
+                        }
+                    }
+                }
+            }
+
+            // ---- 3: apps ----------------------------------------------------------------
+            ColumnLayout {
+                anchors.fill: parent
+                visible: welcome.step === 3
                 spacing: Tokens.spaceMd
                 Text { text: "Get your apps"; color: Tokens.text; font.pixelSize: 24; font.weight: Font.Bold }
                 Text {
@@ -189,10 +253,10 @@ PanelWindow {
                 }
             }
 
-            // ---- 3: where things are ----------------------------------------------------
+            // ---- 4: where things are ----------------------------------------------------
             ColumnLayout {
                 anchors.fill: parent
-                visible: welcome.step === 3
+                visible: welcome.step === 4
                 spacing: Tokens.spaceMd
                 Text { text: "Where things are"; color: Tokens.text; font.pixelSize: 24; font.weight: Font.Bold }
                 Repeater {
@@ -202,6 +266,8 @@ PanelWindow {
                                                : "Click Applications at the top left — or press the Windows key — then type to find apps and settings." },
                         { icon: "audio-volume-high", title: "Wi-Fi, sound and more",
                           text: "Click the icons " + (DesktopLayout.panelAtBottom ? "at the bottom right" : "at the top right") + " for Wi-Fi, Bluetooth, volume, brightness, updates, and to lock or shut down." },
+                        { icon: "applications-graphics", title: "Make it yours",
+                          text: "Right-click the desktop, or use the brush in quick settings, to change the style, colour, wallpaper or layout." },
                         { icon: "notifications", title: "Notifications",
                           text: "Click the clock to see your notifications and to turn on Do Not Disturb." },
                         { icon: "software-update-available", title: "Updates look after themselves",

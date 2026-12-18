@@ -133,6 +133,7 @@ Popover {
                 color: Tokens.textMuted; font.pixelSize: Tokens.fontSm
             }
             Item { Layout.fillWidth: true; visible: !Power.hasBattery }
+            IconButton { icon: "applications-graphics"; onClicked: ShellState.toggle("appearance", qs.screenName) }
             IconButton { icon: "configure"; onClicked: { ShellState.close(); Apps.launch("systemsettings"); } }
             IconButton { icon: "system-lock-screen"; onClicked: { ShellState.close(); Power.lock(); } }
             IconButton { icon: "system-shutdown"; onClicked: { ShellState.close(); Power.sessionMenu(); } }

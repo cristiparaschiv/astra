@@ -1,0 +1,248 @@
+import QtQuick
+import QtQuick.Layouts
+import QtQuick.Controls
+import Quickshell
+import Quickshell.Io
+import Quickshell.Wayland
+import org.kde.kirigami as Kirigami
+import qs.style
+import qs.services
+import qs.surfaces.welcome
+
+// Appearance & layout (PRD §6.14): style (dark/light), accent, wallpaper, layout preset.
+// Opens from quick settings, the launcher and the desktop menu. Changes apply immediately.
+PanelWindow {
+    id: page
+    required property string screenName
+    readonly property bool open: ShellState.popup === "appearance" && ShellState.screenName === screenName
+
+    anchors { top: true; bottom: true; left: true; right: true }
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.namespace: "astra-appearance"
+    WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    exclusionMode: ExclusionMode.Ignore
+    color: "transparent"
+    visible: open || dim.opacity > 0
+
+    // Wallpapers: Astra's own + KDE's (thumbnail, light file, dark file) — listed once when opened.
+    property var kdeWallpapers: []
+    onOpenChanged: if (open && kdeWallpapers.length === 0) lister.running = true
+    Process {
+        id: lister
+        command: ["sh", "-c", `
+            for d in /usr/share/wallpapers/*/contents; do
+              n=$(basename "$(dirname "$d")")
+              light=$(ls -S "$d"/images/* 2>/dev/null | head -1)
+              dark=$(ls -S "$d"/images_dark/* 2>/dev/null | head -1)
+              thumb="$d/screenshot.png"; [ -f "$thumb" ] || thumb=$(ls -Sr "$d"/images/* 2>/dev/null | head -1)
+              [ -n "$light" ] && echo "$n|$thumb|$light|$dark"
+            done`]
+        stdout: StdioCollector {
+            onStreamFinished: page.kdeWallpapers = text.split("\n").filter(l => l.includes("|")).map(l => {
+                const f = l.split("|"); return { name: f[0], thumb: f[1], light: f[2], dark: f[3] };
+            })
+        }
+    }
+    Process {
+        id: chooser
+        command: ["kdialog", "--title", "Choose a wallpaper", "--getopenfilename", Quickshell.env("HOME") + "/Pictures",
+                  "Images (*.png *.jpg *.jpeg *.webp *.jxl *.svg)"]
+        stdout: StdioCollector { onStreamFinished: { const p = text.trim(); if (p !== "") AppearanceControl.setWallpaper(p); } }
+    }
+
+    Rectangle {
+        id: dim
+        anchors.fill: parent
+        color: "#000000"
+        opacity: page.open ? 0.45 : 0
+        Behavior on opacity { NumberAnimation { duration: Tokens.motionNormal } }
+        MouseArea { anchors.fill: parent; onClicked: ShellState.close() }
+    }
+
+    Rectangle {
+        id: card
+        anchors.centerIn: parent
+        width: Math.min(820, parent.width - 48); height: Math.min(640, parent.height - 48)
+        radius: Tokens.radiusLg
+        color: Tokens.surface
+        border.color: Tokens.border
+        opacity: page.open ? 1 : 0
+        scale: page.open ? 1 : 0.97
+        Behavior on opacity { NumberAnimation { duration: Tokens.motionNormal } }
+        Behavior on scale { NumberAnimation { duration: Tokens.motionNormal; easing.type: Easing.OutCubic } }
+        focus: page.open
+        Keys.onEscapePressed: ShellState.close()
+        MouseArea { anchors.fill: parent }      // keep clicks inside the card
+
+        RowLayout {
+            id: header
+            anchors { left: parent.left; right: parent.right; top: parent.top; margins: Tokens.spaceLg; leftMargin: 28 }
+            Text { Layout.fillWidth: true; text: "Appearance & layout"; color: Tokens.text; font.pixelSize: 22; font.weight: Font.Bold }
+            IconButton { icon: "window-close"; onClicked: ShellState.close() }
+        }
+
+        ScrollView {
+            anchors { left: parent.left; right: parent.right; top: header.bottom; bottom: footer.top; topMargin: Tokens.spaceSm; leftMargin: 28; rightMargin: 12 }
+            clip: true
+            ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
+            ColumnLayout {
+                width: card.width - 56
+                spacing: Tokens.spaceLg
+
+                component SectionTitle: Text { color: Tokens.text; font.pixelSize: Tokens.fontLg; font.weight: Font.DemiBold; Layout.topMargin: Tokens.spaceSm }
+
+                // ---- Style ----
+                SectionTitle { text: "Style" }
+                RowLayout {
+                    spacing: Tokens.spaceMd
+                    Repeater {
+                        model: [{ mode: "dark", label: "Dark", key: "ember" }, { mode: "light", label: "Light", key: "emberlight" }]
+                        delegate: Rectangle {
+                            id: styleCard
+                            required property var modelData
+                            readonly property var th: Themes.all[modelData.key]
+                            readonly property bool selected: Tokens.t.mode === modelData.mode
+                            implicitWidth: 220; implicitHeight: 150
+                            radius: Tokens.radiusMd
+                            color: "transparent"
+                            border.width: selected ? 2 : 1
+                            border.color: selected ? Tokens.accent : Tokens.border
+                            Rectangle {   // mini preview in that theme's colours
+                                anchors { fill: parent; margins: 8; bottomMargin: 34 }
+                                radius: Tokens.radiusSm
+                                color: styleCard.th.surface
+                                border.color: styleCard.th.border
+                                Rectangle { width: parent.width; height: 12; radius: Tokens.radiusSm; color: styleCard.th.surfaceRaised }
+                                Rectangle { x: 12; y: 24; width: parent.width * 0.55; height: 8; radius: 4; color: styleCard.th.text; opacity: 0.85 }
+                                Rectangle { x: 12; y: 40; width: parent.width * 0.4; height: 8; radius: 4; color: styleCard.th.textMuted }
+                                Rectangle { x: 12; y: 62; width: 58; height: 18; radius: 6; color: AppearanceControl.accentHex(AppearanceControl.accentKey, styleCard.modelData.mode) }
+                            }
+                            Text { anchors { left: parent.left; bottom: parent.bottom; margins: 10 } text: styleCard.modelData.label; color: Tokens.text; font.pixelSize: Tokens.fontMd; font.weight: Font.DemiBold }
+                            MouseArea { anchors.fill: parent; onClicked: AppearanceControl.setStyle(styleCard.modelData.mode) }
+                        }
+                    }
+                }
+
+                // ---- Accent ----
+                SectionTitle { text: "Accent colour" }
+                RowLayout {
+                    spacing: Tokens.spaceMd
+                    Repeater {
+                        model: Themes.accents
+                        delegate: ColumnLayout {
+                            id: acc
+                            required property var modelData
+                            readonly property bool selected: AppearanceControl.accentKey === modelData.key
+                            spacing: 6
+                            Rectangle {
+                                Layout.alignment: Qt.AlignHCenter
+                                width: 36; height: 36; radius: 18
+                                color: acc.modelData[Tokens.t.mode]
+                                border.width: acc.selected ? 3 : 0
+                                border.color: Tokens.text
+                                MouseArea { anchors.fill: parent; onClicked: AppearanceControl.setAccent(acc.modelData.key) }
+                            }
+                            Text { Layout.alignment: Qt.AlignHCenter; text: acc.modelData.label; color: acc.selected ? Tokens.text : Tokens.textMuted; font.pixelSize: Tokens.fontSm }
+                        }
+                    }
+                }
+
+                // ---- Wallpaper ----
+                SectionTitle { text: "Wallpaper" }
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: Tokens.spaceSm
+                    component WallTile: Rectangle {
+                        id: tile
+                        property string thumb: ""
+                        property string file: ""
+                        property string label: ""
+                        property bool selected: false
+                        signal chosen()
+                        width: 168; height: 112
+                        radius: Tokens.radiusSm
+                        color: Tokens.surfaceRaised
+                        border.width: selected ? 2 : 1
+                        border.color: selected ? Tokens.accent : Tokens.border
+                        Image {
+                            anchors { fill: parent; margins: 3; bottomMargin: 22 }
+                            source: tile.thumb !== "" ? "file://" + tile.thumb : ""
+                            sourceSize: Qt.size(320, 180)
+                            fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
+                            clip: true
+                        }
+                        Text { anchors { left: parent.left; bottom: parent.bottom; margins: 5; leftMargin: 7 } text: tile.label; color: Tokens.textMuted; font.pixelSize: Tokens.fontSm; elide: Text.ElideRight; width: parent.width - 14 }
+                        MouseArea { anchors.fill: parent; onClicked: tile.chosen() }
+                    }
+                    WallTile {   // theme default
+                        thumb: Tokens.wallpaperDir + "/" + Tokens.t.wallpaper
+                        label: "Astra (follows style)"
+                        selected: Appearance.wallpaper === ""
+                        onChosen: AppearanceControl.setWallpaper("")
+                    }
+                    Repeater {
+                        model: page.kdeWallpapers
+                        delegate: WallTile {
+                            required property var modelData
+                            readonly property string fileForMode: !Tokens.dark || modelData.dark === "" ? modelData.light : modelData.dark
+                            thumb: modelData.thumb
+                            label: modelData.name
+                            selected: Appearance.wallpaper !== "" && (Appearance.wallpaper === modelData.light || Appearance.wallpaper === modelData.dark)
+                            onChosen: AppearanceControl.setWallpaper(fileForMode)
+                        }
+                    }
+                    Rectangle {   // choose your own
+                        width: 168; height: 112
+                        radius: Tokens.radiusSm
+                        color: ownMouse.containsMouse ? Tokens.surfaceHover : Tokens.surfaceRaised
+                        border.color: Tokens.border
+                        ColumnLayout {
+                            anchors.centerIn: parent
+                            Kirigami.Icon { Layout.alignment: Qt.AlignHCenter; width: 24; height: 24; source: "list-add-symbolic"; fallback: "list-add"; isMask: true; color: Tokens.text }
+                            Text { text: "Choose your own…"; color: Tokens.text; font.pixelSize: Tokens.fontSm }
+                        }
+                        MouseArea { id: ownMouse; anchors.fill: parent; hoverEnabled: true; onClicked: chooser.running = true }
+                    }
+                }
+
+                // ---- Layout ----
+                SectionTitle { text: "Layout" }
+                RowLayout {
+                    spacing: Tokens.spaceMd
+                    Repeater {
+                        model: ["windows", "mac", "astra"]
+                        delegate: ColumnLayout {
+                            id: lay
+                            required property string modelData
+                            spacing: 6
+                            LayoutPreview {
+                                layout: lay.modelData
+                                selected: DesktopLayout.layout === lay.modelData
+                                MouseArea { anchors.fill: parent; onClicked: DesktopLayout.setLayout(lay.modelData) }
+                            }
+                            Text { text: DesktopLayout.presets[lay.modelData].label; color: Tokens.text; font.pixelSize: Tokens.fontMd }
+                        }
+                    }
+                }
+                Item { implicitHeight: Tokens.spaceMd }
+            }
+        }
+
+        RowLayout {
+            id: footer
+            anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: Tokens.spaceLg; leftMargin: 28 }
+            Text {
+                text: "Fonts, cursors, window behaviour and more are in System Settings."
+                color: Tokens.textMuted; font.pixelSize: Tokens.fontSm; Layout.fillWidth: true
+            }
+            Rectangle {
+                implicitWidth: more.implicitWidth + 28; implicitHeight: 34
+                radius: Tokens.radiusSm
+                color: moreMouse.containsMouse ? Tokens.surfaceHover : Tokens.surfaceRaised
+                Text { id: more; anchors.centerIn: parent; text: "More settings…"; color: Tokens.text; font.pixelSize: Tokens.fontMd }
+                MouseArea { id: moreMouse; anchors.fill: parent; hoverEnabled: true; onClicked: { ShellState.close(); Apps.launch("systemsettings"); } }
+            }
+        }
+    }
+}

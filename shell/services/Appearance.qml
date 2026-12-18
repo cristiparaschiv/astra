@@ -3,20 +3,21 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// The user's appearance choice (theme key), persisted in ~/.config/astra/appearance.json.
-// Theme definitions live in style/Themes.qml (generated from design/themes.json); applying a theme
-// also switches KDE apps to the matching colour scheme ("Astra<Label>").
+// The user's appearance choices, persisted in ~/.config/astra/appearance.json.
+// Applying them to KDE/apps is done by style/AppearanceControl.qml (which knows the themes).
 Singleton {
     id: root
 
-    readonly property string theme: config.theme
+    readonly property string theme: config.theme          // theme key ("" = design default)
+    readonly property string accent: config.accent        // accent key ("" = theme's own)
+    readonly property string wallpaper: config.wallpaper  // file path ("" = theme default)
 
-    function setTheme(key, label) {
-        if (key === config.theme) return;
-        config.theme = key;
+    function set(theme, accent, wallpaper) {
+        config.theme = theme; config.accent = accent; config.wallpaper = wallpaper;
         store.writeAdapter();
-        Quickshell.execDetached(["plasma-apply-colorscheme", "Astra" + label]);
     }
+    // Kept for older callers (theme preview IPC)
+    function setTheme(key, label) { set(key, config.accent, config.wallpaper); }
 
     FileView {
         id: store
@@ -24,8 +25,10 @@ Singleton {
         printErrors: false
         JsonAdapter {
             id: config
-            property int schema: 1
-            property string theme: ""        // "" = design default
+            property int schema: 2
+            property string theme: ""
+            property string accent: ""
+            property string wallpaper: ""
         }
     }
 }

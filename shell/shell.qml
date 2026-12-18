@@ -11,6 +11,7 @@ import qs.surfaces.quicksettings
 import qs.surfaces.launcher
 import qs.surfaces.osd
 import qs.surfaces.welcome
+import qs.surfaces.settings
 import Astra.Bridge as Bridge
 import qs.style
 
@@ -20,7 +21,9 @@ ShellRoot {
         Scope {
             id: perScreen
             required property var modelData
-            Wallpaper { screen: perScreen.modelData }
+            Wallpaper { screen: perScreen.modelData; screenName: perScreen.modelData.name }
+            DesktopMenu { screen: perScreen.modelData; screenName: perScreen.modelData.name }
+            AppearancePage { screen: perScreen.modelData; screenName: perScreen.modelData.name }
             Panel { screen: perScreen.modelData; screenName: perScreen.modelData.name }
             Dock { screen: perScreen.modelData; screenName: perScreen.modelData.name }
             DockMenu { screen: perScreen.modelData; screenName: perScreen.modelData.name }
@@ -60,6 +63,10 @@ ShellRoot {
         function unpin(id: string): void { Apps.unpin(id); }
         function checkUpdates(): void { Updates.checkNow(); }
         function welcome(): void { welcomeSurface.show(); }
+        function appearance(): void { ShellState.toggle("appearance", Quickshell.screens[0].name); }
+        function style(mode: string): void { AppearanceControl.setStyle(mode); }
+        function accent(key: string): void { AppearanceControl.setAccent(key); }
+        function wallpaper(path: string): void { AppearanceControl.setWallpaper(path); }
         function welcomeStep(n: int): void { welcomeSurface.step = n; }
         function layout(key: string): void { DesktopLayout.setLayout(key); }
         function clearNotifications(): void { Notifications.clearAll(); }

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Appearance & Layout
+Comment=Dark or light style, accent colour, wallpaper and desktop layout
+Exec=qs -p /usr/share/astra/shell/shell.qml ipc call astra appearance
+Icon=preferences-desktop-theme-global
+Categories=Settings;DesktopSettings;
+Keywords=theme;dark;light;accent;colour;color;wallpaper;background;layout;taskbar;dock;

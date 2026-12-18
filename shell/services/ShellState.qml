@@ -8,6 +8,11 @@ Singleton {
     property string popup: ""        // "", "quicksettings", "notifications", "launcher", "dockmenu"
     property string screenName: ""
 
+    // Desktop context menu position (screen coordinates)
+    property real menuX: 0
+    property real menuY: 0
+    function openDesktopMenu(x, y, screen) { menuX = x; menuY = y; screenName = screen; popup = "desktopmenu"; }
+
     // Dock context menu: which dock item, and where (screen x of the item's centre)
     property var dockMenuItem: null
     property real dockMenuX: 0

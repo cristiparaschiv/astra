@@ -6,10 +6,12 @@ Rectangle {
     id: root
     property int size: 26
     property bool tile: true
-    property color starColor: tile ? "#ffffff" : Tokens.accent
+    // The logo keeps the brand crimson whatever accent the user picks.
+    readonly property color brand: Tokens.t.accent
+    property color starColor: tile ? "#ffffff" : brand
     implicitWidth: size; implicitHeight: size
     radius: Math.round(size * 0.28)
-    color: tile ? Tokens.accent : "transparent"
+    color: tile ? brand : "transparent"
 
     Shape {
         anchors.centerIn: parent

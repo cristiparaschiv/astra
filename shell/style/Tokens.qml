@@ -17,11 +17,16 @@ Singleton {
     readonly property color border: t.border
     readonly property color text: t.text
     readonly property color textMuted: t.textMuted
-    readonly property color accent: t.accent
-    readonly property color accentHover: t.accentHover
+    readonly property bool dark: t.mode !== "light"
+    // accent: the user's choice (Appearance.accent) in this theme's mode, else the theme's own
+    readonly property var accentChoice: Appearance.accent !== "" ? Themes.accents.find(a => a.key === Appearance.accent) : null
+    readonly property color accent: accentChoice ? accentChoice[t.mode] : t.accent
+    readonly property color accentHover: accentChoice ? (dark ? Qt.lighter(accent, 1.15) : Qt.darker(accent, 1.12)) : t.accentHover
     readonly property color textOnAccent: t.textOnAccent
     readonly property bool blur: t.blur
-    readonly property string wallpaper: Quickshell.shellDir + "/../wallpapers/" + t.wallpaper
+    // Installed: /usr/share/astra/wallpapers (next to the shell). Dev: ASTRA_WALLPAPER_DIR (repo's branding/wallpapers).
+    readonly property string wallpaperDir: Quickshell.env("ASTRA_WALLPAPER_DIR") || (Quickshell.shellDir + "/../wallpapers")
+    readonly property string wallpaper: Appearance.wallpaper !== "" ? Appearance.wallpaper : wallpaperDir + "/" + t.wallpaper
 
     // shape
     readonly property int radiusSm: t.radiusSm
