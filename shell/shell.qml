@@ -21,7 +21,8 @@ ShellRoot {
             required property var modelData
             Wallpaper { screen: perScreen.modelData }
             Panel { screen: perScreen.modelData; screenName: perScreen.modelData.name }
-            Dock { screen: perScreen.modelData }
+            Dock { screen: perScreen.modelData; screenName: perScreen.modelData.name }
+            DockMenu { screen: perScreen.modelData; screenName: perScreen.modelData.name }
             Scrim { screen: perScreen.modelData; screenName: perScreen.modelData.name }
             QuickSettings { screen: perScreen.modelData; screenName: perScreen.modelData.name }
             Center { screen: perScreen.modelData; screenName: perScreen.modelData.name }
@@ -53,6 +54,9 @@ ShellRoot {
         function desktops(): string { return Desktops.currentIndex + 1 + "/" + Desktops.count; }
         function switchDesktop(n: int): void { Desktops.switchTo(n); }
         function launch(id: string): void { Apps.launch(id); }
+        function pin(id: string): void { Apps.pin(id); }
+        function unpin(id: string): void { Apps.unpin(id); }
+        function pinned(): string { return Apps.pinned.join(" "); }
         function search(q: string): string { return Apps.search(q).map(r => r.kind + ":" + r.entry.id).join(" "); }
         function probe(id: string): string {
             const v = DesktopEntries.applications.values;
@@ -74,7 +78,7 @@ ShellRoot {
                 + " nightlight=" + (Display.nightLightAvailable ? Display.nightLightEnabled : "n/a")
                 + " compat=" + Bridge.ShellCompat.registered
                 + " lastOsd=" + osdSurface.kind + ":" + (osdSurface.isLevel ? osdSurface.value : osdSurface.text)
-                + " popup=" + (ShellState.popup || "none") + " notifications=" + Notifications.count + " popups=" + Notifications.popups.length + " dnd=" + Notifications.dnd;
+                + " popup=" + (ShellState.popup || "none") + " notifications=" + Notifications.count + " live=" + Notifications.live.length + " unread=" + Notifications.unread + " popups=" + Notifications.popups.length + " dnd=" + Notifications.dnd;
         }
         function activate(appId: string): void {
             Windows.activateApp(Windows.apps.find(a => a.appId === appId));

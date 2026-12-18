@@ -4,17 +4,30 @@ import Quickshell
 import Quickshell.Io
 
 // Installed applications, settings pages, search, recents and pinned apps.
-// TODO(M1): pinned list from /usr/share/astra/defaults + ~/.config/astra (ARCHITECTURE §3.3 rule 3).
+// Pinned apps: user's ~/.config/astra/dock.json, else the defaults below.
+// TODO: system defaults from /usr/share/astra/defaults (ARCHITECTURE §3.3 rule 3).
 Singleton {
     id: root
 
-    property var pinned: [
+    readonly property var defaultPinned: [
         "org.mozilla.firefox",
         "org.kde.dolphin",
         "org.kde.konsole",
         "org.kde.discover",
         "systemsettings"
     ]
+    readonly property var pinned: dockConfig.pinned !== null && dockConfig.pinned !== undefined ? dockConfig.pinned : defaultPinned
+
+    function isPinned(id) { return pinned.includes(id); }
+    function pin(id) {
+        if (isPinned(id) || DesktopEntries.byId(id) === null) return;   // only installed apps
+        dockConfig.pinned = pinned.concat([id]);
+        dockStore.writeAdapter();
+    }
+    function unpin(id) {
+        dockConfig.pinned = pinned.filter(x => x !== id);
+        dockStore.writeAdapter();
+    }
 
     // Visible applications, A–Z.
     readonly property var all: DesktopEntries.applications.values
@@ -72,6 +85,18 @@ Singleton {
         return 0;
     }
 
+    // User dock configuration, ~/.config/astra/dock.json
+    FileView {
+        id: dockStore
+        path: Quickshell.env("HOME") + "/.config/astra/dock.json"
+        printErrors: false
+        JsonAdapter {
+            id: dockConfig
+            property int schema: 1
+            property var pinned: null     // null = use defaults
+        }
+    }
+
     // Recently launched apps, persisted in ~/.local/state/astra/launcher.json
     FileView {
         id: store
@@ -88,7 +113,7 @@ Singleton {
         stdout: StdioCollector { onStreamFinished: root.settingsIds = text.split("\n").filter(s => s !== "") }
     }
     Component.onCompleted: {
-        Quickshell.execDetached(["mkdir", "-p", Quickshell.env("HOME") + "/.local/state/astra"]);
+        Quickshell.execDetached(["mkdir", "-p", Quickshell.env("HOME") + "/.local/state/astra", Quickshell.env("HOME") + "/.config/astra"]);
         listSettings.running = true;
     }
 }

@@ -6,7 +6,9 @@ import qs.services
 
 // Notification center: history, Do Not Disturb, clear all. Opens from the clock.
 Popover {
+    id: center
     name: "notifications"
+    onOpenChanged: if (open) Notifications.markSeen()
     anchors { top: true }
     cardWidth: 400
 
@@ -41,7 +43,8 @@ Popover {
                     model: Notifications.history
                     delegate: NotificationCard {
                         required property var modelData
-                        notification: modelData
+                        notification: modelData.notification
+                        time: modelData.time
                         width: list.width
                     }
                 }

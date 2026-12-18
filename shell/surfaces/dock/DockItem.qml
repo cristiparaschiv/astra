@@ -7,6 +7,7 @@ import qs.services
 Item {
     id: root
     required property var item          // { id, pinned, entry, run }
+    signal menuRequested()
 
     readonly property bool running: item.run !== null && item.run !== undefined
     readonly property bool active: running && item.run.active
@@ -48,9 +49,10 @@ Item {
         id: mouse
         anchors.fill: parent
         hoverEnabled: true
-        acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+        acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
         onClicked: m => {
-            if (m.button === Qt.MiddleButton || !root.running) Apps.launch(root.item.id);
+            if (m.button === Qt.RightButton) root.menuRequested();
+            else if (m.button === Qt.MiddleButton || !root.running) Apps.launch(root.item.id);
             else Windows.activateApp(root.item.run);
         }
     }

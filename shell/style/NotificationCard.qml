@@ -7,10 +7,11 @@ import qs.services
 Rectangle {
     id: root
     required property var notification
+    property real time: 0                  // arrival time (ms), shown in the center
     property bool popup: false
     readonly property bool hovered: hover.hovered
-    readonly property var defaultAction: notification.actions.find(a => a.identifier === "default") ?? null
-    readonly property var buttons: notification.actions.filter(a => a.identifier !== "default")
+    readonly property var defaultAction: (notification.actions || []).find(a => a.identifier === "default") ?? null
+    readonly property var buttons: (notification.actions || []).filter(a => a.identifier !== "default")
 
     implicitHeight: layout.implicitHeight + Tokens.spaceMd * 2
     radius: Tokens.radiusMd
@@ -44,6 +45,18 @@ Rectangle {
                 text: root.notification.appName || "Notification"
                 color: Tokens.textMuted; font.pixelSize: Tokens.fontSm; elide: Text.ElideRight
             }
+            Text {
+                visible: !root.popup && root.time > 0
+                text: {
+                    const d = new Date(root.time), now = new Date();
+                    const sameDay = d.toDateString() === now.toDateString();
+                    const yesterday = new Date(now.getTime() - 86400000).toDateString() === d.toDateString();
+                    return sameDay ? Qt.formatTime(d, "HH:mm")
+                         : yesterday ? "Yesterday " + Qt.formatTime(d, "HH:mm")
+                         : Qt.formatDate(d, "d MMM");
+                }
+                color: Tokens.textMuted; font.pixelSize: Tokens.fontSm
+            }
             IconButton {
                 implicitWidth: 22; implicitHeight: 22; iconSize: 12
                 icon: "window-close"; iconColor: Tokens.textMuted
@@ -72,7 +85,7 @@ Rectangle {
                 }
             }
             Image {
-                visible: root.notification.image !== ""
+                visible: (root.notification.image || "") !== ""
                 Layout.preferredWidth: 48; Layout.preferredHeight: 48
                 source: root.notification.image
                 fillMode: Image.PreserveAspectCrop

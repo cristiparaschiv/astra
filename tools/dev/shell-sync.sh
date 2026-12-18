@@ -26,7 +26,8 @@ echo "synced shell/ → $host:~/astra/shell"
 
 case "${1:-}" in
   --start)
-    ssh "$host" "$session_env; systemctl --user stop astra-dev-shell 2>/dev/null; systemctl --user reset-failed astra-dev-shell 2>/dev/null;
+    # In the Astra session the packaged shell (astra-shell.service) runs; the dev shell replaces it until logout.
+    ssh "$host" "$session_env; systemctl --user stop astra-shell 2>/dev/null; systemctl --user stop astra-dev-shell 2>/dev/null; systemctl --user reset-failed astra-dev-shell 2>/dev/null;
       systemd-run --user --unit=astra-dev-shell -p Restart=on-failure -E QT_QPA_PLATFORM=wayland -E WAYLAND_DISPLAY=\$WAYLAND_DISPLAY \
         -E QML_IMPORT_PATH=\$HOME/astra/build/bridge/qml \
         qs -p \$HOME/astra/$entry >/dev/null && echo 'dev shell started ($entry)'" ;;

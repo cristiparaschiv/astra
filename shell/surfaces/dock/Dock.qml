@@ -6,6 +6,7 @@ import qs.services
 // Bottom dock: pinned apps, then running apps that aren't pinned.
 PanelWindow {
     id: dock
+    required property string screenName
     anchors { bottom: true }
     exclusiveZone: pill.height + Tokens.dockMargin
     implicitWidth: Math.max(pill.width, tooltip.width) + 40
@@ -17,18 +18,24 @@ PanelWindow {
         const running = Windows.apps;
         const pinned = Apps.pinned;
         const out = [];
-        for (const id of pinned)
-            out.push({ id: id, pinned: true, entry: Apps.entry(id), run: running.find(a => a.appId === id) || null });
+        for (const id of pinned) {
+            const entry = Apps.entry(id);
+            const run = running.find(a => a.appId === id) || null;
+            if (entry === null && run === null) continue;   // pinned app no longer installed
+            out.push({ id: id, pinned: true, entry: entry, run: run });
+        }
         for (const a of running)
             if (!pinned.includes(a.appId))
                 out.push({ id: a.appId, pinned: false, entry: Apps.entry(a.appId), run: a });
         return out;
     }
     property var hoveredItem: null
+    // keep the tooltip out of the way while the menu is open
+    readonly property bool menuOpen: ShellState.popup === "dockmenu" && ShellState.screenName === screenName
 
     Rectangle {
         id: tooltip
-        visible: dock.hoveredItem !== null
+        visible: dock.hoveredItem !== null && !dock.menuOpen
         x: dock.hoveredItem ? Math.max(0, Math.min(dock.width - width,
               dock.hoveredItem.mapToItem(dock.contentItem, dock.hoveredItem.width / 2, 0).x - width / 2)) : 0
         y: pill.y - height - 6
@@ -71,6 +78,11 @@ PanelWindow {
                     onHoveredChanged: {
                         if (tile.hovered) dock.hoveredItem = tile;
                         else if (dock.hoveredItem === tile) dock.hoveredItem = null;
+                    }
+                    onMenuRequested: {
+                        // The dock window is centred on the screen; convert to screen x.
+                        const local = tile.mapToItem(dock.contentItem, tile.width / 2, 0).x;
+                        ShellState.openDockMenu(tile.item, (dock.screen.width - dock.width) / 2 + local, dock.screenName);
                     }
                 }
             }

@@ -57,7 +57,7 @@ PanelWindow {
 
         Item { Layout.fillWidth: true }
 
-        // Clock: opens the notification center. Dot = unread notifications.
+        // Clock: opens the notification center. Dot = notifications since the center was last opened.
         Rectangle {
             implicitWidth: clockRow.implicitWidth + Tokens.spaceMd * 2
             implicitHeight: Tokens.panelHeight - 8
@@ -82,7 +82,7 @@ PanelWindow {
                     anchors.verticalCenter: parent.verticalCenter
                 }
                 Rectangle {
-                    visible: Notifications.count > 0 && !Notifications.dnd
+                    visible: Notifications.unread > 0 && !Notifications.dnd
                     width: 7; height: 7; radius: 4; color: Tokens.accent
                     anchors.verticalCenter: parent.verticalCenter
                 }
