@@ -397,7 +397,7 @@ Virtual machines are used for functional testing only; performance figures from 
 - No telemetry without explicit opt-in consent. No advertising. No mandatory online account or cloud service.
 - Privileged operations use polkit.
 - Images are signed; clients verify signatures (sigstore/cosign or equivalent).
-- Secure Boot works out of the box (Fedora-signed kernel and shim; no custom kernel modules in MVP).
+- Secure Boot works out of the box (Fedora-signed kernel and shim). Exception, decided 2026-12-18: the separate **Astra NVIDIA** image adds NVIDIA's kernel modules, signed with Astra's module key; NVIDIA users approve that key once at first boot (ADR 0013).
 - All network communication by Astra components is documented.
 - Sensitive data is not logged.
 
@@ -482,7 +482,7 @@ Most work happens live in the development VM, so results are visible immediately
 
 ## Explicitly not supported in MVP
 
-- NVIDIA proprietary drivers (require kernel modules and Secure Boot key enrolment; revisit in Phase 2).
+- NVIDIA: every image supports NVIDIA cards with the open `nouveau` + NVK drivers. A separate **Astra NVIDIA** image (NVIDIA's open kernel modules + driver libraries, RTX 20 series / Turing and newer) is picked automatically by the installer and switch script when an NVIDIA card is present; the desktop offers to switch if a card is added later. Scheduled after the installable ISO (ADR 0013).
 - Hybrid graphics laptops.
 - X11 sessions.
 - Non-Fedora distributions.
