@@ -121,25 +121,28 @@ fn now() -> i64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0)
 }
 
-/// Run a command; returns (exit code, combined output).
-async fn run_code(cmd: &str, args: &[&str]) -> Result<(i32, String), String> {
-    let out = Command::new(cmd).args(args).output().await.map_err(|e| format!("{cmd}: {e}"))?;
-    let text = String::from_utf8_lossy(&out.stdout).to_string() + &String::from_utf8_lossy(&out.stderr);
-    Ok((out.status.code().unwrap_or(-1), text))
-}
-
 async fn run(cmd: &str, args: &[&str]) -> Result<String, String> {
     let out = Command::new(cmd).args(args).output().await.map_err(|e| format!("{cmd}: {e}"))?;
     let text = String::from_utf8_lossy(&out.stdout).to_string() + &String::from_utf8_lossy(&out.stderr);
     if out.status.success() { Ok(text) } else { Err(format!("{cmd} {}: {}", args.join(" "), text.trim())) }
 }
 
-/// (version, digest) of a deployment in `bootc status --json` ("booted", "staged", "rollback").
-fn deployment(status: &serde_json::Value, which: &str) -> Option<(String, String)> {
-    let image = status.pointer(&format!("/status/{which}/image"))?;
-    let version = image.get("version").and_then(|v| v.as_str()).unwrap_or("").to_string();
-    let digest = image.get("imageDigest").and_then(|v| v.as_str()).unwrap_or("").to_string();
-    Some((version, digest))
+/// (version, image digest, ostree checksum) of the deployment flagged `which` ("booted" or "staged")
+/// in `rpm-ostree status --json`. Unlike `bootc status`, this also reports systems with layered
+/// packages.
+fn deployment(status: &serde_json::Value, which: &str) -> Option<(String, String, String)> {
+    let d = status
+        .get("deployments")?
+        .as_array()?
+        .iter()
+        .find(|d| d.get(which).and_then(|v| v.as_bool()).unwrap_or(false))?;
+    let s = |k: &str| d.get(k).and_then(|v| v.as_str()).unwrap_or("").to_string();
+    Some((s("version"), s("container-image-reference-digest"), s("checksum")))
+}
+
+async fn rpmostree_status() -> Result<serde_json::Value, String> {
+    let text = run("rpm-ostree", &["status", "--json"]).await?;
+    serde_json::from_str(&text).map_err(|e| format!("rpm-ostree status: {e}"))
 }
 
 async fn bootc_status() -> Result<serde_json::Value, String> {
@@ -169,13 +172,13 @@ async fn metered(system: &Connection) -> bool {
 
 /// Refresh booted/staged versions and rollback state from bootc + the failure marker.
 async fn refresh(shared: &Arc<Mutex<State>>) {
-    let Ok(status) = bootc_status().await else { return };
+    let Ok(status) = rpmostree_status().await else { return };
     let mut s = shared.lock().await;
-    if let Some((v, d)) = deployment(&status, "booted") {
+    if let Some((v, d, _)) = deployment(&status, "booted") {
         s.booted_version = v;
         s.booted_digest = d;
     }
-    s.staged_version = deployment(&status, "staged").map(|(v, _)| v).unwrap_or_default();
+    s.staged_version = deployment(&status, "staged").map(|(v, _, _)| v).unwrap_or_default();
     if let Ok(text) = std::fs::read_to_string(FAILED_MARKER) {
         if let Ok(marker) = serde_json::from_str::<serde_json::Value>(&text) {
             let failed_digest = marker.get("digest").and_then(|v| v.as_str()).unwrap_or("");
@@ -235,17 +238,21 @@ async fn cycle(shared: &Arc<Mutex<State>>, conn: &Connection, forced: bool) {
         .unwrap_or(false);
     let mut error = None;
     if layered {
-        // rpm-ostree upgrade --check: exit 0 = update available, 77 = none.
-        match run_code("rpm-ostree", &["upgrade", "--check"]).await {
-            Ok((77, _)) => eprintln!("OS image (with layered packages): up to date"),
-            Ok((0, _)) => {
-                set_state(shared, conn, "downloading", None).await;
-                match run("rpm-ostree", &["upgrade"]).await {
-                    Ok(_) => eprintln!("OS image (with layered packages): update staged for next boot"),
-                    Err(e) => error = Some(e),
+        // `rpm-ostree upgrade --check` only looks at RPM repos and is unreliable for container
+        // images (rpm-ostree#1579). Run the upgrade itself: it pulls a newer image if there is
+        // one, re-applies layered packages (and updates them), and stages a deployment only if
+        // something changed. Compare the staged checksum before/after.
+        let staged_before = rpmostree_status().await.ok().and_then(|st| deployment(&st, "staged")).map(|d| d.2);
+        set_state(shared, conn, "downloading", None).await;
+        match run("rpm-ostree", &["upgrade"]).await {
+            Ok(_) => {
+                let staged_after = rpmostree_status().await.ok().and_then(|st| deployment(&st, "staged")).map(|d| d.2);
+                if staged_after.is_some() && staged_after != staged_before {
+                    eprintln!("OS image (with layered packages): update staged for next boot");
+                } else {
+                    eprintln!("OS image (with layered packages): up to date");
                 }
             }
-            Ok((code, out)) => error = Some(format!("rpm-ostree upgrade --check ({code}): {}", out.trim())),
             Err(e) => error = Some(e),
         }
     } else {

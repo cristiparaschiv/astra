@@ -6,12 +6,12 @@
 set -uo pipefail
 
 mkdir -p /var/lib/astra
-bootc status --json 2>/dev/null | python3 -c '
+# rpm-ostree status (not bootc status): it also reports systems with layered packages.
+rpm-ostree status --json 2>/dev/null | python3 -c '
 import json, sys, time
-s = json.load(sys.stdin).get("status", {})
-img = ((s.get("booted") or {}).get("image") or {})
-json.dump({"digest": img.get("imageDigest", ""), "version": img.get("version", ""), "time": int(time.time())},
-          open("/var/lib/astra/update-failed.json", "w"))
+d = next((d for d in json.load(sys.stdin).get("deployments", []) if d.get("booted")), {})
+json.dump({"digest": d.get("container-image-reference-digest", ""), "version": d.get("version", ""),
+           "time": int(time.time())}, open("/var/lib/astra/update-failed.json", "w"))
 ' || true
 
 if command -v plymouth >/dev/null 2>&1 && plymouth --ping 2>/dev/null; then
