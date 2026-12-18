@@ -63,7 +63,7 @@ except per-user state in the home directory and the GRUB boot-counting block (§
 
 ### 3.1 OS image (`image/`)
 
-- **Base:** `quay.io/fedora-ostree-desktops/kinoite:<fedora>`, **pinned by digest** in the repository. A scheduled CI
+- **Base:** `quay.io/fedora-ostree-desktops/kinoite:<fedora>`, **pinned by digest** in `image/Containerfile` (`BASE_IMAGE`). A scheduled CI
   job opens a change that bumps the digest; the bump goes through the normal build and tests. Rebasing to a new
   Fedora release is a deliberate change, tested in the `testing` channel first.
 - **Build:** a multi-stage `Containerfile`:
@@ -256,7 +256,6 @@ astra/
   image/
     Containerfile          # multi-stage: builder + final
     build.sh               # final-stage single-layer build
-    base-digest            # pinned base image digest
     system_files/          # files copied into the image (units, greenboot checks, defaults)
   packaging/
     quickshell/            # quickshell.spec + pinned source reference
@@ -303,6 +302,8 @@ RPMs give clean file ownership, `rpm -q` provenance in the image, and a natural 
 - **Built against the image's exact Qt:** Quickshell uses Qt private APIs, so a binary built against Qt 6.11 can break on
   6.12. (Fedora 45's repositories already carry Qt 6.12.1, while the VM's base had 6.11.2.) Building it in the `builder`
   stage from the same pinned base guarantees a match, and the spec requires the exact Qt version it was built with.
+- **Guard:** `packaging/build-rpms.sh` fails the build if installing build dependencies would change any package already
+  in the base (i.e. the repos are ahead of the pinned base). The fix is to bump the base digest.
 - The community COPR is no longer used once this package exists.
 
 ### 6.3 Versions and channels
@@ -321,7 +322,7 @@ RPMs give clean file ownership, `rpm -q` provenance in the image, and a natural 
 | `build-image` | Manual now; on pull requests and merges once M0 is done | Native amd64 + arm64 builds (builder + final), lint, image checks; publish on `main` |
 | `boot-test` | After `build-image` on `main`; nightly | Converts the image to a disk (bootc-image-builder), boots it in QEMU/KVM, checks greenboot status, that the shell is running, a screenshot; nightly also runs the broken-update scenario |
 | `promote` | Manual | Retags a tested `testing` image as `stable` |
-| `bump-base` | Scheduled | Opens a change updating `image/base-digest` |
+| `bump-base` | Scheduled | Opens a change updating the pinned `BASE_IMAGE` digest in `image/Containerfile` |
 
 - **Signing:** images are signed with Sigstore cosign (keyless, GitHub OIDC). The image ships a
   `containers-policy` that requires valid signatures for Astra's registry, so `bootc upgrade` refuses unsigned images

@@ -44,13 +44,14 @@ jobs:
           sudo podman build \
             --build-arg FEDORA_VERSION="${FEDORA_VERSION}" \
             --build-arg ASTRA_VERSION="${{ steps.names.outputs.version }}" \
+            -f image/Containerfile \
             -t "${{ steps.names.outputs.image }}:latest-${{ matrix.arch }}" \
-            image/
+            .
 
       - name: Inspect
         run: |
           sudo podman run --rm "${{ steps.names.outputs.image }}:latest-${{ matrix.arch }}" \
-            sh -c 'uname -m; cat /usr/share/astra/image-info; rpm -q fastfetch'
+            sh -c 'uname -m; cat /usr/share/astra/image-info; rpm -q quickshell greenboot; qs --version'
 
       - name: Push
         if: github.event_name != 'pull_request'

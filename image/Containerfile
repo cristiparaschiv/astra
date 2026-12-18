@@ -1,18 +1,35 @@
 # Astra OS image — derived from Fedora Kinoite.
+# Build from the repository root:  podman build -f image/Containerfile .
 # Built natively for linux/amd64 and linux/arm64; nothing here may be arch-specific.
-# All changes happen in ONE layer (build.sh) to keep builds fast.
+
+# Base image, pinned by (multi-arch index) digest (ADR-0001). Bumped deliberately; both
+# stages MUST use the same base so Astra's RPMs match the image's libraries (ADR-0003).
 ARG FEDORA_VERSION=45
-FROM quay.io/fedora-ostree-desktops/kinoite:${FEDORA_VERSION}
+ARG BASE_IMAGE=quay.io/fedora-ostree-desktops/kinoite:45@sha256:1a030c260a2dac4523d0b4b2e94c14656bb2a32abb34faf34dbbcd1cfcffd90d
+
+# ---- builder: Astra RPMs, built against the base's exact libraries ------------------
+FROM ${BASE_IMAGE} AS builder
+# Content hash of packaging/ (tools/dev/build-image.sh): bind-mounted files are not part of
+# podman's cache key, so this ARG is what invalidates the cache when packaging changes.
+ARG PACKAGING_HASH=unset
+RUN --mount=type=bind,source=.,target=/src \
+    PACKAGING_HASH="${PACKAGING_HASH}" /src/packaging/build-rpms.sh
+
+# ---- final image: one layer (each extra layer costs minutes on an ~8 GB tree) --------
+FROM ${BASE_IMAGE}
 
 ARG FEDORA_VERSION
 ARG ASTRA_VERSION=dev
 ARG ASTRA_BREAK=0
 ARG BOOTC_LINT=1
+# Content hash of image/ + packaging/ (see builder stage).
+ARG SOURCE_HASH=unset
 
-RUN --mount=type=bind,source=.,target=/ctx \
+RUN --mount=type=bind,source=.,target=/src \
+    --mount=type=bind,from=builder,source=/rpms,target=/rpms \
     FEDORA_VERSION="${FEDORA_VERSION}" ASTRA_VERSION="${ASTRA_VERSION}" \
-    ASTRA_BREAK="${ASTRA_BREAK}" BOOTC_LINT="${BOOTC_LINT}" \
-    /ctx/build.sh
+    ASTRA_BREAK="${ASTRA_BREAK}" BOOTC_LINT="${BOOTC_LINT}" SOURCE_HASH="${SOURCE_HASH}" \
+    /src/image/build.sh
 
 LABEL org.opencontainers.image.title="Astra" \
       org.opencontainers.image.description="Astra desktop image based on Fedora Kinoite" \

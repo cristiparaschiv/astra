@@ -41,20 +41,22 @@ changes; CI (`build-image.yml`, manual trigger only) is for publishing.
 
 ```sh
 # Native architecture (arm64 on Apple Silicon), with bootc lint
-docker build -f image/Containerfile -t astra:local image/
+podman build -f image/Containerfile -t astra:local .
 
 # Other architecture under emulation (lint can't run under emulation)
-docker build --platform linux/amd64 --build-arg BOOTC_LINT=0 \
-  -f image/Containerfile -t astra:local-amd64 image/
+podman build --platform linux/amd64 --build-arg BOOTC_LINT=0 \
+  -f image/Containerfile -t astra:local-amd64 .
 ```
 
-`podman build` works the same way inside the development VM.
+Run from the repository root (the build context includes `packaging/`). The builder stage compiles Astra's
+RPMs (including Quickshell) against the pinned base image. Docker works too where it supports `RUN --mount`.
 
 ## Repository layout
 
 | Path | Contents |
 |---|---|
-| `image/` | Containerfile and files baked into the OS image |
+| `image/` | Containerfile (base pinned by digest), build script and files baked into the OS image |
+| `packaging/` | RPM specs and pinned sources for Astra-built packages (e.g. Quickshell) |
 | `.github/workflows/` | CI: multi-arch (x86_64 + aarch64) image build and publish (manual trigger) |
 | `docs/` | Specifications, spike reports, archive |
 

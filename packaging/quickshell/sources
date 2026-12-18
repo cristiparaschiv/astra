@@ -1,0 +1,2 @@
+# sha256  url  filename   (verified by packaging/build-rpms.sh before building)
+f14115a73c9fff6aa6399f924b632e88c3ce2cead2657f814a7825341f35baad  https://git.outfoxxed.me/quickshell/quickshell/archive/v0.3.2.tar.gz  quickshell-0.3.2.tar.gz
