@@ -65,11 +65,21 @@ if key=$(curl -fsSL "$RAW/image/system_files/etc/pki/containers/astra.pub" 2>/de
         | sudo install -D -m 644 /dev/stdin /etc/containers/registries.d/astra.yaml
     sudo python3 - <<'PY'
 import json, os
+# Signed Astra images (ADR 0010/PRD 7.3). rpm-ostree/bootc enforce signatures only if the policy's top-level
+# default is not "accept anything", so: default reject, every transport explicitly accepted (podman, Toolbx and
+# Flatpak keep working with any registry), and Astra's own images require Astra's signature.
 path = "/etc/containers/policy.json"
 policy = json.load(open(path if os.path.exists(path) else "/usr/share/containers/policy.json"))
-policy.setdefault("transports", {}).setdefault("docker", {})["ghcr.io/cristiparaschiv/astra"] = [{
-    "type": "sigstoreSigned", "keyPath": "/etc/pki/containers/astra.pub",
-    "signedIdentity": {"type": "matchRepository"}}]
+policy["default"] = [{"type": "reject"}]
+transports = policy.setdefault("transports", {})
+for t in ["docker", "atomic", "containers-storage", "dir", "docker-archive", "docker-daemon",
+          "oci", "oci-archive", "sif", "tarball"]:
+    transports.setdefault(t, {}).setdefault("", [{"type": "insecureAcceptAnything"}])
+transports["docker"]["ghcr.io/cristiparaschiv/astra"] = [{
+    "type": "sigstoreSigned",
+    "keyPath": "/etc/pki/containers/astra.pub",
+    "signedIdentity": {"type": "matchRepository"},
+}]
 json.dump(policy, open(path, "w"), indent=4)
 PY
     enforce=(--enforce-container-sigpolicy)

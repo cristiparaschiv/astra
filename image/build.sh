@@ -71,10 +71,17 @@ systemctl enable greenboot-healthcheck.service astra-boot-message.service astra-
 if [ -f /etc/pki/containers/astra.pub ]; then
     python3 - <<'PY'
 import json, os
-# /etc/containers/policy.json takes precedence; Fedora ships the default in /usr/share/containers.
+# Signed Astra images (ADR 0010/PRD 7.3). rpm-ostree/bootc enforce signatures only if the policy's top-level
+# default is not "accept anything", so: default reject, every transport explicitly accepted (podman, Toolbx and
+# Flatpak keep working with any registry), and Astra's own images require Astra's signature.
 path = "/etc/containers/policy.json"
 policy = json.load(open(path if os.path.exists(path) else "/usr/share/containers/policy.json"))
-policy.setdefault("transports", {}).setdefault("docker", {})["ghcr.io/cristiparaschiv/astra"] = [{
+policy["default"] = [{"type": "reject"}]
+transports = policy.setdefault("transports", {})
+for t in ["docker", "atomic", "containers-storage", "dir", "docker-archive", "docker-daemon",
+          "oci", "oci-archive", "sif", "tarball"]:
+    transports.setdefault(t, {}).setdefault("", [{"type": "insecureAcceptAnything"}])
+transports["docker"]["ghcr.io/cristiparaschiv/astra"] = [{
     "type": "sigstoreSigned",
     "keyPath": "/etc/pki/containers/astra.pub",
     "signedIdentity": {"type": "matchRepository"},

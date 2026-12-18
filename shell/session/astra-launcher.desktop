@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Astra Launcher
+Comment=Search apps and settings (the Meta key also opens it)
+Exec=qs -p /usr/share/astra/shell/shell.qml ipc call astra toggle launcher
+Icon=search
+NoDisplay=true
+X-KDE-Shortcuts=Alt+F1

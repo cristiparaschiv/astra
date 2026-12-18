@@ -39,7 +39,7 @@ cp -a shell.qml services style surfaces %{buildroot}%{_datadir}/astra/shell/
 install -d %{buildroot}%{_datadir}/astra/shell/translations
 cp -a translations/*.qm %{buildroot}%{_datadir}/astra/shell/translations/ 2>/dev/null || :
 install -Dm644 session/astra.desktop %{buildroot}%{_datadir}/wayland-sessions/astra.desktop
-for f in astra-welcome astra-appearance astra-quicksettings astra-notifications; do
+for f in astra-welcome astra-appearance astra-quicksettings astra-notifications astra-launcher; do
     install -Dm644 session/$f.desktop %{buildroot}%{_datadir}/applications/$f.desktop
 done
 install -Dm644 session/astra-shell.service %{buildroot}%{_userunitdir}/astra-shell.service
@@ -54,6 +54,7 @@ ln -s ../astra-shell.service %{buildroot}%{_userunitdir}/plasma-core.target.want
 %{_datadir}/applications/astra-appearance.desktop
 %{_datadir}/applications/astra-quicksettings.desktop
 %{_datadir}/applications/astra-notifications.desktop
+%{_datadir}/applications/astra-launcher.desktop
 %{_userunitdir}/astra-shell.service
 %{_userunitdir}/plasma-core.target.wants/astra-shell.service
 %dir %{_userunitdir}/plasma-plasmashell.service.d
