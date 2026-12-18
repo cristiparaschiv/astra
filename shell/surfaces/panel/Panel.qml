@@ -1,0 +1,111 @@
+import QtQuick
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Services.SystemTray
+import qs.style
+import qs.services
+
+// Top panel: apps/search · desktops ······ clock ······ tray · settings
+PanelWindow {
+    id: panel
+    anchors { top: true; left: true; right: true }
+    implicitHeight: Tokens.panelHeight
+    color: Tokens.surfaceGlass
+
+    Rectangle {   // hairline at the bottom edge
+        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+        height: 1
+        color: Tokens.border
+    }
+
+    RowLayout {
+        anchors { fill: parent; leftMargin: Tokens.spaceSm; rightMargin: Tokens.spaceSm }
+        spacing: Tokens.spaceXs
+
+        PanelButton {
+            icon: "search"
+            label: "Applications"
+            onClicked: Apps.openSearch()
+        }
+
+        // Virtual desktops (hidden when there is only one)
+        Row {
+            visible: Desktops.count > 1
+            spacing: Tokens.spaceXs
+            Layout.leftMargin: Tokens.spaceSm
+            Repeater {
+                model: Desktops.count
+                delegate: Rectangle {
+                    required property int index
+                    readonly property bool current: index === Desktops.currentIndex
+                    width: current ? 22 : 8; height: 8; radius: 4
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: current ? Tokens.accent : Tokens.textMuted
+                    opacity: current ? 1 : 0.6
+                    Behavior on width { NumberAnimation { duration: Tokens.motionNormal; easing.type: Easing.OutCubic } }
+                    MouseArea {
+                        anchors.fill: parent
+                        anchors.margins: -6
+                        onClicked: Desktops.switchTo(parent.index)
+                    }
+                }
+            }
+        }
+
+        Item { Layout.fillWidth: true }
+
+        Text {   // clock (centred by the two fill items)
+            SystemClock { id: clock; precision: SystemClock.Minutes }
+            text: Qt.formatDateTime(clock.date, "ddd d MMM   HH:mm")
+            color: Tokens.text
+            font.pixelSize: Tokens.fontMd
+            font.weight: Font.DemiBold
+        }
+
+        Item { Layout.fillWidth: true }
+
+        // System tray (StatusNotifierItem host; watcher is kded6)
+        Row {
+            spacing: Tokens.spaceXs
+            Repeater {
+                model: SystemTray.items
+                delegate: Item {
+                    id: trayItem
+                    required property var modelData
+                    width: 26; height: Tokens.panelHeight
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: 26; height: 26; radius: Tokens.radiusSm
+                        color: trayMouse.containsMouse ? Tokens.surfaceHover : "transparent"
+                    }
+                    Image {
+                        anchors.centerIn: parent
+                        width: 16; height: 16
+                        sourceSize: Qt.size(32, 32)
+                        source: trayItem.modelData.icon
+                    }
+                    MouseArea {
+                        id: trayMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        onClicked: mouse => {
+                            if (mouse.button === Qt.RightButton || trayItem.modelData.onlyMenu) {
+                                const p = trayItem.mapToItem(null, 0, trayItem.height);
+                                trayItem.modelData.display(panel, p.x, p.y);
+                            } else {
+                                trayItem.modelData.activate();
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Placeholder until quick settings (M2): opens KDE System Settings.
+        PanelButton {
+            icon: "configure"
+            onClicked: Apps.launch("systemsettings")
+        }
+    }
+}
