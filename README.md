@@ -6,7 +6,7 @@ built on Fedora Kinoite and delivered as a bootable container image (bootc).
 > Status: **Phase 0 — technical spike.** Not ready for use.
 
 - Product requirements: [`PRD.md`](PRD.md)
-- Spike plan and log: [`docs/spike/`](docs/spike/)
+- Spike plan and log: [`docs/spike/`](docs/spike/) — report: [`docs/spike/REPORT.md`](docs/spike/REPORT.md)
 
 ## Try the current image (testers only)
 
