@@ -38,7 +38,8 @@ lspci -nnk 2>/dev/null | grep -A3 -E 'VGA|3D|Display' | grep -E 'VGA|3D|Display|
 lsmod | grep -q '^amdgpu' && ok "amdgpu driver loaded" || note "amdgpu not loaded"
 command -v glxinfo >/dev/null && timeout 10 glxinfo -B 2>/dev/null | grep -E 'OpenGL renderer' | sed 's/^/  /'
 XDG_RUNTIME_DIR=/run/user/$(id -u) timeout 10 kscreen-doctor -o 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | grep -E '^Output|Modes|Scale' | cut -c1-110 | scrub | sed 's/^/  /'
-ls /sys/class/backlight/ 2>/dev/null | grep -q . && ok "backlight control: $(ls /sys/class/backlight | tr '\n' ' ')" || bad "no backlight control (brightness keys won't work)"
+backlights=(/sys/class/backlight/*)
+if [ -e "${backlights[0]}" ]; then ok "backlight control: ${backlights[*]##*/}"; else bad "no backlight control (brightness keys won't work)"; fi
 
 section "Network"
 timeout 10 nmcli -t -f DEVICE,TYPE,STATE device 2>/dev/null | grep -v -E 'loopback|bridge|tun' | sed 's/^/  /'
