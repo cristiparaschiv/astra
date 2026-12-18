@@ -1,0 +1,82 @@
+name: Build image
+
+on:
+  push:
+    branches: [main]
+    paths: ["image/**", ".github/workflows/build-image.yml"]
+  pull_request:
+    paths: ["image/**", ".github/workflows/build-image.yml"]
+  schedule:
+    - cron: "17 4 * * *" # daily rebuild to pick up Fedora updates
+  workflow_dispatch:
+
+env:
+  FEDORA_VERSION: "45"
+  IMAGE_NAME: astra
+
+jobs:
+  build:
+    name: Build ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost || true
+          df -h /
+
+      - name: Compute names
+        id: names
+        run: |
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          echo "image=ghcr.io/${owner}/${IMAGE_NAME}" >> "$GITHUB_OUTPUT"
+          echo "version=${FEDORA_VERSION}.$(date -u +%Y%m%d).${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        run: |
+          sudo podman build \
+            --build-arg FEDORA_VERSION="${FEDORA_VERSION}" \
+            --build-arg ASTRA_VERSION="${{ steps.names.outputs.version }}" \
+            -t "${{ steps.names.outputs.image }}:latest-${{ matrix.arch }}" \
+            image/
+
+      - name: Inspect
+        run: |
+          sudo podman run --rm "${{ steps.names.outputs.image }}:latest-${{ matrix.arch }}" \
+            sh -c 'uname -m; cat /usr/share/astra/image-info; rpm -q fastfetch'
+
+      - name: Push
+        if: github.event_name != 'pull_request'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | sudo podman login ghcr.io -u "${{ github.actor }}" --password-stdin
+          sudo podman push "${{ steps.names.outputs.image }}:latest-${{ matrix.arch }}"
+
+  manifest:
+    name: Publish multi-arch manifest
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    permissions:
+      packages: write
+    steps:
+      - name: Create and push manifest
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/${IMAGE_NAME}"
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          for tag in latest "${FEDORA_VERSION}"; do
+            docker buildx imagetools create -t "${image}:${tag}" \
+              "${image}:latest-amd64" "${image}:latest-arm64"
+          done
+          docker buildx imagetools inspect "${image}:latest"

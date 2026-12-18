@@ -1,0 +1,22 @@
+# Astra OS image — derived from Fedora Kinoite.
+# Built natively for linux/amd64 and linux/arm64; nothing here may be arch-specific.
+ARG FEDORA_VERSION=45
+FROM quay.io/fedora-ostree-desktops/kinoite:${FEDORA_VERSION}
+
+ARG FEDORA_VERSION
+ARG ASTRA_VERSION=dev
+
+# Spike step 1: one added package...
+RUN dnf -y install fastfetch && dnf clean all
+
+# ...and one changed default (dark look-and-feel for new users), plus image metadata.
+COPY system_files/ /
+RUN sed -i "s/@ASTRA_VERSION@/${ASTRA_VERSION}/; s/@FEDORA_VERSION@/${FEDORA_VERSION}/" \
+        /usr/share/astra/image-info
+
+LABEL org.opencontainers.image.title="Astra" \
+      org.opencontainers.image.description="Astra desktop image based on Fedora Kinoite" \
+      org.opencontainers.image.licenses="GPL-3.0-or-later" \
+      containers.bootc="1"
+
+RUN bootc container lint

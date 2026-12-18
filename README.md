@@ -1,0 +1,39 @@
+# Astra (codename)
+
+A calm, safe and coherent Linux desktop for people coming from Windows and macOS,
+built on Fedora Kinoite and delivered as a bootable container image (bootc).
+
+> Status: **Phase 0 — technical spike.** Not ready for use.
+
+- Product requirements: [`PRD.md`](PRD.md)
+- Spike plan and log: [`docs/spike/`](docs/spike/)
+
+## Try the current image (testers only)
+
+On an existing **Fedora Kinoite 45** system (x86_64 or aarch64):
+
+```sh
+sudo bootc switch ghcr.io/cristiparaschiv/astra:latest
+systemctl reboot
+```
+
+To go back to stock Fedora Kinoite:
+
+```sh
+sudo bootc switch quay.io/fedora-ostree-desktops/kinoite:45
+systemctl reboot
+```
+
+The previous system also remains selectable in the boot menu.
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `image/` | Containerfile and files baked into the OS image |
+| `.github/workflows/` | CI: multi-arch (x86_64 + aarch64) image build and publish |
+| `docs/` | Specifications, spike reports, archive |
+
+## License
+
+GPL-3.0-or-later. See [`LICENSE`](LICENSE).

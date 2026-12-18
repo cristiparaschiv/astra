@@ -1,0 +1,7 @@
+.DS_Store
+*.iso
+*.qcow2
+*.img
+/out/
+/target/
+.env*
