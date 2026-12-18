@@ -1,7 +1,7 @@
 # Phase 0 Spike Report
 
 **Date:** 2026-12-18
-**Status:** Complete. Awaiting product-owner decisions (§7).
+**Status:** Complete. Decisions taken 2026-12-18 (§7).
 **Detailed log:** [`README.md`](README.md) (commands, evidence, incident write-up)
 
 ---
@@ -167,7 +167,16 @@ main input that could change the total.
 
 ---
 
-## 7. Decisions needed from the product owner
+## 7. Decisions (product owner, 2026-12-18)
+
+| # | Decision | Outcome |
+|---|---|---|
+| 1 | Shell approach | **C′ approved** |
+| 2 | Quickshell source | **Build our own pinned RPM** in CI from a chosen upstream release |
+| 3 | Next document | Technical Architecture and Implementation Plan |
+| 4 | Confirm x86_64 | **Push and run CI** |
+
+Original questions:
 
 1. **Shell approach:** approve **C′** (recommended), or choose A or B.
 2. **Quickshell source:** build and pin **our own RPM** from a chosen upstream release in our CI (recommended),

@@ -168,7 +168,7 @@ Astra is a modular platform, not a monolithic application.
 | Base OS | Fedora Kinoite, current stable release | Decided |
 | Delivery | bootc OCI image built from the official Kinoite base image, published to a container registry | Decided |
 | Compositor | KWin (Wayland) | Decided for MVP |
-| Shell framework | Quickshell/QML, Plasma customisation, or hybrid | **Decided by spike** (§5.3) |
+| Shell framework | **Option C′**: Quickshell draws the shell; KDE QML models and services supply data and system integration. Quickshell built and pinned by Astra (own RPM) | Decided 2026-12-18 after spike (`docs/spike/REPORT.md`) |
 | System services | Rust | Preferred |
 | Native apps | Qt 6 / QML (Kirigami where it fits) | Preferred |
 | GUI app distribution | Flatpak, Flathub enabled by default | Decided |
@@ -177,7 +177,7 @@ Astra is a modular platform, not a monolithic application.
 
 Detailed decisions are recorded as ADRs (architecture decision records) in the Technical Architecture document.
 
-### 5.3 Shell strategy (decision pending spike)
+### 5.3 Shell strategy (decided: C′, see `docs/spike/REPORT.md`)
 
 | Option | Description | Pros | Cons |
 |---|---|---|---|
@@ -569,8 +569,8 @@ Without a terminal, a new user can:
 
 ## Open
 
-1. **Shell strategy (A / B / C).** Decided after the spike.
-2. **Is Quickshell the long-term shell framework?** Follows from 1.
+1. ~~Shell strategy~~ — **decided: C′** (Quickshell UI + KDE data/services), 2026-12-18.
+2. ~~Quickshell as framework~~ — **yes**, built and pinned by Astra as its own RPM.
 3. **Differentiation:** which of H1–H4 hold up in validation.
 4. **Final name and branding.** "Astra Linux" is an existing, established distribution, so the name conflicts. Candidates to check for trademark/domain conflicts before deciding (none checked yet): *Halcyon*, *Kestrel*, *Meridian*, *Solace*, *Lumen*. Keep "Astra" as the internal codename until decided.
 5. **Visual identity direction** (UX spec).
