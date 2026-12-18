@@ -1,0 +1,51 @@
+name: Checks
+
+# Fast checks on every push and pull request (a few minutes, no image build): the same commands used
+# locally in the dev VM (docs/development.md). Image builds stay manual (build-image.yml).
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint (ShellCheck, generated files, desktop entries)
+    runs-on: ubuntu-24.04
+    container: registry.fedoraproject.org/fedora:45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install linters
+        run: dnf -y -q --setopt=zchunk=False install ShellCheck python3 desktop-file-utils diffutils findutils
+      - run: tools/dev/lint.sh --here
+
+  agent:
+    name: Update agent unit tests
+    runs-on: ubuntu-24.04
+    container: registry.fedoraproject.org/fedora:45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust
+        run: dnf -y -q --setopt=zchunk=False --setopt=install_weak_deps=False install cargo rust gcc
+      - name: cargo test
+        working-directory: services/update-agent
+        run: cargo test --locked
+
+  packages:
+    name: Build Astra packages (x86_64)
+    runs-on: ubuntu-24.04
+    container: registry.fedoraproject.org/fedora:45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build RPMs
+        # build-rpms.sh expects the repository at /src
+        run: |
+          ln -s "$GITHUB_WORKSPACE" /src
+          packaging/build-rpms.sh astra-shell astra-shell-bridge astra-update-agent astra-branding whitesur-icon-theme

@@ -12,9 +12,17 @@ batch of work (PRD §9.3). From the Mac:
 | Update agent (Rust) | `tools/dev/agent-build.sh` | Binary in `~/astra/build/agent/release/` |
 | Translatable strings → template | `tools/dev/i18n-extract.sh` | Writes `shell/translations/astra.ts` |
 | What a screen reader sees | `python3 ~/astra/tools/dev/a11y-dump.py` (in the VM) | Needs `org.a11y.Status IsEnabled=true` |
+| **Tests: shell smoke test** | `tools/test/shell-smoke.sh` | Starts the shell, checks for QML errors, opens every surface and layout (~30 s) |
+| **Tests: update agent** | `tools/dev/agent-build.sh --test` | Unit tests of the agent's decisions (status parsing, rollback, layered, metered) |
+| **Lint** | `tools/dev/lint.sh` | ShellCheck on all scripts, generated theme files in sync, desktop entries |
+| Network capture → report | see `docs/network.md` | Re-run before releases |
 | Pre-check all Astra packages | `tools/dev/check-packages.sh` (in the VM) | ~1.5 min; **run before every image build** |
 | Image build (end of a batch) | `tools/dev/build-image.sh` (in the VM) | Content-hash cache: Quickshell only rebuilds when its packaging changes |
 | Theme outputs from tokens | `python3 design/generate.py` | `design/themes.json` is the single source of truth |
+
+CI (`.github/workflows/checks.yml`) runs lint, agent tests and the package builds on every push and pull
+request; image builds stay manual (`build-image.yml`). The shell smoke test needs a running session, so it
+runs in the dev VM (and later in the VM boot test).
 
 Shell IPC test hooks: `qs -p ~/astra/shell/shell.qml ipc call astra <function>` (see `shell/shell.qml`).
 

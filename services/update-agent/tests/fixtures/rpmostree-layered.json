@@ -1,0 +1,28 @@
+{
+ "deployments": [
+  {
+   "pinned": false,
+   "checksum": "10033eaeaa7d8965631820fc9d452f2cd95ea704d10d8831e51e4362170b6395",
+   "container-image-reference-digest": "sha256:a825487c8c872a37990f456624ffca353551a962ccb71763c063b26ae0b8d4b9",
+   "version": "45.dev.20261218.2db68cab",
+   "requested-packages": [
+    "htop"
+   ],
+   "staged": false,
+   "booted": true,
+   "container-image-reference": "ostree-unverified-image:containers-storage:localhost/astra:dev"
+  },
+  {
+   "pinned": false,
+   "checksum": "8ca056afe5493b67acdfbe1df403258bdd975f3fbd0a254ec99b243d05c524f1",
+   "container-image-reference-digest": "sha256:092c91cb43c860319c3722dee0b4d93dcd92000a5d4fc235e8b1e867199b0d93",
+   "version": "45.dev.20261218.0a25184b",
+   "requested-packages": [
+    "htop"
+   ],
+   "staged": false,
+   "booted": false,
+   "container-image-reference": "ostree-unverified-image:containers-storage:localhost/astra:dev"
+  }
+ ]
+}

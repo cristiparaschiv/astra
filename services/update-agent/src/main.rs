@@ -164,10 +164,32 @@ async fn metered(system: &Connection) -> bool {
         .await;
     let Ok(reply) = reply else { return true };
     let Ok(value) = reply.body().deserialize::<zbus::zvariant::OwnedValue>() else { return true };
-    match u32::try_from(value) {
-        Ok(m) => matches!(m, 1 | 3),
-        Err(_) => true,
+    u32::try_from(value).map(metered_value).unwrap_or(true)
+}
+
+/// NetworkManager NMMetered: 0 unknown, 1 yes, 2 no, 3 guess-yes, 4 guess-no.
+fn metered_value(m: u32) -> bool {
+    matches!(m, 1 | 3)
+}
+
+/// The failed image's version, if the failure marker names an image other than the booted one
+/// (i.e. the system went back to a previous version).
+fn rolled_back_from(marker: &serde_json::Value, booted_digest: &str) -> Option<String> {
+    let failed_digest = marker.get("digest").and_then(|v| v.as_str()).unwrap_or("");
+    if failed_digest.is_empty() || failed_digest == booted_digest {
+        return None;
     }
+    Some(marker.get("version").and_then(|v| v.as_str()).unwrap_or("").to_string())
+}
+
+/// bootc refuses to upgrade a system with layered packages ("incompatible"); rpm-ostree is used then.
+fn is_layered(bootc_status: &serde_json::Value) -> bool {
+    bootc_status.pointer("/status/booted/incompatible").and_then(|v| v.as_bool()).unwrap_or(false)
+}
+
+/// `bootc upgrade --check` prints "No changes in ..." when the image is current.
+fn upgrade_available(check_output: &str) -> bool {
+    !check_output.contains("No changes")
 }
 
 /// Refresh booted/staged versions and rollback state from bootc + the failure marker.
@@ -181,11 +203,10 @@ async fn refresh(shared: &Arc<Mutex<State>>) {
     s.staged_version = deployment(&status, "staged").map(|(v, _, _)| v).unwrap_or_default();
     if let Ok(text) = std::fs::read_to_string(FAILED_MARKER) {
         if let Ok(marker) = serde_json::from_str::<serde_json::Value>(&text) {
-            let failed_digest = marker.get("digest").and_then(|v| v.as_str()).unwrap_or("");
             // Rolled back = we are running something other than the image that failed.
-            if !failed_digest.is_empty() && failed_digest != s.booted_digest {
+            if let Some(version) = rolled_back_from(&marker, &s.booted_digest) {
                 s.rolled_back = true;
-                s.failed_version = marker.get("version").and_then(|v| v.as_str()).unwrap_or("").to_string();
+                s.failed_version = version;
             }
         }
     }
@@ -231,11 +252,7 @@ async fn cycle(shared: &Arc<Mutex<State>>, conn: &Connection, forced: bool) {
     // "incompatible" and refuses to upgrade; rpm-ostree upgrades the image *and* re-applies
     // the layered packages, so use it then (layered packages are a supported way to install
     // software that isn't on Flathub — PRD §6.9).
-    let layered = bootc_status()
-        .await
-        .ok()
-        .and_then(|s| s.pointer("/status/booted/incompatible").and_then(|v| v.as_bool()))
-        .unwrap_or(false);
+    let layered = bootc_status().await.map(|s| is_layered(&s)).unwrap_or(false);
     let mut error = None;
     if layered {
         // `rpm-ostree upgrade --check` only looks at RPM repos and is unreliable for container
@@ -257,7 +274,7 @@ async fn cycle(shared: &Arc<Mutex<State>>, conn: &Connection, forced: bool) {
         }
     } else {
         match run("bootc", &["upgrade", "--check"]).await {
-            Ok(out) if out.contains("No changes") => eprintln!("OS image: up to date"),
+            Ok(out) if !upgrade_available(&out) => eprintln!("OS image: up to date"),
             Ok(_) => {
                 set_state(shared, conn, "downloading", None).await;
                 match run("bootc", &["upgrade", "--quiet"]).await {
@@ -334,5 +351,78 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 cycle(&shared, &conn, forced).await;
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn fixture(name: &str) -> serde_json::Value {
+        let path = format!("{}/tests/fixtures/{name}", env!("CARGO_MANIFEST_DIR"));
+        serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
+    }
+
+    #[test]
+    fn booted_deployment_from_real_status() {
+        let st = fixture("rpmostree-layered.json");
+        let (version, digest, checksum) = deployment(&st, "booted").unwrap();
+        assert_eq!(version, "45.dev.20261218.2db68cab");
+        assert!(digest.starts_with("sha256:"));
+        assert_eq!(checksum.len(), 64);
+    }
+
+    #[test]
+    fn no_staged_deployment() {
+        assert!(deployment(&fixture("rpmostree-layered.json"), "staged").is_none());
+    }
+
+    #[test]
+    fn staged_deployment_found() {
+        let st = json!({"deployments": [
+            {"staged": true, "booted": false, "version": "45.20270101", "checksum": "abc",
+             "container-image-reference-digest": "sha256:new"},
+            {"booted": true, "version": "45.20261218", "checksum": "def"}]});
+        assert_eq!(deployment(&st, "staged").unwrap().0, "45.20270101");
+        assert_eq!(deployment(&st, "booted").unwrap().0, "45.20261218");
+    }
+
+    #[test]
+    fn malformed_status_is_none() {
+        assert!(deployment(&json!({}), "booted").is_none());
+        assert!(deployment(&json!({"deployments": "x"}), "booted").is_none());
+    }
+
+    #[test]
+    fn layered_detection() {
+        assert!(is_layered(&fixture("bootc-layered.json")));
+        assert!(!is_layered(&json!({"status": {"booted": {"incompatible": false}}})));
+        assert!(!is_layered(&json!({})));
+    }
+
+    #[test]
+    fn rollback_detected_only_when_running_another_image() {
+        let marker = json!({"digest": "sha256:bad", "version": "45.20270101"});
+        assert_eq!(rolled_back_from(&marker, "sha256:good").as_deref(), Some("45.20270101"));
+        // still booted into the failed image (e.g. it failed but no rollback happened yet)
+        assert_eq!(rolled_back_from(&marker, "sha256:bad"), None);
+        // empty marker never counts
+        assert_eq!(rolled_back_from(&json!({}), "sha256:good"), None);
+    }
+
+    #[test]
+    fn metered_values() {
+        assert!(metered_value(1)); // yes
+        assert!(metered_value(3)); // guess yes
+        assert!(!metered_value(2)); // no
+        assert!(!metered_value(4)); // guess no
+        assert!(!metered_value(0)); // unknown: NetworkManager says it doesn't know; checks run
+    }
+
+    #[test]
+    fn upgrade_check_output() {
+        assert!(!upgrade_available("No changes in quay.io/x:45 => sha256:abc"));
+        assert!(upgrade_available("Update available for: docker://ghcr.io/x\n  Version: 45.2"));
     }
 }
