@@ -37,3 +37,31 @@ Plan from PRD §15. Each step records the question, what was done, the result an
 - Work live in the VM (QML hot reload via rsync, config edits, `bootc usr-overlay` for package experiments).
 - Build the image in the VM only to lock in working changes; switch the VM to the local image to confirm.
 - CI set to manual trigger (`workflow_dispatch`) for Phase 0.
+
+### 2026-12-18 — step 0 done, step 2 started
+
+**VM (`ssh astra-dev`, 192.168.64.12):** Fedora Kinoite 45.1.4 aarch64, 8 vCPU, 8 GB RAM, 62 GB `/var`.
+Plasma Wayland session; KWin 6.8.1, Qt 6.11.2.
+GPU acceleration confirmed: `OpenGL renderer string: virgl (ANGLE (Apple, Apple M5 Pro, OpenGL 4.1 Metal))`,
+compositing type OpenGL ES 3.0 (Mesa 26.2.3). → **Step 0 complete.**
+
+**Host OS has no `dnf`** (only container images do), so `bootc usr-overlay` + dnf can't install packages
+on the host. Package experiments on the host need `rpm-ostree install --apply-live` (layering, reversible).
+
+**Quickshell availability (aarch64):** Fedora 45 official repos carry `quickshell-0.2.1^git20260209`;
+COPR `errornointernet/quickshell` carries `0.3.1`. An official-repo package means the image may not need a COPR.
+
+**Wayland globals KWin advertises to an ordinary client** (`wayland-info`):
+- present: `zwlr_layer_shell_v1`, `org_kde_plasma_window_management`, `org_kde_plasma_virtual_desktop_management`,
+  `org_kde_plasma_shell`, `kde_screen_edge_manager_v1`, `ext_idle_notifier_v1`, `ext_data_control_manager_v1`
+- absent: `zwlr_foreign_toplevel_management_v1`, `ext_foreign_toplevel_list_v1`, `ext_workspace_manager_v1`, `ext_session_lock_manager_v1`
+
+⇒ Quickshell's built-in toplevel/workspace support (wlr/ext protocols) is expected **not** to work on KWin.
+
+**KDE QML modules present on the base system:** `org.kde.taskmanager`, `org.kde.notificationmanager`,
+`org.kde.plasma.private.systemtray`, `org.kde.plasma.networkmanagement`, `org.kde.bluezqt`,
+`org.kde.plasma.private.volume`, `org.kde.plasma.private.battery`, `org.kde.kirigami`.
+
+⇒ **Hypothesis C′:** Quickshell renders Astra's UI; KDE's QML models supply data (windows, desktops,
+network, Bluetooth, volume, battery). Test: `shell/spike/shell.qml` (panel with desktop switcher + clock,
+dock with live window list via `TaskManager.TasksModel`). Waiting on Quickshell installation in the VM.
