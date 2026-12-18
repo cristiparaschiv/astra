@@ -9,6 +9,7 @@ URL:            https://github.com/cristiparaschiv/astra
 Source0:        %{name}-%{version}.tar.gz
 BuildArch:      noarch
 BuildRequires:  systemd-rpm-macros
+BuildRequires:  qt6-linguist
 
 Requires:       quickshell
 Requires:       astra-shell-bridge
@@ -25,11 +26,22 @@ Wayland session with Astra's shell instead of plasmashell.
 %prep
 %autosetup -n %{name}-%{version}
 
+%build
+# Translations: shell/translations/astra_<lang>.ts -> .qm (astra.ts is the untranslated template)
+for ts in translations/astra_*.ts; do
+    [ -e "$ts" ] || continue
+    %{_qt6_bindir}/lrelease -silent "$ts" -qm "${ts%.ts}.qm"
+done
+
 %install
 install -d %{buildroot}%{_datadir}/astra/shell
 cp -a shell.qml services style surfaces %{buildroot}%{_datadir}/astra/shell/
+install -d %{buildroot}%{_datadir}/astra/shell/translations
+cp -a translations/*.qm %{buildroot}%{_datadir}/astra/shell/translations/ 2>/dev/null || :
 install -Dm644 session/astra.desktop %{buildroot}%{_datadir}/wayland-sessions/astra.desktop
-install -Dm644 session/astra-welcome.desktop %{buildroot}%{_datadir}/applications/astra-welcome.desktop
+for f in astra-welcome astra-appearance astra-quicksettings astra-notifications; do
+    install -Dm644 session/$f.desktop %{buildroot}%{_datadir}/applications/$f.desktop
+done
 install -Dm644 session/astra-shell.service %{buildroot}%{_userunitdir}/astra-shell.service
 install -Dm644 session/plasmashell-astra.conf %{buildroot}%{_userunitdir}/plasma-plasmashell.service.d/50-astra.conf
 install -d %{buildroot}%{_userunitdir}/plasma-core.target.wants
@@ -39,6 +51,9 @@ ln -s ../astra-shell.service %{buildroot}%{_userunitdir}/plasma-core.target.want
 %{_datadir}/astra/shell
 %{_datadir}/wayland-sessions/astra.desktop
 %{_datadir}/applications/astra-welcome.desktop
+%{_datadir}/applications/astra-appearance.desktop
+%{_datadir}/applications/astra-quicksettings.desktop
+%{_datadir}/applications/astra-notifications.desktop
 %{_userunitdir}/astra-shell.service
 %{_userunitdir}/plasma-core.target.wants/astra-shell.service
 %dir %{_userunitdir}/plasma-plasmashell.service.d

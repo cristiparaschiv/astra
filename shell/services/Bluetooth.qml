@@ -15,11 +15,11 @@ Singleton {
               .sort((a, b) => (b.connected - a.connected) || a.name.localeCompare(b.name))
         : []
     readonly property var connectedDevices: devices.filter(d => d.connected)
-    readonly property string summary: !available ? "Unavailable"
-        : !enabled ? "Off"
+    readonly property string summary: !available ? qsTr("Unavailable")
+        : !enabled ? qsTr("Off")
         : connectedDevices.length === 1 ? connectedDevices[0].name
-        : connectedDevices.length > 1 ? connectedDevices.length + " devices"
-        : "On"
+        : connectedDevices.length > 1 ? qsTr("%n device(s)", "", connectedDevices.length)
+        : qsTr("On")
 
     function setEnabled(on) { if (available) adapter.enabled = on; }
     function toggleDevice(d) { if (d.connected) d.disconnect(); else d.connect(); }

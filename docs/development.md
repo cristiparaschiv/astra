@@ -1,0 +1,33 @@
+# Developing Astra
+
+Work happens **live in the dev VM** (see `docs/spike/00-vm-setup.md`); the OS image is built once at the end of a
+batch of work (PRD §9.3). From the Mac:
+
+| Task | Command | Notes |
+|---|---|---|
+| Shell (QML): sync + hot reload | `tools/dev/shell-sync.sh` | Quickshell reloads in ~1 s; a broken edit keeps the last good config |
+| Shell: restart (replaces the packaged shell until logout) | `tools/dev/shell-sync.sh --start` | Needed after changing an `IpcHandler` function (they don't hot-reload) |
+| Shell: logs / screenshot | `tools/dev/shell-sync.sh --logs` / `--shot FILE` | |
+| Bridge (C++ QML plugin) | `tools/dev/bridge-build.sh` | Builds in a small Fedora container in the VM; then `--start` |
+| Update agent (Rust) | `tools/dev/agent-build.sh` | Binary in `~/astra/build/agent/release/` |
+| Translatable strings → template | `tools/dev/i18n-extract.sh` | Writes `shell/translations/astra.ts` |
+| What a screen reader sees | `python3 ~/astra/tools/dev/a11y-dump.py` (in the VM) | Needs `org.a11y.Status IsEnabled=true` |
+| Pre-check all Astra packages | `tools/dev/check-packages.sh` (in the VM) | ~1.5 min; **run before every image build** |
+| Image build (end of a batch) | `tools/dev/build-image.sh` (in the VM) | Content-hash cache: Quickshell only rebuilds when its packaging changes |
+| Theme outputs from tokens | `python3 design/generate.py` | `design/themes.json` is the single source of truth |
+
+Shell IPC test hooks: `qs -p ~/astra/shell/shell.qml ipc call astra <function>` (see `shell/shell.qml`).
+
+## Lessons (from real mistakes)
+
+- **RPM specs:** don't edit `%install`/`%files` with find-and-replace — the same path appears in both sections and
+  lines end up in the wrong one (happened three times). Rewrite the sections whole, then run `check-packages.sh`.
+- **Files owned by base packages** (e.g. `/etc/xdg/konsolerc` by `konsole-part`) can't be shipped by an Astra RPM;
+  merge settings into them in `image/build.sh` instead. Only an install into the real base catches this.
+- **Boot path:** run health checks and boot scripts on the live system before they go into an image that can
+  reboot automatically; know the escape (Esc at boot → previous entry).
+- **Logic must not compare displayed (translated) text** — compare enums/keys (`Power.customProfile`, not
+  `profileName !== "Balanced"`).
+- **KDE CLI tools** (`plasma-apply-colorscheme`, `kscreen-doctor`) need the session's `WAYLAND_DISPLAY`; without it
+  they abort and KDE's crash reporter shows "Service Crash" notifications.
+- **`pgrep -f` / `pkill -f`** over SSH match the SSH command line itself; use PIDs or `[x]` patterns.

@@ -31,7 +31,7 @@ PanelWindow {
         id: lister
         command: ["sh", "-c", `
             for d in /usr/share/wallpapers/*/contents; do
-              n=$(basename "$(dirname "$d")")
+              n=$(basename qsTr("$(dirname ")$d")")
               light=$(ls -S "$d"/images/* 2>/dev/null | head -1)
               dark=$(ls -S "$d"/images_dark/* 2>/dev/null | head -1)
               thumb="$d/screenshot.png"; [ -f "$thumb" ] || thumb=$(ls -Sr "$d"/images/* 2>/dev/null | head -1)
@@ -46,7 +46,7 @@ PanelWindow {
     Process {
         id: chooser
         command: ["kdialog", "--title", "Choose a wallpaper", "--getopenfilename", Quickshell.env("HOME") + "/Pictures",
-                  "Images (*.png *.jpg *.jpeg *.webp *.jxl *.svg)"]
+                  qsTr("Images (*.png *.jpg *.jpeg *.webp *.jxl *.svg)")]
         stdout: StdioCollector { onStreamFinished: { const p = text.trim(); if (p !== "") AppearanceControl.setWallpaper(p); } }
     }
 
@@ -77,7 +77,7 @@ PanelWindow {
         RowLayout {
             id: header
             anchors { left: parent.left; right: parent.right; top: parent.top; margins: Tokens.spaceLg; leftMargin: 28 }
-            Text { Layout.fillWidth: true; text: "Appearance & layout"; color: Tokens.text; font.pixelSize: 22; font.weight: Font.Bold }
+            Text { Layout.fillWidth: true; text: qsTr("Appearance & layout"); color: Tokens.text; font.pixelSize: 22; font.weight: Font.Bold }
             IconButton { icon: "window-close"; accessibleName: qsTr("Close"); onClicked: ShellState.close() }
         }
 
@@ -92,7 +92,7 @@ PanelWindow {
                 component SectionTitle: Text { color: Tokens.text; font.pixelSize: Tokens.fontLg; font.weight: Font.DemiBold; Layout.topMargin: Tokens.spaceSm }
 
                 // ---- Style ----
-                SectionTitle { text: "Style" }
+                SectionTitle { text: qsTr("Style") }
                 RowLayout {
                     spacing: Tokens.spaceMd
                     Repeater {
@@ -132,7 +132,7 @@ PanelWindow {
                 }
 
                 // ---- Accent ----
-                SectionTitle { text: "Accent colour" }
+                SectionTitle { text: qsTr("Accent colour") }
                 RowLayout {
                     spacing: Tokens.spaceMd
                     Repeater {
@@ -164,7 +164,7 @@ PanelWindow {
                 }
 
                 // ---- Wallpaper ----
-                SectionTitle { text: "Wallpaper" }
+                SectionTitle { text: qsTr("Wallpaper") }
                 Flow {
                     Layout.fillWidth: true
                     spacing: Tokens.spaceSm
@@ -201,7 +201,7 @@ PanelWindow {
                     }
                     WallTile {   // theme default
                         thumb: Tokens.wallpaperDir + "/" + Tokens.t.wallpaper
-                        label: "Astra (follows style)"
+                        label: qsTr("Astra (follows style)")
                         selected: Appearance.wallpaper === ""
                         onChosen: AppearanceControl.setWallpaper("")
                     }
@@ -224,14 +224,14 @@ PanelWindow {
                         ColumnLayout {
                             anchors.centerIn: parent
                             Kirigami.Icon { Layout.alignment: Qt.AlignHCenter; width: 24; height: 24; source: "list-add-symbolic"; fallback: "list-add"; isMask: true; color: Tokens.text }
-                            Text { text: "Choose your own…"; color: Tokens.text; font.pixelSize: Tokens.fontSm }
+                            Text { text: qsTr("Choose your own…"); color: Tokens.text; font.pixelSize: Tokens.fontSm }
                         }
                         MouseArea { id: ownMouse; anchors.fill: parent; hoverEnabled: true; onClicked: chooser.running = true }
                     }
                 }
 
                 // ---- Layout ----
-                SectionTitle { text: "Layout" }
+                SectionTitle { text: qsTr("Layout") }
                 RowLayout {
                     spacing: Tokens.spaceMd
                     Repeater {
@@ -307,7 +307,7 @@ PanelWindow {
             id: footer
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: Tokens.spaceLg; leftMargin: 28 }
             Text {
-                text: "Fonts, cursors, window behaviour and more are in System Settings."
+                text: qsTr("Fonts, cursors, window behaviour and more are in System Settings.")
                 color: Tokens.textMuted; font.pixelSize: Tokens.fontSm; Layout.fillWidth: true
             }
             Rectangle {

@@ -12,9 +12,9 @@ Singleton {
     id: root
 
     readonly property var presets: ({
-        astra:   { label: "Astra",   description: "Top bar with the clock in the middle, apps in a dock" },
-        mac:     { label: "macOS-like", description: "Slim top bar, clock on the right, apps in a dock" },
-        windows: { label: "Windows-like", description: "Taskbar at the bottom with a start button" }
+        astra:   { label: qsTr("Astra"),   description: qsTr("Top bar with the clock in the middle, apps in a dock") },
+        mac:     { label: qsTr("macOS-like"), description: qsTr("Slim top bar, clock on the right, apps in a dock") },
+        windows: { label: qsTr("Windows-like"), description: qsTr("Taskbar at the bottom with a start button") }
     })
     readonly property string layout: presets[config.layout] ? config.layout : "astra"
 

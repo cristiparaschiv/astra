@@ -19,7 +19,7 @@ Rectangle {
     Keys.onReturnPressed: if (root.defaultAction) { root.defaultAction.invoke(); Notifications.dismiss(root.notification); }
     Accessible.role: Accessible.AlertMessage
     Accessible.ignored: !visible     // hidden (e.g. other page or layout): not announced
-    Accessible.name: (root.notification.appName ? root.notification.appName + ": " : "") + root.notification.summary
+    Accessible.name: root.notification.appName ? qsTr("%1: %2").arg(root.notification.appName).arg(root.notification.summary) : root.notification.summary
     Accessible.description: root.notification.body.replace(/<[^>]*>/g, "")
     FocusRing {}
     radius: Tokens.radiusMd
@@ -50,7 +50,7 @@ Rectangle {
             }
             Text {
                 Layout.fillWidth: true
-                text: root.notification.appName || "Notification"
+                text: root.notification.appName || qsTr("Notification")
                 color: Tokens.textMuted; font.pixelSize: Tokens.fontSm; elide: Text.ElideRight
             }
             Text {
@@ -60,7 +60,7 @@ Rectangle {
                     const sameDay = d.toDateString() === now.toDateString();
                     const yesterday = new Date(now.getTime() - 86400000).toDateString() === d.toDateString();
                     return sameDay ? Qt.formatTime(d, "HH:mm")
-                         : yesterday ? "Yesterday " + Qt.formatTime(d, "HH:mm")
+                         : yesterday ? qsTr("Yesterday %1").arg(Qt.formatTime(d, "HH:mm"))
                          : Qt.formatDate(d, "d MMM");
                 }
                 color: Tokens.textMuted; font.pixelSize: Tokens.fontSm

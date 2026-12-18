@@ -18,7 +18,7 @@ Popover {
 
         RowLayout {
             Layout.fillWidth: true
-            Text { text: "Notifications"; color: Tokens.text; font.pixelSize: Tokens.fontLg; font.weight: Font.DemiBold; Layout.fillWidth: true }
+            Text { text: qsTr("Notifications"); color: Tokens.text; font.pixelSize: Tokens.fontLg; font.weight: Font.DemiBold; Layout.fillWidth: true }
             Rectangle {
                 visible: Notifications.count > 0
                 implicitWidth: clearLabel.implicitWidth + Tokens.spaceMd * 2; implicitHeight: 28
@@ -56,15 +56,15 @@ Popover {
             Layout.fillWidth: true
             Layout.topMargin: Tokens.spaceLg; Layout.bottomMargin: Tokens.spaceLg
             horizontalAlignment: Text.AlignHCenter
-            text: "No notifications"
+            text: qsTr("No notifications")
             color: Tokens.textMuted; font.pixelSize: Tokens.fontMd
         }
 
         Tile {
             Layout.fillWidth: true
             icon: Notifications.dnd ? "notifications-disabled" : "notifications"
-            title: "Do Not Disturb"
-            subtitle: Notifications.dnd ? "On — only urgent notifications pop up" : "Off"
+            title: qsTr("Do Not Disturb")
+            subtitle: Notifications.dnd ? qsTr("On — only urgent notifications pop up") : qsTr("Off")
             active: Notifications.dnd
             onToggled: Notifications.dnd = !Notifications.dnd
         }

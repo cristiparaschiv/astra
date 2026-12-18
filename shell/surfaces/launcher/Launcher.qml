@@ -76,7 +76,7 @@ PanelWindow {
                     TextField {
                         id: search
                         Layout.fillWidth: true
-                        placeholderText: "Search apps and settings"
+                        placeholderText: qsTr("Search apps and settings")
                         placeholderTextColor: Tokens.textMuted
                         color: Tokens.text
                         font.pixelSize: Tokens.fontLg
@@ -98,7 +98,7 @@ PanelWindow {
                 Layout.fillWidth: true; Layout.fillHeight: true
                 spacing: Tokens.spaceSm
 
-                Text { visible: Apps.recent.length > 0; text: "Recent"; color: Tokens.textMuted; font.pixelSize: Tokens.fontSm; font.weight: Font.DemiBold }
+                Text { visible: Apps.recent.length > 0; text: qsTr("Recent"); color: Tokens.textMuted; font.pixelSize: Tokens.fontSm; font.weight: Font.DemiBold }
                 Row {
                     visible: Apps.recent.length > 0
                     spacing: Tokens.spaceXs
@@ -107,7 +107,7 @@ PanelWindow {
                         delegate: AppTile { required property var modelData; entry: modelData; onActivated: launcher.openEntry(entry) }
                     }
                 }
-                Text { text: "All apps"; color: Tokens.textMuted; font.pixelSize: Tokens.fontSm; font.weight: Font.DemiBold }
+                Text { text: qsTr("All apps"); color: Tokens.textMuted; font.pixelSize: Tokens.fontSm; font.weight: Font.DemiBold }
                 GridView {
                     id: grid
                     Layout.fillWidth: true; Layout.fillHeight: true
@@ -184,7 +184,7 @@ PanelWindow {
                 visible: launcher.searching && launcher.results.length === 0
                 Layout.fillWidth: true; Layout.fillHeight: true
                 horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
-                text: "No apps or settings match “" + search.text.trim() + "”"
+                text: qsTr("No apps or settings match “%1”").arg(search.text.trim())
                 color: Tokens.textMuted; font.pixelSize: Tokens.fontMd
             }
         }

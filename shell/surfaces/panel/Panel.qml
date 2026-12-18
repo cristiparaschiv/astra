@@ -37,7 +37,7 @@ PanelWindow {
         PanelButton {
             visible: !DesktopLayout.taskbar
             icon: "search"
-            label: "Applications"
+            label: qsTr("Applications")
             implicitHeight: panel.controlHeight
             highlighted: ShellState.isOpen("launcher", panel.screenName)
             onClicked: ShellState.toggle("launcher", panel.screenName)
@@ -171,7 +171,7 @@ PanelWindow {
             Accessible.role: Accessible.Button
             Accessible.ignored: !visible     // hidden (e.g. other page or layout): not announced
             Accessible.name: qsTr("Quick settings")
-            Accessible.description: qsTr("Network: %1. Volume: %2").arg(Network.summary).arg(Audio.muted ? qsTr("muted") : Math.round(Audio.volume * 100) + " %")
+            Accessible.description: qsTr("Network: %1. Volume: %2").arg(Network.summary).arg(Audio.muted ? qsTr("muted") : qsTr("%1 %").arg(Math.round(Audio.volume * 100)))
             Accessible.onPressAction: ShellState.toggle("quicksettings", panel.screenName)
             FocusRing {}
         }

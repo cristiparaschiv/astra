@@ -43,6 +43,9 @@ ShellRoot {
         target: Bridge.ShellCompat
         function onLauncherRequested() { ShellState.toggle("launcher", Quickshell.screens[0].name); }
     }
+    // Translations (qsTr): astra_<locale>.qm next to the shell, if one exists for the system language.
+    Component.onCompleted: Bridge.I18n.load(Quickshell.shellDir + "/translations")
+
     // Close the login splash once our surfaces have had a moment to map.
     Timer { interval: 300; running: true; onTriggered: Bridge.ShellCompat.notifySplashReady() }
 

@@ -87,11 +87,11 @@ PanelWindow {
                 visible: welcome.step === 0
                 spacing: Tokens.spaceLg
                 AstraMark { Layout.alignment: Qt.AlignHCenter; size: 72 }
-                Text { Layout.alignment: Qt.AlignHCenter; text: "Welcome to Astra"; color: Tokens.text; font.pixelSize: 30; font.weight: Font.Bold }
+                Text { Layout.alignment: Qt.AlignHCenter; text: qsTr("Welcome to Astra"); color: Tokens.text; font.pixelSize: 30; font.weight: Font.Bold }
                 Text {
                     Layout.alignment: Qt.AlignHCenter; Layout.maximumWidth: 460
                     horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap
-                    text: "Let's set up your desktop the way you like it. It takes about a minute, and you can change everything later."
+                    text: qsTr("Let's set up your desktop the way you like it. It takes about a minute, and you can change everything later.")
                     color: Tokens.textMuted; font.pixelSize: Tokens.fontLg
                 }
             }
@@ -101,10 +101,10 @@ PanelWindow {
                 anchors.fill: parent
                 visible: welcome.step === 1
                 spacing: Tokens.spaceMd
-                Text { text: "Where are you coming from?"; color: Tokens.text; font.pixelSize: 24; font.weight: Font.Bold }
+                Text { text: qsTr("Where are you coming from?"); color: Tokens.text; font.pixelSize: 24; font.weight: Font.Bold }
                 Text {
                     Layout.fillWidth: true; wrapMode: Text.Wrap
-                    text: "Astra can arrange the desktop the way you're used to. Pick one — it changes right away, behind this window."
+                    text: qsTr("Astra can arrange the desktop the way you're used to. Pick one — it changes right away, behind this window.")
                     color: Tokens.textMuted; font.pixelSize: Tokens.fontMd
                 }
                 RowLayout {
@@ -151,10 +151,10 @@ PanelWindow {
                 anchors.fill: parent
                 visible: welcome.step === 2
                 spacing: Tokens.spaceMd
-                Text { text: "Choose your style"; color: Tokens.text; font.pixelSize: 24; font.weight: Font.Bold }
+                Text { text: qsTr("Choose your style"); color: Tokens.text; font.pixelSize: 24; font.weight: Font.Bold }
                 Text {
                     Layout.fillWidth: true; wrapMode: Text.Wrap
-                    text: "Dark or light, and a colour for highlights. Apps follow along. You can change this any time in Appearance."
+                    text: qsTr("Dark or light, and a colour for highlights. Apps follow along. You can change this any time in Appearance.")
                     color: Tokens.textMuted; font.pixelSize: Tokens.fontMd
                 }
                 RowLayout {
@@ -231,10 +231,10 @@ PanelWindow {
                 anchors.fill: parent
                 visible: welcome.step === 3
                 spacing: Tokens.spaceMd
-                Text { text: "Get your apps"; color: Tokens.text; font.pixelSize: 24; font.weight: Font.Bold }
+                Text { text: qsTr("Get your apps"); color: Tokens.text; font.pixelSize: 24; font.weight: Font.Bold }
                 Text {
                     Layout.fillWidth: true; wrapMode: Text.Wrap
-                    text: "Astra installs apps from Flathub, the app store for Linux. Firefox is already here. Pick any app to open it in Discover — or find more there any time."
+                    text: qsTr("Astra installs apps from Flathub, the app store for Linux. Firefox is already here. Pick any app to open it in Discover — or find more there any time.")
                     color: Tokens.textMuted; font.pixelSize: Tokens.fontMd
                 }
                 GridLayout {
@@ -261,7 +261,7 @@ PanelWindow {
                             Keys.onSpacePressed: Quickshell.execDetached(["plasma-discover", "appstream://" + app.modelData.id])
                             Accessible.role: Accessible.Button
                             Accessible.ignored: !visible     // hidden (e.g. other page or layout): not announced
-                            Accessible.name: app.modelData.name + ", " + app.modelData.what
+                            Accessible.name: qsTr("%1, %2").arg(app.modelData.name).arg(app.modelData.what)
                             Accessible.onPressAction: Quickshell.execDetached(["plasma-discover", "appstream://" + app.modelData.id])
                             FocusRing {}
                             radius: Tokens.radiusMd
@@ -290,20 +290,22 @@ PanelWindow {
                 anchors.fill: parent
                 visible: welcome.step === 4
                 spacing: Tokens.spaceMd
-                Text { text: "Where things are"; color: Tokens.text; font.pixelSize: 24; font.weight: Font.Bold }
+                Text { text: qsTr("Where things are"); color: Tokens.text; font.pixelSize: 24; font.weight: Font.Bold }
                 Repeater {
                     model: [
                         { icon: "search", title: "Apps and search",
-                          text: DesktopLayout.taskbar ? "Click the Astra button at the bottom left — or press the Windows key — then type to find apps and settings."
-                                               : "Click Applications at the top left — or press the Windows key — then type to find apps and settings." },
+                          text: DesktopLayout.taskbar ? qsTr("Click the Astra button at the bottom left — or press the Windows key — then type to find apps and settings.")
+                                               : qsTr("Click Applications at the top left — or press the Windows key — then type to find apps and settings.") },
                         { icon: "audio-volume-high", title: "Wi-Fi, sound and more",
-                          text: "Click the icons " + (DesktopLayout.panelAtBottom ? "at the bottom right" : "at the top right") + " for Wi-Fi, Bluetooth, volume, brightness, updates, and to lock or shut down." },
+                          text: DesktopLayout.panelAtBottom
+                              ? qsTr("Click the icons at the bottom right for Wi-Fi, Bluetooth, volume, brightness, updates, and to lock or shut down.")
+                              : qsTr("Click the icons at the top right for Wi-Fi, Bluetooth, volume, brightness, updates, and to lock or shut down.") },
                         { icon: "applications-graphics", title: "Make it yours",
-                          text: "Right-click the desktop, or use the brush in quick settings, to change the style, colour, wallpaper or layout." },
+                          text: qsTr("Right-click the desktop, or use the brush in quick settings, to change the style, colour, wallpaper or layout.") },
                         { icon: "notifications", title: "Notifications",
-                          text: "Click the clock to see your notifications and to turn on Do Not Disturb." },
+                          text: qsTr("Click the clock to see your notifications and to turn on Do Not Disturb.") },
                         { icon: "software-update-available", title: "Updates look after themselves",
-                          text: "Astra updates in the background and asks you to restart when it suits you. If an update ever fails, your computer goes back to the version that worked." }
+                          text: qsTr("Astra updates in the background and asks you to restart when it suits you. If an update ever fails, your computer goes back to the version that worked.") }
                     ]
                     delegate: RowLayout {
                         required property var modelData
@@ -346,16 +348,16 @@ PanelWindow {
         }
         RowLayout {
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: Tokens.spaceLg + 4 }
-            WButton { visible: welcome.step > 0; text: "Back"; onClicked: welcome.step-- }
+            WButton { visible: welcome.step > 0; text: qsTr("Back"); onClicked: welcome.step-- }
             Item { Layout.fillWidth: true }
             Text {
                 visible: welcome.step === 0
-                text: "Skip"; color: Tokens.textMuted; font.pixelSize: Tokens.fontMd
+                text: qsTr("Skip"); color: Tokens.textMuted; font.pixelSize: Tokens.fontMd
                 MouseArea { anchors.fill: parent; anchors.margins: -8; onClicked: welcome.finish() }
             }
             WButton {
                 primary: true
-                text: welcome.step === 0 ? "Get started" : welcome.step === welcome.steps - 1 ? "Start using Astra" : "Next"
+                text: welcome.step === 0 ? qsTr("Get started") : welcome.step === welcome.steps - 1 ? qsTr("Start using Astra") : qsTr("Next")
                 onClicked: welcome.step === welcome.steps - 1 ? welcome.finish() : welcome.step++
             }
         }

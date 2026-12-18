@@ -21,11 +21,11 @@ Singleton {
         : []
     readonly property var activeWifi: networks.find(n => n.connected) ?? null
 
-    readonly property string title: wiredConnected && !activeWifi ? "Ethernet" : "Wi-Fi"
-    readonly property string summary: wiredConnected && !activeWifi ? "Connected"
+    readonly property string title: wiredConnected && !activeWifi ? qsTr("Ethernet") : qsTr("Wi-Fi")
+    readonly property string summary: wiredConnected && !activeWifi ? qsTr("Connected")
         : activeWifi ? activeWifi.name
-        : !wifiAvailable ? "No Wi-Fi adapter"
-        : wifiEnabled ? "Not connected" : "Off"
+        : !wifiAvailable ? qsTr("No Wi-Fi adapter")
+        : wifiEnabled ? qsTr("Not connected") : qsTr("Off")
     readonly property string icon: wiredConnected && !activeWifi ? "network-wired"
         : activeWifi ? signalIcon(activeWifi.signalStrength)
         : wifiEnabled && wifiAvailable ? "network-wireless-disconnected" : "network-wireless-offline"

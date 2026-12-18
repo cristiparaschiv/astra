@@ -8,7 +8,8 @@ Singleton {
     id: root
 
     readonly property int profile: PowerProfiles.profile
-    readonly property string profileName: nameOf(profile)
+    readonly property string profileName: nameOf(profile)          // translated: display only
+    readonly property bool customProfile: profile !== PowerProfile.Balanced   // for logic
     readonly property string profileIcon: profile === PowerProfile.PowerSaver ? "battery-profile-powersave"
         : profile === PowerProfile.Performance ? "battery-profile-performance" : "speedometer"
 
@@ -18,8 +19,8 @@ Singleton {
     readonly property bool charging: hasBattery && battery.state === UPowerDeviceState.Charging
 
     function nameOf(p) {
-        return p === PowerProfile.PowerSaver ? "Power saver"
-             : p === PowerProfile.Performance ? "Performance" : "Balanced";
+        return p === PowerProfile.PowerSaver ? qsTr("Power saver")
+             : p === PowerProfile.Performance ? qsTr("Performance") : qsTr("Balanced");
     }
     function cycleProfile() {
         const order = PowerProfiles.hasPerformanceProfile

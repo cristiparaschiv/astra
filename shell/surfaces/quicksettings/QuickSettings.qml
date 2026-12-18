@@ -43,7 +43,7 @@ Popover {
             Tile {
                 Layout.fillWidth: true
                 icon: "network-bluetooth"
-                title: "Bluetooth"
+                title: qsTr("Bluetooth")
                 subtitle: Bluetooth.summary
                 active: Bluetooth.enabled
                 available: Bluetooth.available
@@ -54,16 +54,16 @@ Popover {
             Tile {
                 Layout.fillWidth: true
                 icon: Power.profileIcon
-                title: "Power mode"
+                title: qsTr("Power mode")
                 subtitle: Power.profileName
-                active: Power.profileName !== "Balanced"
+                active: Power.customProfile
                 onToggled: Power.cycleProfile()
             }
             Tile {
                 Layout.fillWidth: true
                 icon: "redshift-status-on"
-                title: "Night light"
-                subtitle: Display.nightLightEnabled ? "On" : "Off"
+                title: qsTr("Night light")
+                subtitle: Display.nightLightEnabled ? qsTr("On") : qsTr("Off")
                 active: Display.nightLightEnabled
                 available: Display.nightLightAvailable
                 onToggled: Display.setNightLight(!Display.nightLightEnabled)
@@ -72,8 +72,8 @@ Popover {
                 Layout.fillWidth: true
                 Layout.columnSpan: 2
                 icon: Notifications.dnd ? "notifications-disabled" : "notifications"
-                title: "Do Not Disturb"
-                subtitle: Notifications.dnd ? "On" : "Off"
+                title: qsTr("Do Not Disturb")
+                subtitle: Notifications.dnd ? qsTr("On") : qsTr("Off")
                 active: Notifications.dnd
                 onToggled: Notifications.dnd = !Notifications.dnd
             }
@@ -112,7 +112,7 @@ Popover {
             visible: Updates.available
             Layout.fillWidth: true
             icon: Updates.rolledBack ? "edit-undo" : Updates.ready ? "system-reboot" : "software-update-available"
-            title: Updates.ready && !Updates.rolledBack ? "Restart to update" : "System updates"
+            title: Updates.ready && !Updates.rolledBack ? qsTr("Restart to update") : qsTr("System updates")
             subtitle: Updates.summary
             selected: Updates.ready || Updates.rolledBack
             onClicked: {
@@ -131,7 +131,7 @@ Popover {
             Text {
                 Layout.fillWidth: true
                 visible: Power.hasBattery
-                text: Power.percent + "%" + (Power.charging ? " · Charging" : "")
+                text: Power.charging ? qsTr("%1% · Charging").arg(Power.percent) : qsTr("%1%").arg(Power.percent)
                 color: Tokens.textMuted; font.pixelSize: Tokens.fontSm
             }
             Item { Layout.fillWidth: true; visible: !Power.hasBattery }
@@ -149,7 +149,7 @@ Popover {
         spacing: Tokens.spaceSm
         PageHeader {
             Layout.fillWidth: true
-            title: "Wi-Fi"
+            title: qsTr("Wi-Fi")
             showToggle: true; toggleOn: Network.wifiEnabled
             onBack: qs.page = "main"
             onToggle: Network.setWifiEnabled(!Network.wifiEnabled)
@@ -170,7 +170,7 @@ Popover {
                         width: wifiList.width
                         icon: Network.signalIcon(modelData.signalStrength)
                         title: modelData.name
-                        subtitle: modelData.connected ? "Connected" : (modelData.known ? "Saved" : "")
+                        subtitle: modelData.connected ? qsTr("Connected") : (modelData.known ? qsTr("Saved") : "")
                         selected: modelData.connected
                         trailingIcon: Network.isSecured(modelData) ? "object-locked" : ""
                         onClicked: {
@@ -186,7 +186,7 @@ Popover {
             visible: !Network.wifiEnabled || Network.networks.length === 0
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignHCenter
-            text: !Network.wifiEnabled ? "Wi-Fi is off" : "Looking for networks…"
+            text: !Network.wifiEnabled ? qsTr("Wi-Fi is off") : qsTr("Looking for networks…")
             color: Tokens.textMuted; font.pixelSize: Tokens.fontMd
             Layout.topMargin: Tokens.spaceMd; Layout.bottomMargin: Tokens.spaceMd
         }
@@ -195,7 +195,7 @@ Popover {
             visible: qs.pendingNetwork !== null
             Layout.fillWidth: true
             spacing: Tokens.spaceXs
-            Text { text: qs.pendingNetwork ? "Password for “" + qs.pendingNetwork.name + "”" : ""; color: Tokens.text; font.pixelSize: Tokens.fontSm }
+            Text { text: qs.pendingNetwork ? qsTr("Password for “%1”").arg(qs.pendingNetwork.name) : ""; color: Tokens.text; font.pixelSize: Tokens.fontSm }
             RowLayout {
                 Layout.fillWidth: true
                 TextField {
@@ -204,7 +204,7 @@ Popover {
                     echoMode: TextInput.Password
                     Accessible.ignored: !visible
                     Accessible.name: qsTr("Wi-Fi password")
-                    placeholderText: "Password"
+                    placeholderText: qsTr("Password")
                     color: Tokens.text
                     background: Rectangle { radius: Tokens.radiusSm; color: Tokens.surfaceRaised; border.color: password.activeFocus ? Tokens.accent : Tokens.border }
                     onAccepted: connectButton.clicked()
@@ -226,7 +226,7 @@ Popover {
         spacing: Tokens.spaceSm
         PageHeader {
             Layout.fillWidth: true
-            title: "Bluetooth"
+            title: qsTr("Bluetooth")
             showToggle: Bluetooth.available; toggleOn: Bluetooth.enabled
             onBack: qs.page = "main"
             onToggle: Bluetooth.setEnabled(!Bluetooth.enabled)
@@ -238,7 +238,7 @@ Popover {
                 Layout.fillWidth: true
                 icon: modelData.icon || "network-bluetooth"
                 title: modelData.name
-                subtitle: modelData.connected ? ("Connected" + (modelData.batteryAvailable ? " · " + Math.round(modelData.battery * 100) + "%" : "")) : "Not connected"
+                subtitle: !modelData.connected ? qsTr("Not connected") : modelData.batteryAvailable ? qsTr("Connected · battery %1%").arg(Math.round(modelData.battery * 100)) : qsTr("Connected")
                 selected: modelData.connected
                 onClicked: Bluetooth.toggleDevice(modelData)
             }
@@ -248,8 +248,8 @@ Popover {
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.Wrap
-            text: !Bluetooth.available ? "No Bluetooth adapter was found on this computer."
-                : !Bluetooth.enabled ? "Bluetooth is off" : "No paired devices yet"
+            text: !Bluetooth.available ? qsTr("No Bluetooth adapter was found on this computer.")
+                : !Bluetooth.enabled ? qsTr("Bluetooth is off") : qsTr("No paired devices yet")
             color: Tokens.textMuted; font.pixelSize: Tokens.fontMd
             Layout.topMargin: Tokens.spaceMd; Layout.bottomMargin: Tokens.spaceMd
         }
@@ -266,7 +266,7 @@ Popover {
         visible: qs.page === "audio"
         width: parent.width
         spacing: Tokens.spaceSm
-        PageHeader { Layout.fillWidth: true; title: "Sound output"; onBack: qs.page = "main" }
+        PageHeader { Layout.fillWidth: true; title: qsTr("Sound output"); onBack: qs.page = "main" }
         Repeater {
             model: Audio.outputs
             delegate: ListRow {
@@ -280,7 +280,7 @@ Popover {
         }
         Text {
             visible: Audio.outputs.length === 0
-            text: "No sound outputs found"
+            text: qsTr("No sound outputs found")
             color: Tokens.textMuted; font.pixelSize: Tokens.fontMd
         }
     }

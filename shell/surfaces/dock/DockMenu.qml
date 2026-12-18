@@ -87,13 +87,13 @@ PanelWindow {
             MenuEntry {
                 visible: menu.item !== null && menu.item.entry !== null
                 icon: menu.item && Apps.isPinned(menu.item.id) ? "window-unpin" : "window-pin"
-                text: menu.item && Apps.isPinned(menu.item.id) ? "Unpin from dock" : "Pin to dock"
+                text: menu.item && Apps.isPinned(menu.item.id) ? qsTr("Unpin from dock") : qsTr("Pin to dock")
                 onTriggered: Apps.isPinned(menu.item.id) ? Apps.unpin(menu.item.id) : Apps.pin(menu.item.id)
             }
             MenuEntry {
                 visible: menu.running
                 icon: "window-close"
-                text: menu.running && menu.item.run.rows.length > 1 ? "Close " + menu.item.run.rows.length + " windows" : "Close window"
+                text: menu.running ? qsTr("Close %n window(s)", "", menu.item.run.rows.length) : ""
                 onTriggered: Windows.closeApp(menu.item.run)
             }
         }

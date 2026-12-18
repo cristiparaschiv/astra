@@ -19,13 +19,13 @@ Singleton {
     readonly property int lastCheck: lastCheckProp.valid ? lastCheckProp.value : 0
     readonly property bool ready: stagedVersion !== ""
 
-    readonly property string summary: rolledBack ? "Previous version restored"
-        : ready ? "Update ready — restart to finish"
-        : state === "checking" ? "Checking for updates…"
-        : state === "downloading" ? "Downloading update…"
-        : state === "error" ? "Couldn't check for updates"
-        : lastCheck > 0 ? "Up to date · checked " + Qt.formatDateTime(new Date(lastCheck * 1000), "ddd HH:mm")
-        : "Up to date"
+    readonly property string summary: rolledBack ? qsTr("Previous version restored")
+        : ready ? qsTr("Update ready — restart to finish")
+        : state === "checking" ? qsTr("Checking for updates…")
+        : state === "downloading" ? qsTr("Downloading update…")
+        : state === "error" ? qsTr("Couldn't check for updates")
+        : lastCheck > 0 ? qsTr("Up to date · checked %1").arg(Qt.formatDateTime(new Date(lastCheck * 1000), "ddd HH:mm"))
+        : qsTr("Up to date")
 
     function checkNow() { call("CheckNow"); }
     function restart() {
@@ -62,16 +62,16 @@ Singleton {
     Process {
         id: readyNotice
         command: ["notify-send", "-a", "System updates", "-i", "system-software-update",
-                  "--action=restart=Restart now", "--action=later=Later",
-                  "An update is ready",
-                  "Restart when it suits you to finish updating. Your open apps will close; your files stay as they are."]
+                  qsTr("--action=restart=Restart now"), "--action=later=Later",
+                  qsTr("An update is ready"),
+                  qsTr("Restart when it suits you to finish updating. Your open apps will close; your files stay as they are.")]
         stdout: StdioCollector { onStreamFinished: if (text.trim() === "restart") root.restart() }
     }
     Process {
         id: rollbackNotice
         command: ["notify-send", "-a", "System updates", "-i", "dialog-information", "--action=ok=OK",
-                  "Your computer went back to the previous version",
-                  "The latest update didn't start correctly, so Astra restored the version that worked. Nothing was lost. The update will be tried again when a fixed version is available."]
+                  qsTr("Your computer went back to the previous version"),
+                  qsTr("The latest update didn't start correctly, so Astra restored the version that worked. Nothing was lost. The update will be tried again when a fixed version is available.")]
         stdout: StdioCollector { onStreamFinished: root.acknowledgeRollback() }   // OK or dismissed
     }
 

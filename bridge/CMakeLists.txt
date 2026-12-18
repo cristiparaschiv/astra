@@ -20,6 +20,7 @@ qt_add_qml_module(astrabridge
         src/kwin.h src/kwin.cpp
         src/dbus.h src/dbus.cpp
         src/dbusproperty.h src/dbusproperty.cpp
+        src/i18n.h src/i18n.cpp
 )
 target_link_libraries(astrabridge PRIVATE Qt6::Core Qt6::DBus Qt6::Qml)
 # qmltyperegistrar includes headers by bare file name
