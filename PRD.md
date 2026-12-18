@@ -437,11 +437,17 @@ Rules:
 - The VM is disposable: everything needed to recreate it is scripted or documented.
 - Nothing in the product depends on UTM, macOS, or virtualisation-specific behaviour.
 
-## 9.3 Delivery workflow (target)
+## 9.3 Development loop
 
-1. Change made in the repository (shell code, service, Containerfile, defaults).
-2. Image built locally in the VM for fast iteration (`podman build`), deployed to the VM (`bootc switch` to a local image or `bootc upgrade`), reboot, test.
-3. Change pushed; CI builds x86_64 and aarch64, runs tests, boots both images in VMs, signs and publishes on the main branch.
+Most work happens live in the development VM, so results are visible immediately. Image builds lock in what works; CI publishes.
+
+1. **Experiment live (most changes).**
+   - Shell QML is synced from the Mac to the VM (`rsync` over SSH); Quickshell reloads it on change, with no rebuild or reboot.
+   - Configuration and defaults are written directly to `~/.config` or `/etc` in the VM and the affected component restarted.
+   - Package and `/usr` experiments use a temporary writable overlay (`bootc usr-overlay`), discarded on reboot.
+   - Results are checked in the VM's session (UTM window, plus screenshots taken over SSH).
+2. **Lock in (periodically).** Working changes are written into `image/Containerfile` and the files it installs; the image is built in the VM with `podman build` and the VM is switched to the local image to confirm the clean build matches what was tested by hand.
+3. **Publish (milestones).** Commits are pushed; CI is started manually to build natively for x86_64 and aarch64, test, sign and publish. During Phase 0 CI runs only on demand.
 
 ---
 

@@ -1,13 +1,8 @@
 name: Build image
 
+# Manual only during Phase 0: day-to-day work happens live in the dev VM and
+# images are built locally there. CI is for publishing and native x86_64 builds.
 on:
-  push:
-    branches: [main]
-    paths: ["image/**", ".github/workflows/build-image.yml"]
-  pull_request:
-    paths: ["image/**", ".github/workflows/build-image.yml"]
-  schedule:
-    - cron: "17 4 * * *" # daily rebuild to pick up Fedora updates
   workflow_dispatch:
 
 env:

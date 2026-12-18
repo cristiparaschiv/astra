@@ -28,7 +28,8 @@ The previous system also remains selectable in the boot menu.
 
 ## Building locally
 
-Validate locally before pushing; CI is the confirmation, not the first test.
+Day-to-day work happens live in the development VM (see PRD §9.3). Build the image to lock in
+changes; CI (`build-image.yml`, manual trigger only) is for publishing.
 
 ```sh
 # Native architecture (arm64 on Apple Silicon), with bootc lint
@@ -46,7 +47,7 @@ docker build --platform linux/amd64 --build-arg BOOTC_LINT=0 \
 | Path | Contents |
 |---|---|
 | `image/` | Containerfile and files baked into the OS image |
-| `.github/workflows/` | CI: multi-arch (x86_64 + aarch64) image build and publish |
+| `.github/workflows/` | CI: multi-arch (x86_64 + aarch64) image build and publish (manual trigger) |
 | `docs/` | Specifications, spike reports, archive |
 
 ## License

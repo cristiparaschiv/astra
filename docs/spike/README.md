@@ -31,3 +31,9 @@ Plan from PRD §15. Each step records the question, what was done, the result an
   Added `BOOTC_LINT=0` build arg for emulated local builds only; CI builds natively with lint on.
 - Working rule: validate locally first, push only once confident.
 - Still to do for step 1: switch the VM to the image and roll back (needs the VM from step 0).
+
+### 2026-12-18 — development loop decided
+
+- Work live in the VM (QML hot reload via rsync, config edits, `bootc usr-overlay` for package experiments).
+- Build the image in the VM only to lock in working changes; switch the VM to the local image to confirm.
+- CI set to manual trigger (`workflow_dispatch`) for Phase 0.
