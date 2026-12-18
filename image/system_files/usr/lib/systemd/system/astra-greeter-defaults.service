@@ -1,0 +1,13 @@
+[Unit]
+Description=Astra: apply the look-and-feel to the login screen
+After=systemd-sysusers.service systemd-tmpfiles-setup.service local-fs.target
+Before=display-manager.service
+ConditionPathExists=/usr/share/plasma/look-and-feel/org.astra.ember.desktop/contents/defaults
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/astra/apply-greeter-defaults
+
+[Install]
+WantedBy=multi-user.target

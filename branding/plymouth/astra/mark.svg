@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <!-- Astra mark (placeholder): four-pointed star on a crimson tile. Rendered to mark.png at build time. -->
+  <rect width="120" height="120" rx="34" fill="#e2273c"/>
+  <path d="M60 23 Q 69 51 97 60 Q 69 69 60 97 Q 51 69 23 60 Q 51 51 60 23 Z" fill="#ffffff"/>
+</svg>

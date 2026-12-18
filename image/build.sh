@@ -12,7 +12,7 @@ set -euo pipefail
 # greenboot: boot health checks + automatic rollback (PRD H1).
 shopt -s nullglob
 astra_rpms=(/rpms/*/*.rpm)
-for want in quickshell astra-shell astra-shell-bridge astra-update-agent; do
+for want in quickshell astra-shell astra-shell-bridge astra-update-agent astra-branding; do
     ls /rpms/*/"$want"-[0-9]*.rpm >/dev/null 2>&1 || { echo "missing Astra RPM: $want" >&2; exit 1; }
 done
 for i in 1 2 3; do
@@ -32,10 +32,28 @@ cp -a --no-preserve=ownership /src/image/system_files/. /
 sed -i "s/@ASTRA_VERSION@/${ASTRA_VERSION}/; s/@FEDORA_VERSION@/${FEDORA_VERSION}/" \
     /usr/share/astra/image-info
 
+# --- Branding that touches other packages' files ---------------------------------------
+# Papirus: red folders (what papirus-folders does: re-point blue folder links to red variants).
+for dir in /usr/share/icons/Papirus/*/places; do
+    for link in "$dir"/*.svg; do
+        [ -L "$link" ] || continue
+        tgt="$(readlink "$link")"
+        case "$tgt" in *-blue*) red="${tgt/-blue/-red}"; [ -e "$dir/$red" ] && ln -sfn "$red" "$link" ;; esac
+    done
+done
+gtk-update-icon-cache -q -f /usr/share/icons/Papirus || true
+gtk-update-icon-cache -q -f /usr/share/icons/Papirus-Dark || true
+fc-cache -f >/dev/null
+
+# Boot splash: Astra Plymouth theme, baked into the initramfs (bootc: regenerate it in the image).
+plymouth-set-default-theme astra
+kver="$(cd /usr/lib/modules && ls | head -1)"
+dracut --no-hostonly --reproducible --force --kver "$kver" "/usr/lib/modules/$kver/initramfs.img"
+
 # --- Services ---------------------------------------------------------------------
 # greenboot isn't enabled by preset; enabling the health check also enables the rollback
 # trigger (Also=). astra-boot-counting puts GRUB boot counting in place (see its script).
-systemctl enable greenboot-healthcheck.service astra-boot-counting.service astra-update-agent.service astra-flathub.service
+systemctl enable greenboot-healthcheck.service astra-boot-counting.service astra-update-agent.service astra-flathub.service astra-greeter-defaults.service
 
 # --- TEST ONLY (spike step 4) ---------------------------------------------------------
 # ASTRA_BREAK=1 simulates an update that breaks the desktop shell. Never for real builds.

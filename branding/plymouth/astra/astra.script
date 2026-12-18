@@ -28,7 +28,7 @@ Plymouth.SetBootProgressFunction(progress_callback);
 message_sprite = Sprite();
 message_sprite.SetY(bar_bg.GetY() + 32);
 fun message_callback(text) {
-    img = Image.Text(text, 0.75, 0.75, 0.78, 1, "Inter 11");
+    img = Image.Text(text, 0.75, 0.75, 0.78, 1, "Sans 11");
     message_sprite.SetImage(img);
     message_sprite.SetX(Window.GetWidth() / 2 - img.GetWidth() / 2);
 }
