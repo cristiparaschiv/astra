@@ -1,0 +1,15 @@
+[Unit]
+Description=Astra: ensure GRUB boot counting for greenboot fallback
+DefaultDependencies=no
+RequiresMountsFor=/boot
+After=local-fs.target
+Before=greenboot-healthcheck.service sysinit.target
+ConditionPathExists=/run/ostree-booted
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/astra/ensure-boot-counting
+
+[Install]
+WantedBy=sysinit.target

@@ -111,3 +111,76 @@ lock screen stays KDE's) and `DBusMenu` modules — to compare with KDE's models
 
 **Interim conclusion:** option A/C′ is technically viable on KWin 6.8. The remaining shell risk is effort
 (launcher, quick settings, OSDs), not feasibility. Desktop switching needs a small native helper.
+
+### 2026-12-18 — step 1/4: first switch to Astra → reboot loop (incident) and fix
+
+**What happened.** First Astra image (Quickshell + greenboot + Astra health check) built in the VM
+(~35 min: 7 layers × ~5 min, podman diffing the ~8 GB tree per layer) and switched to with
+`bootc switch --transport containers-storage localhost/astra:dev` (staging took ~2 min).
+After reboot the VM **rebooted endlessly**. Recovered by choosing the previous deployment in the GRUB menu.
+
+**Cause 1 — wrong health check.** `astra-health: display manager (sddm) is not enabled`.
+Fedora 45 KDE uses **Plasma Login Manager** (`display-manager.service → plasmalogin.service`); `sddm.service`
+does not exist. The check had never been run on a live system. Fixed: check whatever
+`display-manager.service` points to. Verified on the live host and inside the image before rebuilding.
+
+**Cause 2 — GRUB never counted boot attempts.** greenboot logged `Boot counter is 3, rebooting to try again`
+on every boot. Fedora Atomic's `/boot/grub2/grub.cfg` is generated once by bootupd from static fragments and is
+**not regenerated when the image changes**; greenboot ships its counting fragment
+(`/usr/lib/bootupd/grub2-static/configs.d/08_greenboot.cfg`) in the image, but it never reaches `/boot`.
+`bootupctl update` only updates EFI binaries. Also, on the *first* switch from stock Kinoite the old system has
+no greenboot to arm the counter.
+Fix: `astra-boot-counting.service` (early boot, before greenboot) installs greenboot's fragment into
+`/boot/grub2/custom.cfg` (sourced by grub.cfg via 41_custom) between markers; idempotent; restores `/boot` to ro.
+Verified live: install + idempotent re-run + `grub2-script-check` OK; armed `boot_counter=2`, rebooted once →
+`boot_counter=1`. **GRUB counting works with this fragment on aarch64 EFI.**
+
+**Recovery note.** `bootc rollback` while booted into the *rollback* entry made the broken image default again
+(it swaps relative to the booted deployment). Used `rpm-ostree cleanup -p -r` to remove it instead.
+
+**Build speed.** Containerfile restructured to a single `RUN --mount=type=bind ... build.sh` layer.
+
+**Lessons (process).** Run every health check and boot-path script on the live system before it goes into an
+image; never enable automatic reboots without first proving the fallback path (counter decrements) works.
+
+### 2026-12-18 — step 1 complete
+
+- Single-layer build: **3 min 46 s** (was ~35 min). Fixed root ownership of copied files
+  (`cp -a --no-preserve=ownership`) and dnf leftovers flagged by `bootc container lint`.
+- Switched to `localhost/astra:dev` (45.dev.3) after deleting `/boot/grub2/custom.cfg`, so the first boot had to
+  install boot counting itself: `astra: installed boot counting into /boot/grub2/custom.cfg`,
+  `astra-health: OK (display manager: plasmalogin.service)`, `greenboot health-check passed`, `boot_success=1`.
+  Single boot, Plasma session up.
+- **`bootc rollback` cannot return to stock Kinoite** installed from the ISO: `Rollback is not container image
+  based` (the ISO deployment tracks the ostree remote `fedora:fedora/45/aarch64/kinoite`).
+  **`rpm-ostree rollback` works**: stock booted (no Astra files, no quickshell, home intact); rolling forward
+  restored Astra. README updated. For the ISO-installed user base this matters for PRD §6.1 "switch back".
+- Notes: optional greenboot check `01_update_platforms_check` fails ("No update platforms found": it looks for
+  ostree remotes; bootc images update from a registry) → replace with an Astra registry check later.
+  `systemd-remount-fs.service` fails on **stock** Kinoite too (fstab remount of the composefs root) — pre-existing.
+- Leftover after switching back: `/boot/grub2/custom.cfg` keeps the counting block (inert unless `boot_counter`
+  is set). Switch-back procedure should remove it for a clean uninstall.
+
+### 2026-12-18 — step 4: broken update → automatic fallback (mostly proven)
+
+Built `localhost/astra:broken` (`ASTRA_BREAK=1`: `/usr/bin/qs` removed); lint clean (14 checks, 0 warnings).
+Its health check fails in the container as intended. Staged with `bootc switch`; `ostree-finalize-staged` and
+`greenboot-set-rollback-trigger` confirmed active before rebooting.
+
+Observed (journal, per boot):
+- broken boot 1: `astra-health: desktop shell binary (qs) is missing` → reboot
+- broken boot 2: same; `Boot counter is 2, rebooting to try again` → **counter decrementing**
+- the product owner then picked the previous entry in GRUB by hand (the repeated reboots looked like the
+  earlier loop — I had not warned clearly that several reboots were expected)
+- on the previous deployment greenboot logged `GRUB kernel fallback detected - new deployment failed to boot` →
+  `Making GRUB fallback permanent by rolling back to the currently booted deployment` → `astra:dev` default again,
+  counter cleared.
+
+Proven: failing check → reboot; counter decrements (Astra's `custom.cfg` counting works); greenboot detects a
+fallback boot and makes it permanent. **Not yet observed:** GRUB selecting the previous entry on its own when the
+counter reaches 0 (needed ~2 more failed boots, ~1 min). Broken deployment removed afterwards.
+
+**Product finding (H1):** a failing update shows the user 3–4 rapid reboots before recovery. For a new Linux user
+that looks like a broken computer. Requirements for the real implementation: show a calm boot-splash message during
+health-check failures ("Checking the update… restoring the previous version"), and after fallback a plain-language
+notification explaining what happened. Consider fewer attempts (`GREENBOOT_MAX_BOOT_ATTEMPTS`) for desktop use.

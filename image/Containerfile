@@ -1,31 +1,20 @@
 # Astra OS image — derived from Fedora Kinoite.
 # Built natively for linux/amd64 and linux/arm64; nothing here may be arch-specific.
+# All changes happen in ONE layer (build.sh) to keep builds fast.
 ARG FEDORA_VERSION=45
 FROM quay.io/fedora-ostree-desktops/kinoite:${FEDORA_VERSION}
 
 ARG FEDORA_VERSION
 ARG ASTRA_VERSION=dev
+ARG ASTRA_BREAK=0
+ARG BOOTC_LINT=1
 
-# Spike step 1: one added package...
-# zchunk metadata off + retries: Fedora mirrors occasionally serve mismatched .zck metadata.
-RUN for i in 1 2 3; do \
-        dnf -y --setopt=zchunk=False install fastfetch && break; \
-        echo "dnf attempt $i failed, retrying"; dnf clean all; sleep 10; \
-        [ "$i" = 3 ] && exit 1; \
-    done && \
-    dnf clean all
-
-# ...and one changed default (dark look-and-feel for new users), plus image metadata.
-COPY system_files/ /
-RUN sed -i "s/@ASTRA_VERSION@/${ASTRA_VERSION}/; s/@FEDORA_VERSION@/${FEDORA_VERSION}/" \
-        /usr/share/astra/image-info
+RUN --mount=type=bind,source=.,target=/ctx \
+    FEDORA_VERSION="${FEDORA_VERSION}" ASTRA_VERSION="${ASTRA_VERSION}" \
+    ASTRA_BREAK="${ASTRA_BREAK}" BOOTC_LINT="${BOOTC_LINT}" \
+    /ctx/build.sh
 
 LABEL org.opencontainers.image.title="Astra" \
       org.opencontainers.image.description="Astra desktop image based on Fedora Kinoite" \
       org.opencontainers.image.licenses="GPL-3.0-or-later" \
       containers.bootc="1"
-
-# Set BOOTC_LINT=0 only for local builds under CPU emulation (the linter needs
-# syscalls that user-mode emulators don't implement). CI builds natively with lint on.
-ARG BOOTC_LINT=1
-RUN if [ "$BOOTC_LINT" = 1 ]; then bootc container lint; else echo "bootc lint skipped (emulated build)"; fi

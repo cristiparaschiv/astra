@@ -17,14 +17,21 @@ sudo bootc switch ghcr.io/cristiparaschiv/astra:latest
 systemctl reboot
 ```
 
-To go back to stock Fedora Kinoite:
+To go back to the system you had before (stock Fedora Kinoite installed from the ISO):
+
+```sh
+sudo rpm-ostree rollback     # `bootc rollback` refuses: the ISO install isn't container-image based
+systemctl reboot
+```
+
+Or switch to the stock Kinoite container image (downloads ~3 GB):
 
 ```sh
 sudo bootc switch quay.io/fedora-ostree-desktops/kinoite:45
 systemctl reboot
 ```
 
-The previous system also remains selectable in the boot menu.
+The previous system also remains selectable in the boot menu (press Esc while booting).
 
 ## Building locally
 

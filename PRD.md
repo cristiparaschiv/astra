@@ -500,7 +500,7 @@ The MVP is a complete, recognisable desktop delivered as an image — not a coll
 2. **Switch / switch-back** procedure and compatibility check, documented and tested.
 3. **Safe updates (H1):** automatic staging, boot health check, automatic rollback, user notification.
 4. **Astra shell** (scope per spike decision): panel/dock, launcher, tray, notifications, quick settings, workspaces, multi-monitor.
-5. **Visual identity:** design tokens, Plasma/Qt colour scheme and style, GTK theming, icons, cursor, wallpaper, boot splash (Plymouth), login screen (SDDM) theme.
+5. **Visual identity:** design tokens, Plasma/Qt colour scheme and style, GTK theming, icons, cursor, wallpaper, boot splash (Plymouth), login screen theme (Fedora 45 KDE uses Plasma Login Manager, not SDDM).
 6. **First-boot welcome (H2)** with layout presets.
 7. **Curated defaults:** Flathub enabled, Discover themed and Flatpak-only, sensible KWin defaults (snapping, animations), default app set.
 8. **Documentation:** install, switch back, recovery, known limitations, supported hardware.

@@ -1,0 +1,44 @@
+#!/bin/bash
+# Ensure GRUB counts boot attempts so greenboot can fall back to the previous deployment.
+#
+# Why: Fedora Atomic's /boot/grub2/grub.cfg is generated once by bootupd from static
+# fragments and is NOT regenerated when the OS image changes, so greenboot's
+# 08_greenboot.cfg (shipped in the image) never reaches the GRUB that runs. Without
+# it the boot counter never decrements and a failing health check reboots forever.
+#
+# What: append greenboot's fragment to /boot/grub2/custom.cfg (sourced by grub.cfg via
+# 41_custom) between markers. Idempotent; refreshes the block if the fragment changes.
+set -euo pipefail
+
+FRAGMENT="${ASTRA_GRUB_FRAGMENT:-/usr/lib/bootupd/grub2-static/configs.d/08_greenboot.cfg}"  # env override: testing only
+TARGET=/boot/grub2/custom.cfg
+BEGIN="### BEGIN astra-boot-counting (managed by Astra; do not edit) ###"
+END="### END astra-boot-counting ###"
+
+[ -r "$FRAGMENT" ] || { echo "astra: $FRAGMENT not found; nothing to do"; exit 0; }
+[ -d /boot/grub2 ] || { echo "astra: /boot/grub2 missing (not GRUB?); nothing to do"; exit 0; }
+
+desired="$(printf '%s\n' "$BEGIN"; cat "$FRAGMENT"; printf '%s\n' "$END")"
+current="$(sed -n "/^${BEGIN//\//\\/}\$/,/^${END//\//\\/}\$/p" "$TARGET" 2>/dev/null || true)"
+
+if [ "$current" = "$desired" ]; then
+    echo "astra: boot counting already present in $TARGET"
+    exit 0
+fi
+
+remounted=0
+if findmnt -n -o OPTIONS /boot | tr , '\n' | grep -qx ro; then
+    mount -o remount,rw /boot && remounted=1
+fi
+trap '[ "$remounted" = 1 ] && mount -o remount,ro /boot' EXIT
+
+tmp="$(mktemp "${TARGET}.XXXXXX")"
+{
+    # keep anything else the admin put in custom.cfg, drop our old block
+    [ -f "$TARGET" ] && sed "/^${BEGIN//\//\\/}\$/,/^${END//\//\\/}\$/d" "$TARGET"
+    printf '%s\n' "$desired"
+} > "$tmp"
+chmod 0644 "$tmp"
+mv -f "$tmp" "$TARGET"
+sync -f "$TARGET"
+echo "astra: installed boot counting into $TARGET"
