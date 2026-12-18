@@ -1,8 +1,8 @@
 #!/bin/bash
 # Build the Astra image locally (dev VM or any host with podman), with correct caching.
 #
-# podman does not include files read through RUN --mount in its cache key, so an edit to
-# build.sh or a spec could silently reuse an old layer. We pass content hashes as build
+# Content hashes as build args make cache invalidation explicit and visible (recent buildah also
+# hashes bind-mount contents; the Containerfile mounts only what each step reads). We pass content hashes as build
 # args instead: quickshell rebuilds only when its packaging changes, Astra's packages when
 # shell/, bridge/ or packaging/ change, and the final stage when any of those or image/ change.
 #

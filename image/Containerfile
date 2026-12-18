@@ -9,10 +9,12 @@ ARG BASE_IMAGE=quay.io/fedora-ostree-desktops/kinoite:45@sha256:1a030c260a2dac45
 ARG BUILD_IMAGE=registry.fedoraproject.org/fedora:45@sha256:ec61e465dfe1564a25464c78f4ab08deea77f1fb21081bc9ad3b2ec0b43e5db3
 
 # ---- quickshell: built FROM the OS base, against its exact Qt (ADR-0003) ----------------
-# Bind-mounted files are not in podman's cache key; QS_HASH (tools/dev/build-image.sh) is.
+# Mount only what this step reads: buildah includes bind-mount contents in the cache key, so
+# mounting the whole repo recompiled Quickshell (~10 min) after any unrelated change.
 FROM ${BASE_IMAGE} AS qs-builder
 ARG QS_HASH=unset
-RUN --mount=type=bind,source=.,target=/src \
+RUN --mount=type=bind,source=packaging/quickshell,target=/src/packaging/quickshell \
+    --mount=type=bind,source=packaging/build-rpms.sh,target=/src/packaging/build-rpms.sh \
     QS_HASH="${QS_HASH}" /src/packaging/build-rpms.sh --guard quickshell
 
 # ---- Astra packages: small Fedora container (fast) -----------------------------------
