@@ -33,6 +33,9 @@ ShellRoot {
             return Windows.apps.map(a => a.appId + (a.active ? "*" : "") + "×" + a.rows.length).join(" ")
                 + " | pinned: " + Apps.pinned.join(" ");
         }
+        function windows(): string {
+            return Windows.apps.map(a => a.appId + " | " + a.appName + " | " + a.title).join("\n");
+        }
         function desktops(): string { return Desktops.currentIndex + 1 + "/" + Desktops.count; }
         function switchDesktop(n: int): void { Desktops.switchTo(n); }
         function launch(id: string): void { Apps.launch(id); }
