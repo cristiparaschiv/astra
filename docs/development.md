@@ -15,6 +15,7 @@ batch of work (PRD §9.3). From the Mac:
 | **Tests: shell smoke test** | `tools/test/shell-smoke.sh` | Starts the shell, checks for QML errors, opens every surface and layout (~30 s) |
 | **Tests: update agent** | `tools/dev/agent-build.sh --test` | Unit tests of the agent's decisions (status parsing, rollback, layered, metered) |
 | **Lint** | `tools/dev/lint.sh` | ShellCheck on all scripts, generated theme files in sync, desktop entries |
+| Move to the newest Fedora base | `tools/bump-base.sh` (`--check` only reports) | Rewrites the pinned digests; then pre-check, build, boot, commit |
 | Network capture → report | see `docs/network.md` | Re-run before releases |
 | Pre-check all Astra packages | `tools/dev/check-packages.sh` (in the VM) | ~1.5 min; **run before every image build** |
 | Image build (end of a batch) | `tools/dev/build-image.sh` (in the VM) | Content-hash cache: Quickshell only rebuilds when its packaging changes |
