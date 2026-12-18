@@ -105,6 +105,21 @@ Popover {
             Item { implicitWidth: 32 }
         }
 
+        // System updates (astra-update-agent)
+        ListRow {
+            visible: Updates.available
+            Layout.fillWidth: true
+            icon: Updates.rolledBack ? "edit-undo" : Updates.ready ? "system-reboot" : "system-software-update"
+            title: Updates.ready && !Updates.rolledBack ? "Restart to update" : "System updates"
+            subtitle: Updates.summary
+            selected: Updates.ready || Updates.rolledBack
+            onClicked: {
+                if (Updates.rolledBack) Updates.acknowledgeRollback();
+                else if (Updates.ready) { ShellState.close(); Updates.restart(); }
+                else Updates.checkNow();
+            }
+        }
+
         Rectangle { Layout.fillWidth: true; height: 1; color: Tokens.border }
 
         // Footer: battery · settings · lock · power

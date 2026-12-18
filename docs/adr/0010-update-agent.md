@@ -1,0 +1,22 @@
+# ADR-0010: Update agent stages updates only; the user restarts
+
+- **Status:** Accepted (2026-12-18, M4)
+- **Context:** PRD H1 ("unbreakable") and §6.7: updates must not surprise or break the user. Fedora's
+  `bootc-fetch-apply-updates.timer` applies *and reboots*; Discover's rpm-ostree plugin also starts OS updates on its own
+  (observed on the first login in the dev VM). Two updaters race; neither explains rollbacks.
+- **Decision:**
+  1. `astra-update-agent` (Rust, system service, D-Bus `org.astra.Updates1`) is the **only** OS updater. It runs
+     `bootc upgrade --check`, then `bootc upgrade` (download + stage); it **never reboots**. First check 10 min after
+     boot, then every 6 h; automatic checks skip metered connections; `CheckNow` forces one.
+  2. It also updates system Flatpak apps.
+  3. The image removes `plasma-discover-rpm-ostree`; Discover keeps managing apps.
+  4. Rollback reporting: greenboot `red.d/50-astra-update-failed.sh` writes `/var/lib/astra/update-failed.json`
+     (digest + version of the failing image) and shows a calm Plymouth message (best effort). When the system runs a
+     different image, the agent reports `RolledBack` until `AcknowledgeRollback`.
+  5. The shell announces "An update is ready — restart when it suits you" and explains rollbacks in plain language;
+     "Restart now" opens KDE's restart confirmation. Announcements are remembered so they aren't repeated per login.
+  6. D-Bus policy: root owns the name; any local user may read properties and call `CheckNow`/`AcknowledgeRollback`
+     (both benign). Actions that change the system beyond staging would need polkit.
+  7. The image sets `org.opencontainers.image.version` to Astra's version so bootc/agent show it.
+- **Consequences:** one place decides when updates happen. Crates are fetched at build time (vendoring is a
+  follow-up). User-installed (per-user) Flatpaks are not yet updated by the agent.

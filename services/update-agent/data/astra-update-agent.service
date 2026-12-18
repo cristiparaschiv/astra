@@ -1,0 +1,17 @@
+[Unit]
+Description=Astra update agent (stages OS updates, updates apps; never reboots)
+Documentation=https://github.com/cristiparaschiv/astra
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=dbus
+BusName=org.astra.Updates1
+ExecStart=/usr/libexec/astra/astra-update-agent
+Restart=on-failure
+RestartSec=30s
+Nice=10
+IOSchedulingClass=idle
+
+[Install]
+WantedBy=multi-user.target

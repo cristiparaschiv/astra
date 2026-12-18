@@ -39,11 +39,14 @@ for pkg in "$@"; do
         done
     fi
     if [ -f "$dir/local-source" ]; then
+        # local-source: one repository path (e.g. "shell" or "services/update-agent"), packed as
+        # <name>-<version>/ with its contents.
         name="$(rpmspec -q --srpm --qf '%{name}' "$spec")"
         version="$(rpmspec -q --srpm --qf '%{version}' "$spec")"
-        # shellcheck disable=SC2046
-        tar -C /src --exclude='.DS_Store' -czf "$TOP/SOURCES/$name-$version.tar.gz" \
-            --transform "s|^[^/]*|$name-$version|" $(grep -v -E '^\s*(#|$)' "$dir/local-source")
+        rel="$(grep -v -E '^\s*(#|$)' "$dir/local-source" | head -1)"
+        tar -C "/src/$(dirname "$rel")" --exclude='.DS_Store' --exclude='target' \
+            -czf "$TOP/SOURCES/$name-$version.tar.gz" \
+            --transform "s|^$(basename "$rel")|$name-$version|" "$(basename "$rel")"
     fi
     find "$dir" -maxdepth 1 -type f ! -name sources ! -name local-source ! -name '*.spec' -exec cp {} "$TOP/SOURCES/" \;
     retry "${DNF[@]}" builddep "$spec"

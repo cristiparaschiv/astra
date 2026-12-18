@@ -77,6 +77,7 @@ ShellRoot {
                 + " brightness=" + (Display.brightnessAvailable ? Math.round(Display.brightness * 100) : "n/a")
                 + " nightlight=" + (Display.nightLightAvailable ? Display.nightLightEnabled : "n/a")
                 + " compat=" + Bridge.ShellCompat.registered
+                + " updates=" + Updates.state + "/" + (Updates.stagedVersion || "-") + (Updates.rolledBack ? "/rolledback" : "")
                 + " lastOsd=" + osdSurface.kind + ":" + (osdSurface.isLevel ? osdSurface.value : osdSurface.text)
                 + " popup=" + (ShellState.popup || "none") + " notifications=" + Notifications.count + " live=" + Notifications.live.length + " unread=" + Notifications.unread + " popups=" + Notifications.popups.length + " dnd=" + Notifications.dnd;
         }

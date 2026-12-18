@@ -12,7 +12,7 @@ set -euo pipefail
 # greenboot: boot health checks + automatic rollback (PRD H1).
 shopt -s nullglob
 astra_rpms=(/rpms/*/*.rpm)
-for want in quickshell astra-shell astra-shell-bridge; do
+for want in quickshell astra-shell astra-shell-bridge astra-update-agent; do
     ls /rpms/*/"$want"-[0-9]*.rpm >/dev/null 2>&1 || { echo "missing Astra RPM: $want" >&2; exit 1; }
 done
 for i in 1 2 3; do
@@ -22,6 +22,8 @@ for i in 1 2 3; do
     echo "dnf attempt $i failed, retrying"; dnf clean all; sleep 10
     [ "$i" = 3 ] && exit 1
 done
+# One OS updater: astra-update-agent. Discover keeps handling apps (Flatpak).
+dnf -y remove plasma-discover-rpm-ostree
 dnf clean all
 
 # --- Files ------------------------------------------------------------------------
@@ -33,7 +35,7 @@ sed -i "s/@ASTRA_VERSION@/${ASTRA_VERSION}/; s/@FEDORA_VERSION@/${FEDORA_VERSION
 # --- Services ---------------------------------------------------------------------
 # greenboot isn't enabled by preset; enabling the health check also enables the rollback
 # trigger (Also=). astra-boot-counting puts GRUB boot counting in place (see its script).
-systemctl enable greenboot-healthcheck.service astra-boot-counting.service
+systemctl enable greenboot-healthcheck.service astra-boot-counting.service astra-update-agent.service
 
 # --- TEST ONLY (spike step 4) ---------------------------------------------------------
 # ASTRA_BREAK=1 simulates an update that breaks the desktop shell. Never for real builds.
