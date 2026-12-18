@@ -15,6 +15,10 @@ Item {
     readonly property string name: item.entry ? item.entry.name : (running ? (item.run.appName || item.run.title) : item.id)
     readonly property bool hovered: mouse.containsMouse
 
+    Accessible.role: Accessible.Button
+    Accessible.ignored: !visible     // hidden (e.g. other page or layout): not announced
+    Accessible.name: root.name + (root.running ? (root.active ? qsTr(", active") : qsTr(", running")) : "")
+    Accessible.onPressAction: root.running ? Windows.activateApp(root.item.run) : Apps.launch(root.item.id)
     width: iconSize + Tokens.spaceSm
     height: iconSize + Tokens.spaceMd
 

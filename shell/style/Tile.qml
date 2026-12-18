@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
 // Quick-settings tile: main area toggles, optional chevron opens details.
+// Keyboard: Enter/Space toggles, Right arrow opens details.
 Rectangle {
     id: root
     property string icon: ""
@@ -20,6 +21,20 @@ Rectangle {
     opacity: available ? 1 : 0.5
     color: active && available ? Tokens.accent : (main.containsMouse && available ? Tokens.surfaceHover : Tokens.surfaceRaised)
     Behavior on color { ColorAnimation { duration: Tokens.motionFast } }
+
+    activeFocusOnTab: available
+    Keys.onReturnPressed: root.toggled()
+    Keys.onEnterPressed: root.toggled()
+    Keys.onSpacePressed: root.toggled()
+    Keys.onRightPressed: if (root.hasDetails) root.details()
+    Accessible.role: Accessible.CheckBox
+    Accessible.ignored: !visible     // hidden (e.g. other page or layout): not announced
+    Accessible.name: root.title
+    Accessible.description: root.subtitle + (root.hasDetails ? qsTr(". Press the right arrow for more options.") : "")
+    Accessible.checkable: true
+    Accessible.checked: root.active
+    Accessible.onToggleAction: root.toggled()
+    Accessible.onPressAction: root.toggled()
 
     RowLayout {
         anchors { fill: parent; leftMargin: Tokens.spaceMd; rightMargin: root.hasDetails ? 0 : Tokens.spaceMd }
@@ -49,4 +64,5 @@ Rectangle {
         enabled: root.available
         onClicked: root.toggled()
     }
+    FocusRing {}
 }

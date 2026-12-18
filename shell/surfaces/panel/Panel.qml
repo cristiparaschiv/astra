@@ -48,6 +48,15 @@ PanelWindow {
             radius: Tokens.radiusSm
             color: ShellState.isOpen("launcher", panel.screenName) ? Tokens.surfaceRaised
                  : startMouse.containsMouse ? Tokens.surfaceHover : "transparent"
+            activeFocusOnTab: visible
+            Keys.onReturnPressed: ShellState.toggle("launcher", panel.screenName)
+            Keys.onSpacePressed: ShellState.toggle("launcher", panel.screenName)
+            Accessible.role: Accessible.Button
+            Accessible.ignored: !visible     // hidden (e.g. other page or layout): not announced
+            Accessible.name: qsTr("Applications")
+            Accessible.description: qsTr("Search for apps and settings")
+            Accessible.onPressAction: ShellState.toggle("launcher", panel.screenName)
+            FocusRing {}
             AstraMark { anchors.centerIn: parent; size: 26; scale: startMouse.pressed ? 0.92 : 1 }
             MouseArea { id: startMouse; anchors.fill: parent; hoverEnabled: true; onClicked: ShellState.toggle("launcher", panel.screenName) }
         }
@@ -106,6 +115,10 @@ PanelWindow {
                     id: trayItem
                     required property var modelData
                     width: 26; height: panel.height
+                    Accessible.role: Accessible.Button
+                    Accessible.ignored: !visible     // hidden (e.g. other page or layout): not announced
+                    Accessible.name: trayItem.modelData.tooltipTitle || trayItem.modelData.title || trayItem.modelData.id
+                    Accessible.onPressAction: trayItem.modelData.activate()
                     Rectangle {
                         anchors.centerIn: parent
                         width: 26; height: 26; radius: Tokens.radiusSm
@@ -152,6 +165,15 @@ PanelWindow {
                 Text { visible: Power.hasBattery; text: Power.percent + "%"; color: Tokens.text; font.pixelSize: Tokens.fontSm; anchors.verticalCenter: parent.verticalCenter }
             }
             MouseArea { id: statusMouse; anchors.fill: parent; hoverEnabled: true; onClicked: ShellState.toggle("quicksettings", panel.screenName) }
+            activeFocusOnTab: true
+            Keys.onReturnPressed: ShellState.toggle("quicksettings", panel.screenName)
+            Keys.onSpacePressed: ShellState.toggle("quicksettings", panel.screenName)
+            Accessible.role: Accessible.Button
+            Accessible.ignored: !visible     // hidden (e.g. other page or layout): not announced
+            Accessible.name: qsTr("Quick settings")
+            Accessible.description: qsTr("Network: %1. Volume: %2").arg(Network.summary).arg(Audio.muted ? qsTr("muted") : Math.round(Audio.volume * 100) + " %")
+            Accessible.onPressAction: ShellState.toggle("quicksettings", panel.screenName)
+            FocusRing {}
         }
 
         Loader { active: !DesktopLayout.clockCentered; sourceComponent: clockComponent }
@@ -199,6 +221,15 @@ PanelWindow {
                 }
             }
             MouseArea { id: clockMouse; anchors.fill: parent; hoverEnabled: true; onClicked: ShellState.toggle("notifications", panel.screenName) }
+            activeFocusOnTab: true
+            Keys.onReturnPressed: ShellState.toggle("notifications", panel.screenName)
+            Keys.onSpacePressed: ShellState.toggle("notifications", panel.screenName)
+            Accessible.role: Accessible.Button
+            Accessible.ignored: !visible     // hidden (e.g. other page or layout): not announced
+            Accessible.name: qsTr("Notifications")
+            Accessible.description: Qt.formatDateTime(clock.date, "dddd d MMMM, HH:mm") + (Notifications.unread > 0 ? qsTr(". %n new notification(s)", "", Notifications.unread) : "")
+            Accessible.onPressAction: ShellState.toggle("notifications", panel.screenName)
+            FocusRing {}
         }
     }
 }

@@ -6,7 +6,8 @@ import qs.services
 // Astra design tokens for the shell. Colours and shapes come from the active theme
 // (style/Themes.qml, generated from design/themes.json); surfaces must use these, never literals.
 Singleton {
-    readonly property string themeKey: Appearance.theme !== "" && Themes.all[Appearance.theme] ? Appearance.theme : Themes.defaultTheme
+    readonly property string chosenTheme: Appearance.theme !== "" && Themes.all[Appearance.theme] ? Appearance.theme : Themes.defaultTheme
+    readonly property string themeKey: Appearance.highContrast ? "emberhc" : chosenTheme
     readonly property var t: Themes.all[themeKey]
 
     // colour
@@ -41,13 +42,15 @@ Singleton {
 
     // type
     readonly property string fontFamily: Themes.uiFont
-    readonly property int fontSm: 11
-    readonly property int fontMd: 13
-    readonly property int fontLg: 15
+    // Text size (Appearance › Text size) scales the shell's text; KDE apps get the same factor.
+    readonly property real fontScale: Appearance.textScale
+    readonly property int fontSm: Math.round(11 * fontScale)
+    readonly property int fontMd: Math.round(13 * fontScale)
+    readonly property int fontLg: Math.round(15 * fontScale)
 
     // motion (ms)
-    readonly property int motionFast: 120
-    readonly property int motionNormal: 200
+    readonly property int motionFast: Appearance.reduceMotion ? 0 : 120
+    readonly property int motionNormal: Appearance.reduceMotion ? 0 : 200
 
     // Monochrome ("-symbolic") icon name for icons the shell recolours (Papirus's colour icons
     // flatten into blobs when masked). Use with `fallback: <plain name>`.

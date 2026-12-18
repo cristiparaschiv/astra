@@ -67,6 +67,7 @@ ShellRoot {
         function style(mode: string): void { AppearanceControl.setStyle(mode); }
         function accent(key: string): void { AppearanceControl.setAccent(key); }
         function wallpaper(path: string): void { AppearanceControl.setWallpaper(path); }
+        function a11y(reduceMotion: bool, highContrast: bool, textScale: real): void { AppearanceControl.setAccessibility(reduceMotion, highContrast, textScale); }
         function welcomeStep(n: int): void { welcomeSurface.step = n; }
         function layout(key: string): void { DesktopLayout.setLayout(key); }
         function clearNotifications(): void { Notifications.clearAll(); }

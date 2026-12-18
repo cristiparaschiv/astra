@@ -19,7 +19,7 @@ PanelWindow {
     anchors { top: true; bottom: true; left: true; right: true }
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "astra-appearance"
-    WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     visible: open || dim.opacity > 0
@@ -78,7 +78,7 @@ PanelWindow {
             id: header
             anchors { left: parent.left; right: parent.right; top: parent.top; margins: Tokens.spaceLg; leftMargin: 28 }
             Text { Layout.fillWidth: true; text: "Appearance & layout"; color: Tokens.text; font.pixelSize: 22; font.weight: Font.Bold }
-            IconButton { icon: "window-close"; onClicked: ShellState.close() }
+            IconButton { icon: "window-close"; accessibleName: qsTr("Close"); onClicked: ShellState.close() }
         }
 
         ScrollView {
@@ -102,6 +102,14 @@ PanelWindow {
                             required property var modelData
                             readonly property var th: Themes.all[modelData.key]
                             readonly property bool selected: Tokens.t.mode === modelData.mode
+                            activeFocusOnTab: true
+                            Keys.onReturnPressed: AppearanceControl.setStyle(styleCard.modelData.mode)
+                            Keys.onSpacePressed: AppearanceControl.setStyle(styleCard.modelData.mode)
+                            Accessible.role: Accessible.Button
+                            Accessible.ignored: !visible     // hidden (e.g. other page or layout): not announced
+                            Accessible.name: styleCard.modelData.label
+                            Accessible.onPressAction: AppearanceControl.setStyle(styleCard.modelData.mode)
+                            FocusRing {}
                             implicitWidth: 220; implicitHeight: 150
                             radius: Tokens.radiusMd
                             color: "transparent"
@@ -141,6 +149,14 @@ PanelWindow {
                                 border.width: acc.selected ? 3 : 0
                                 border.color: Tokens.text
                                 MouseArea { anchors.fill: parent; onClicked: AppearanceControl.setAccent(acc.modelData.key) }
+                                activeFocusOnTab: true
+                                Keys.onReturnPressed: AppearanceControl.setAccent(acc.modelData.key)
+                                Keys.onSpacePressed: AppearanceControl.setAccent(acc.modelData.key)
+                                Accessible.role: Accessible.RadioButton
+                                Accessible.ignored: !visible     // hidden (e.g. other page or layout): not announced
+                                Accessible.name: acc.modelData.label
+                                Accessible.checked: acc.selected
+                                FocusRing {}
                             }
                             Text { Layout.alignment: Qt.AlignHCenter; text: acc.modelData.label; color: acc.selected ? Tokens.text : Tokens.textMuted; font.pixelSize: Tokens.fontSm }
                         }
@@ -162,6 +178,14 @@ PanelWindow {
                         width: 168; height: 112
                         radius: Tokens.radiusSm
                         color: Tokens.surfaceRaised
+                        activeFocusOnTab: true
+                        Keys.onReturnPressed: tile.chosen()
+                        Keys.onSpacePressed: tile.chosen()
+                        Accessible.role: Accessible.RadioButton
+                        Accessible.ignored: !visible     // hidden (e.g. other page or layout): not announced
+                        Accessible.name: qsTr("Wallpaper: %1").arg(tile.label)
+                        Accessible.checked: tile.selected
+                        FocusRing {}
                         border.width: selected ? 2 : 1
                         border.color: selected ? Tokens.accent : Tokens.border
                         Image {
@@ -218,10 +242,60 @@ PanelWindow {
                             spacing: 6
                             LayoutPreview {
                                 layout: lay.modelData
+                                activeFocusOnTab: true
+                                Keys.onReturnPressed: DesktopLayout.setLayout(lay.modelData)
+                                Keys.onSpacePressed: DesktopLayout.setLayout(lay.modelData)
+                                Accessible.role: Accessible.RadioButton
+                                Accessible.ignored: !visible     // hidden (e.g. other page or layout): not announced
+                                Accessible.name: qsTr("Layout: %1").arg(DesktopLayout.presets[lay.modelData].label)
+                                Accessible.checked: selected
+                                FocusRing {}
                                 selected: DesktopLayout.layout === lay.modelData
                                 MouseArea { anchors.fill: parent; onClicked: DesktopLayout.setLayout(lay.modelData) }
                             }
                             Text { text: DesktopLayout.presets[lay.modelData].label; color: Tokens.text; font.pixelSize: Tokens.fontMd }
+                        }
+                    }
+                }
+                // ---- Accessibility ----
+                SectionTitle { text: qsTr("Accessibility") }
+                SwitchRow {
+                    Layout.fillWidth: true
+                    title: qsTr("Reduce motion")
+                    description: qsTr("Turn off animations in the desktop and in windows.")
+                    checked: Appearance.reduceMotion
+                    onToggled: AppearanceControl.setAccessibility(!Appearance.reduceMotion, Appearance.highContrast, Appearance.textScale)
+                }
+                SwitchRow {
+                    Layout.fillWidth: true
+                    title: qsTr("High contrast")
+                    description: qsTr("Black and white with strong borders, for easier reading.")
+                    checked: Appearance.highContrast
+                    onToggled: AppearanceControl.setAccessibility(Appearance.reduceMotion, !Appearance.highContrast, Appearance.textScale)
+                }
+                RowLayout {
+                    spacing: Tokens.spaceSm
+                    Text { text: qsTr("Text size"); color: Tokens.text; font.pixelSize: Tokens.fontMd; font.weight: Font.DemiBold; Layout.rightMargin: Tokens.spaceMd }
+                    Repeater {
+                        model: [{ label: qsTr("Small"), scale: 0.9 }, { label: qsTr("Default"), scale: 1.0 },
+                                { label: qsTr("Large"), scale: 1.15 }, { label: qsTr("Larger"), scale: 1.3 }]
+                        delegate: Rectangle {
+                            id: ts
+                            required property var modelData
+                            readonly property bool selected: Math.abs(Appearance.textScale - modelData.scale) < 0.01
+                            implicitWidth: tsLabel.implicitWidth + 28; implicitHeight: 34
+                            radius: Tokens.radiusSm
+                            color: selected ? Tokens.accent : (tsMouse.containsMouse ? Tokens.surfaceHover : Tokens.surfaceRaised)
+                            Text { id: tsLabel; anchors.centerIn: parent; text: ts.modelData.label; color: ts.selected ? Tokens.textOnAccent : Tokens.text; font.pixelSize: Tokens.fontMd }
+                            activeFocusOnTab: true
+                            Keys.onReturnPressed: AppearanceControl.setAccessibility(Appearance.reduceMotion, Appearance.highContrast, ts.modelData.scale)
+                            Keys.onSpacePressed: AppearanceControl.setAccessibility(Appearance.reduceMotion, Appearance.highContrast, ts.modelData.scale)
+                            Accessible.role: Accessible.RadioButton
+                            Accessible.ignored: !visible
+                            Accessible.name: qsTr("Text size: %1").arg(ts.modelData.label)
+                            Accessible.checked: ts.selected
+                            FocusRing {}
+                            MouseArea { id: tsMouse; anchors.fill: parent; hoverEnabled: true; onClicked: AppearanceControl.setAccessibility(Appearance.reduceMotion, Appearance.highContrast, ts.modelData.scale) }
                         }
                     }
                 }

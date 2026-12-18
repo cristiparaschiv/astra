@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Astra Notifications
+Exec=qs -p /usr/share/astra/shell/shell.qml ipc call astra toggle notifications
+NoDisplay=true
+X-KDE-Shortcuts=Meta+N

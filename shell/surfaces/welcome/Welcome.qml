@@ -14,7 +14,7 @@ PanelWindow {
     anchors { top: true; bottom: true; left: true; right: true }
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "astra-welcome"
-    WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     visible: open || dim.opacity > 0
@@ -117,6 +117,14 @@ PanelWindow {
                             id: choice
                             required property string modelData
                             readonly property bool selected: DesktopLayout.layout === modelData
+                            activeFocusOnTab: true
+                            Keys.onReturnPressed: DesktopLayout.setLayout(choice.modelData)
+                            Keys.onSpacePressed: DesktopLayout.setLayout(choice.modelData)
+                            Accessible.role: Accessible.Button
+                            Accessible.ignored: !visible     // hidden (e.g. other page or layout): not announced
+                            Accessible.name: DesktopLayout.presets[choice.modelData].label
+                            Accessible.onPressAction: DesktopLayout.setLayout(choice.modelData)
+                            FocusRing {}
                             implicitWidth: 204; implicitHeight: 196
                             radius: Tokens.radiusMd
                             color: selected ? Tokens.surfaceRaised : (choiceMouse.containsMouse ? Tokens.surfaceHover : "transparent")
@@ -160,6 +168,14 @@ PanelWindow {
                             required property var modelData
                             readonly property var th: Themes.all[modelData.key]
                             readonly property bool selected: Tokens.t.mode === modelData.mode
+                            activeFocusOnTab: true
+                            Keys.onReturnPressed: AppearanceControl.setStyle(sc.modelData.mode)
+                            Keys.onSpacePressed: AppearanceControl.setStyle(sc.modelData.mode)
+                            Accessible.role: Accessible.Button
+                            Accessible.ignored: !visible     // hidden (e.g. other page or layout): not announced
+                            Accessible.name: sc.modelData.label
+                            Accessible.onPressAction: AppearanceControl.setStyle(sc.modelData.mode)
+                            FocusRing {}
                             implicitWidth: 240; implicitHeight: 160
                             radius: Tokens.radiusMd
                             color: "transparent"
@@ -195,6 +211,14 @@ PanelWindow {
                                 color: ac.modelData[Tokens.t.mode]
                                 border.width: ac.selected ? 3 : 0; border.color: Tokens.text
                                 MouseArea { anchors.fill: parent; onClicked: AppearanceControl.setAccent(ac.modelData.key) }
+                                activeFocusOnTab: true
+                                Keys.onReturnPressed: AppearanceControl.setAccent(ac.modelData.key)
+                                Keys.onSpacePressed: AppearanceControl.setAccent(ac.modelData.key)
+                                Accessible.role: Accessible.RadioButton
+                                Accessible.ignored: !visible     // hidden (e.g. other page or layout): not announced
+                                Accessible.name: ac.modelData.label
+                                Accessible.checked: ac.selected
+                                FocusRing {}
                             }
                             Text { Layout.alignment: Qt.AlignHCenter; text: ac.modelData.label; color: ac.selected ? Tokens.text : Tokens.textMuted; font.pixelSize: Tokens.fontSm }
                         }
@@ -232,6 +256,14 @@ PanelWindow {
                             id: app
                             required property var modelData
                             implicitWidth: 152; implicitHeight: 64
+                            activeFocusOnTab: true
+                            Keys.onReturnPressed: Quickshell.execDetached(["plasma-discover", "appstream://" + app.modelData.id])
+                            Keys.onSpacePressed: Quickshell.execDetached(["plasma-discover", "appstream://" + app.modelData.id])
+                            Accessible.role: Accessible.Button
+                            Accessible.ignored: !visible     // hidden (e.g. other page or layout): not announced
+                            Accessible.name: app.modelData.name + ", " + app.modelData.what
+                            Accessible.onPressAction: Quickshell.execDetached(["plasma-discover", "appstream://" + app.modelData.id])
+                            FocusRing {}
                             radius: Tokens.radiusMd
                             color: appMouse.containsMouse ? Tokens.surfaceHover : Tokens.surfaceRaised
                             RowLayout {
@@ -299,6 +331,14 @@ PanelWindow {
             property bool primary: false
             signal clicked()
             implicitWidth: label.implicitWidth + 36; implicitHeight: 38
+            activeFocusOnTab: true
+            Keys.onReturnPressed: btn.clicked()
+            Keys.onSpacePressed: btn.clicked()
+            Accessible.role: Accessible.Button
+            Accessible.ignored: !visible     // hidden (e.g. other page or layout): not announced
+            Accessible.name: btn.text
+            Accessible.onPressAction: btn.clicked()
+            FocusRing {}
             radius: Tokens.radiusSm
             color: primary ? (bm.containsMouse ? Tokens.accentHover : Tokens.accent) : (bm.containsMouse ? Tokens.surfaceHover : Tokens.surfaceRaised)
             Text { id: label; anchors.centerIn: parent; text: btn.text; color: btn.primary ? Tokens.textOnAccent : Tokens.text; font.pixelSize: Tokens.fontMd; font.weight: Font.DemiBold }

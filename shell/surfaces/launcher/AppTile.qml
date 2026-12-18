@@ -9,6 +9,10 @@ Rectangle {
     property bool current: false
     signal activated()
     width: 104; height: 96
+    Accessible.role: Accessible.ListItem
+    Accessible.ignored: !visible     // hidden (e.g. other page or layout): not announced
+    Accessible.name: root.entry ? root.entry.name : ""
+    Accessible.selected: root.current
     radius: Tokens.radiusMd
     color: current ? Tokens.surfaceRaised : (mouse.containsMouse ? Tokens.surfaceHover : "transparent")
     border.color: current ? Tokens.accent : "transparent"

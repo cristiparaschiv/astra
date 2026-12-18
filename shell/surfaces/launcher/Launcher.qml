@@ -149,6 +149,11 @@ PanelWindow {
                     required property int index
                     width: resultList.width
                     height: 48
+                    Accessible.role: Accessible.ListItem
+                    Accessible.ignored: !visible     // hidden (e.g. other page or layout): not announced
+                    Accessible.name: row.modelData.entry.name
+                    Accessible.description: row.modelData.kind === "setting" ? qsTr("Setting") : (row.modelData.entry.genericName || "")
+                    Accessible.selected: index === launcher.resultIndex
                     radius: Tokens.radiusSm
                     color: index === launcher.resultIndex ? Tokens.surfaceRaised : (rowMouse.containsMouse ? Tokens.surfaceHover : "transparent")
                     border.color: index === launcher.resultIndex ? Tokens.accent : "transparent"

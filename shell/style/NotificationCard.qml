@@ -14,6 +14,14 @@ Rectangle {
     readonly property var buttons: (notification.actions || []).filter(a => a.identifier !== "default")
 
     implicitHeight: layout.implicitHeight + Tokens.spaceMd * 2
+    activeFocusOnTab: !popup
+    Keys.onDeletePressed: Notifications.dismiss(root.notification)
+    Keys.onReturnPressed: if (root.defaultAction) { root.defaultAction.invoke(); Notifications.dismiss(root.notification); }
+    Accessible.role: Accessible.AlertMessage
+    Accessible.ignored: !visible     // hidden (e.g. other page or layout): not announced
+    Accessible.name: (root.notification.appName ? root.notification.appName + ": " : "") + root.notification.summary
+    Accessible.description: root.notification.body.replace(/<[^>]*>/g, "")
+    FocusRing {}
     radius: Tokens.radiusMd
     color: popup ? Tokens.surface : Tokens.surfaceRaised
     border.color: popup ? Tokens.border : "transparent"
@@ -59,7 +67,7 @@ Rectangle {
             }
             IconButton {
                 implicitWidth: 22; implicitHeight: 22; iconSize: 12
-                icon: "window-close"; iconColor: Tokens.textMuted
+                icon: "window-close"; iconColor: Tokens.textMuted; accessibleName: qsTr("Dismiss")
                 onClicked: Notifications.dismiss(root.notification)
             }
         }

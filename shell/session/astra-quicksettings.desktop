@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Astra Quick Settings
+Exec=qs -p /usr/share/astra/shell/shell.qml ipc call astra toggle quicksettings
+NoDisplay=true
+X-KDE-Shortcuts=Meta+A

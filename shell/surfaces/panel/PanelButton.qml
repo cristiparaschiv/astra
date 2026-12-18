@@ -11,7 +11,17 @@ Rectangle {
     property bool highlighted: false
     property bool mask: true
     property int iconSize: 16
+    property string accessibleName: label
     signal clicked()
+
+    activeFocusOnTab: true
+    Keys.onReturnPressed: root.clicked()
+    Keys.onEnterPressed: root.clicked()
+    Keys.onSpacePressed: root.clicked()
+    Accessible.role: Accessible.Button
+    Accessible.ignored: !visible     // hidden (e.g. other page or layout): not announced
+    Accessible.name: root.accessibleName
+    Accessible.onPressAction: root.clicked()
 
     implicitHeight: DesktopLayout.panelHeight - 8
     implicitWidth: row.implicitWidth + (label ? Tokens.spaceMd * 2 : Tokens.spaceSm * 2)
@@ -46,4 +56,5 @@ Rectangle {
         hoverEnabled: true
         onClicked: root.clicked()
     }
+    FocusRing {}
 }

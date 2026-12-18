@@ -35,7 +35,7 @@ def kde_scheme(name: str, t: dict) -> str:
         "Colors:Complementary": colors(k["header"], k["window"]),
         "Colors:Header": colors(k["header"], k["window"]),
         "Colors:Header][Inactive": colors(k["header"], k["window"]),
-        "Colors:Selection": colors(k["accent"], k["accentHover"], fg="#ffffff", fg_inactive="#ffffff"),
+        "Colors:Selection": colors(k["accent"], k["accentHover"], fg=k.get("selectionText", "#ffffff"), fg_inactive=k.get("selectionText", "#ffffff")),
         "Colors:Tooltip": colors(k["button"], k["window"]),
         "Colors:View": colors(k["view"], k["viewAlt"]),
         "Colors:Window": colors(k["window"], k["windowAlt"]),

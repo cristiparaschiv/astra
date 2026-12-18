@@ -28,6 +28,21 @@ Singleton {
         Appearance.set(Appearance.theme !== "" ? Appearance.theme : themeKey, key === "crimson" ? "" : key, Appearance.wallpaper);
         applyKde();
     }
+    // Accessibility: reduce motion, high contrast, text size (shell + KDE apps).
+    function setAccessibility(reduceMotion, highContrast, textScale) {
+        Appearance.setAccessibility(reduceMotion, highContrast, textScale);
+        const pt = Math.round(10 * textScale), small = Math.max(7, Math.round(8 * textScale));
+        const font = (family, size, weight) => family + "," + size + ",-1,5," + weight + ",0,0,0,0,0,0,0,0,0,0,1";
+        const k = (group, key, value) => "kwriteconfig6 --file kdeglobals --group " + group + " --key " + key + " '" + value + "'; ";
+        Quickshell.execDetached(["sh", "-c",
+            k("KDE", "AnimationDurationFactor", reduceMotion ? "0" : "0.75")
+            + k("General", "font", font("Inter", pt, 400)) + k("General", "menuFont", font("Inter", pt, 400))
+            + k("General", "toolBarFont", font("Inter", pt, 400)) + k("General", "smallestReadableFont", font("Inter", small, 400))
+            + k("General", "fixed", font("JetBrains Mono", pt, 400)) + k("WM", "activeFont", font("Inter", pt, 500))
+            + "qdbus-qt6 org.kde.KWin /KWin reconfigure"]);
+        applyKde();
+    }
+
     function setWallpaper(path) {      // "" = the theme's own wallpaper
         Appearance.set(Appearance.theme !== "" ? Appearance.theme : themeKey, Appearance.accent, path);
         applyLockScreen();

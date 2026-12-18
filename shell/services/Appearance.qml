@@ -11,6 +11,13 @@ Singleton {
     readonly property string theme: config.theme          // theme key ("" = design default)
     readonly property string accent: config.accent        // accent key ("" = theme's own)
     readonly property string wallpaper: config.wallpaper  // file path ("" = theme default)
+    readonly property bool reduceMotion: config.reduceMotion
+    readonly property bool highContrast: config.highContrast
+    readonly property real textScale: config.textScale > 0 ? config.textScale : 1.0
+    function setAccessibility(reduceMotion, highContrast, textScale) {
+        config.reduceMotion = reduceMotion; config.highContrast = highContrast; config.textScale = textScale;
+        store.writeAdapter();
+    }
 
     function set(theme, accent, wallpaper) {
         config.theme = theme; config.accent = accent; config.wallpaper = wallpaper;
@@ -29,6 +36,9 @@ Singleton {
             property string theme: ""
             property string accent: ""
             property string wallpaper: ""
+            property bool reduceMotion: false
+            property bool highContrast: false
+            property real textScale: 1.0
         }
     }
 }

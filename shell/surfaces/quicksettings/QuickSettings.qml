@@ -83,22 +83,24 @@ Popover {
         RowLayout {
             Layout.fillWidth: true
             spacing: Tokens.spaceSm
-            IconButton { icon: Audio.icon; onClicked: Audio.toggleMute() }
+            IconButton { icon: Audio.icon; accessibleName: Audio.muted ? qsTr("Unmute") : qsTr("Mute"); onClicked: Audio.toggleMute() }
             ValueSlider {
                 Layout.fillWidth: true
+                accessibleName: qsTr("Volume")
                 value: Audio.muted ? 0 : Audio.volume
                 onMoved: v => Audio.setVolume(v)
             }
-            IconButton { icon: "go-next"; iconSize: 14; onClicked: qs.page = "audio" }
+            IconButton { icon: "go-next"; iconSize: 14; accessibleName: qsTr("Sound output"); onClicked: qs.page = "audio" }
         }
         // Brightness (only when a display supports it)
         RowLayout {
             Layout.fillWidth: true
             visible: Display.brightnessAvailable
             spacing: Tokens.spaceSm
-            IconButton { icon: "brightness-high"; onClicked: Display.setBrightness(1) }
+            IconButton { icon: "brightness-high"; accessibleName: qsTr("Full brightness"); onClicked: Display.setBrightness(1) }
             ValueSlider {
                 Layout.fillWidth: true
+                accessibleName: qsTr("Brightness")
                 value: Display.brightness
                 onMoved: v => Display.setBrightness(v)
             }
@@ -133,10 +135,10 @@ Popover {
                 color: Tokens.textMuted; font.pixelSize: Tokens.fontSm
             }
             Item { Layout.fillWidth: true; visible: !Power.hasBattery }
-            IconButton { icon: "applications-graphics"; onClicked: ShellState.toggle("appearance", qs.screenName) }
-            IconButton { icon: "configure"; onClicked: { ShellState.close(); Apps.launch("systemsettings"); } }
-            IconButton { icon: "system-lock-screen"; onClicked: { ShellState.close(); Power.lock(); } }
-            IconButton { icon: "system-shutdown"; onClicked: { ShellState.close(); Power.sessionMenu(); } }
+            IconButton { icon: "applications-graphics"; accessibleName: qsTr("Appearance and layout"); onClicked: ShellState.toggle("appearance", qs.screenName) }
+            IconButton { icon: "configure"; accessibleName: qsTr("System settings"); onClicked: { ShellState.close(); Apps.launch("systemsettings"); } }
+            IconButton { icon: "system-lock-screen"; accessibleName: qsTr("Lock screen"); onClicked: { ShellState.close(); Power.lock(); } }
+            IconButton { icon: "system-shutdown"; accessibleName: qsTr("Log out, restart or shut down"); onClicked: { ShellState.close(); Power.sessionMenu(); } }
         }
     }
 
@@ -200,6 +202,8 @@ Popover {
                     id: password
                     Layout.fillWidth: true
                     echoMode: TextInput.Password
+                    Accessible.ignored: !visible
+                    Accessible.name: qsTr("Wi-Fi password")
                     placeholderText: "Password"
                     color: Tokens.text
                     background: Rectangle { radius: Tokens.radiusSm; color: Tokens.surfaceRaised; border.color: password.activeFocus ? Tokens.accent : Tokens.border }
@@ -208,6 +212,7 @@ Popover {
                 IconButton {
                     id: connectButton
                     icon: "dialog-ok-apply"
+                    accessibleName: qsTr("Connect")
                     onClicked: { Network.connect(qs.pendingNetwork, password.text); qs.pendingNetwork = null; }
                 }
             }

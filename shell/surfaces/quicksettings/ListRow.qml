@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import qs.style
 
-// Row in a quick-settings detail page.
+// Row in a quick-settings detail page. Keyboard: Enter/Space activates.
 Rectangle {
     id: root
     property string icon: ""
@@ -15,6 +15,18 @@ Rectangle {
     implicitHeight: 44
     radius: Tokens.radiusSm
     color: mouse.containsMouse ? Tokens.surfaceHover : (selected ? Tokens.surfaceRaised : "transparent")
+
+    activeFocusOnTab: true
+    Keys.onReturnPressed: root.clicked()
+    Keys.onEnterPressed: root.clicked()
+    Keys.onSpacePressed: root.clicked()
+    Accessible.role: Accessible.Button
+    Accessible.ignored: !visible     // hidden (e.g. other page or layout): not announced
+    Accessible.name: root.title
+    Accessible.description: root.subtitle
+    Accessible.checked: root.selected
+    Accessible.onPressAction: root.clicked()
+
     RowLayout {
         anchors { fill: parent; leftMargin: Tokens.spaceSm; rightMargin: Tokens.spaceSm }
         spacing: Tokens.spaceSm
@@ -27,4 +39,5 @@ Rectangle {
         Kirigami.Icon { visible: root.trailingIcon !== ""; Layout.preferredWidth: 14; Layout.preferredHeight: 14; source: Tokens.symbolic(root.trailingIcon); fallback: root.trailingIcon; isMask: true; color: Tokens.textMuted }
     }
     MouseArea { id: mouse; anchors.fill: parent; hoverEnabled: true; onClicked: root.clicked() }
+    FocusRing {}
 }

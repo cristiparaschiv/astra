@@ -251,6 +251,89 @@
         ]
       },
       "wallpaper": "astra-ember-light.svg"
+    },
+    "emberhc": {
+      "label": "Ember High Contrast",
+      "description": "Black and white with strong borders and a bright red accent",
+      "mode": "dark",
+      "iconTheme": "Papirus-Dark",
+      "offered": false,
+      "pair": "",
+      "blur": false,
+      "shell": {
+        "surface": "#000000",
+        "surfaceGlass": "#ff000000",
+        "surfaceRaised": "#141414",
+        "surfaceHover": "#2a2a2a",
+        "border": "#ccffffff",
+        "text": "#ffffff",
+        "textMuted": "#e6e6e6",
+        "accent": "#ff4d5e",
+        "accentHover": "#ff7080",
+        "textOnAccent": "#000000"
+      },
+      "shape": {
+        "radiusSm": 8,
+        "radiusMd": 12,
+        "radiusLg": 20
+      },
+      "kde": {
+        "window": "#000000",
+        "windowAlt": "#0d0d0d",
+        "view": "#000000",
+        "viewAlt": "#0d0d0d",
+        "button": "#1a1a1a",
+        "header": "#000000",
+        "text": "#ffffff",
+        "textInactive": "#e6e6e6",
+        "accent": "#ff4d5e",
+        "accentHover": "#ff7080",
+        "link": "#ffd54f",
+        "visited": "#e1a8ff",
+        "negative": "#ff6b6b",
+        "neutral": "#ffd54f",
+        "positive": "#69f0ae",
+        "selectionText": "#000000"
+      },
+      "terminal": {
+        "background": "#000000",
+        "backgroundIntense": "#000000",
+        "foreground": "#ffffff",
+        "foregroundIntense": "#ffffff",
+        "black": [
+          "#4d4d4d",
+          "#808080"
+        ],
+        "red": [
+          "#ff4d5e",
+          "#ff8090"
+        ],
+        "green": [
+          "#69f0ae",
+          "#9fffcf"
+        ],
+        "yellow": [
+          "#ffd54f",
+          "#ffe680"
+        ],
+        "blue": [
+          "#82b1ff",
+          "#b3d1ff"
+        ],
+        "magenta": [
+          "#ea80fc",
+          "#f3b3ff"
+        ],
+        "cyan": [
+          "#84ffff",
+          "#b3ffff"
+        ],
+        "white": [
+          "#e6e6e6",
+          "#ffffff"
+        ]
+      },
+      "wallpaper": "astra-ember.svg"
     }
   },
   "typography": {

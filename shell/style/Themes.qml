@@ -103,6 +103,30 @@ Singleton {
             "radiusSm": 8,
             "radiusMd": 12,
             "radiusLg": 20
+        },
+        "emberhc": {
+            "label": "Ember High Contrast",
+            "description": "Black and white with strong borders and a bright red accent",
+            "blur": false,
+            "wallpaper": "astra-ember.svg",
+            "mode": "dark",
+            "iconTheme": "Papirus-Dark",
+            "offered": false,
+            "pair": "",
+            "kdeScheme": "AstraEmberHighContrast",
+            "surface": "#000000",
+            "surfaceGlass": "#ff000000",
+            "surfaceRaised": "#141414",
+            "surfaceHover": "#2a2a2a",
+            "border": "#ccffffff",
+            "text": "#ffffff",
+            "textMuted": "#e6e6e6",
+            "accent": "#ff4d5e",
+            "accentHover": "#ff7080",
+            "textOnAccent": "#000000",
+            "radiusSm": 8,
+            "radiusMd": 12,
+            "radiusLg": 20
         }
     }
     readonly property var accents: [{"key": "crimson", "label": "Crimson", "dark": "#e2273c", "light": "#d11f35"}, {"key": "rose", "label": "Rose", "dark": "#e8457f", "light": "#c92a65"}, {"key": "amber", "label": "Amber", "dark": "#f0912f", "light": "#c26a0c"}, {"key": "violet", "label": "Violet", "dark": "#9b6bf2", "light": "#7444d6"}, {"key": "cobalt", "label": "Cobalt", "dark": "#4a8df0", "light": "#2563c9"}]
