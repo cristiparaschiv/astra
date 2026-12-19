@@ -12,6 +12,10 @@ on:
         description: "Boot-test the x86_64 image before publishing"
         type: boolean
         default: true
+      newest_base:
+        description: "Build on Fedora's newest base instead of the pinned one (scheduled builds always do)"
+        type: boolean
+        default: false
 
 env:
   FEDORA_VERSION: "45"
@@ -23,7 +27,19 @@ jobs:
     outputs:
       image: ${{ steps.n.outputs.image }}
       version: ${{ steps.n.outputs.version }}
+      base_args: ${{ steps.base.outputs.args }}
     steps:
+      - uses: actions/checkout@v4
+      # Weekly builds exist to pick up Fedora's updates: start from Fedora's newest base (the guard in the
+      # Quickshell builder and the boot test still have to pass). Both architectures use the same digests.
+      - id: base
+        if: github.event_name == 'schedule' || inputs.newest_base
+        run: |
+          tools/bump-base.sh
+          args=""
+          for a in BASE_IMAGE BUILD_IMAGE; do args="$args --build-arg $(grep -E "^ARG $a=" image/Containerfile | cut -d' ' -f2)"; done
+          echo "args=$args" >> "$GITHUB_OUTPUT"
+          echo "Base for this build:$args" >> "$GITHUB_STEP_SUMMARY"
       - id: n
         run: |
           echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/${IMAGE_NAME}" >> "$GITHUB_OUTPUT"
@@ -59,7 +75,8 @@ jobs:
 
       - name: Build
         run: |
-          sudo podman build \
+          # shellcheck disable=SC2086
+          sudo podman build ${{ needs.meta.outputs.base_args }} \
             --build-arg FEDORA_VERSION="${FEDORA_VERSION}" \
             --build-arg ASTRA_VERSION="${VERSION}" \
             -f image/Containerfile \
