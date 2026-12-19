@@ -15,3 +15,10 @@
 - **Consequences:** every image build compiles Quickshell (cached when packaging and base are unchanged). Upgrading
   Quickshell is an explicit change to `packaging/quickshell/`. A Qt update reaches users only through a base bump,
   which rebuilds Quickshell against it. The COPR is no longer used.
+
+## Addendum (2026-12-19): what the guard checks
+
+The builder guard fails only when build dependencies would change **Qt** (`qt6-*`) from the base image. Fedora's
+repositories are often a day ahead of the Kinoite image for unrelated packages (first seen: a CUPS update pulled in
+through `qt6-qtbase-devel`), which no base bump can fix until Kinoite recomposes; such drift is reported, not fatal.
+A real library mismatch would stop Quickshell from starting, which the health check and the CI boot test catch.

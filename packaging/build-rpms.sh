@@ -7,9 +7,11 @@
 #
 # Sources: packaging/<pkg>/sources ("<sha256> <url> <file>", downloaded and verified) and/or
 #          packaging/<pkg>/local-source (repo paths, packed as <name>-<version>.tar.gz).
-# --guard: fail if installing build dependencies changes any package already present. Used in the
-#          builder that runs FROM the OS base image: if the Fedora repos are ahead of the pinned base,
-#          bump the base digest instead of building against libraries the image doesn't have.
+# --guard: fail if installing build dependencies changes the Qt packages of the base image. Used in the
+#          builder that runs FROM the OS base image: Quickshell uses Qt's private API and must be built
+#          against exactly the image's Qt (ADR 0003). Other packages may drift (the repos are often a day
+#          ahead of the Kinoite image, e.g. a CUPS update pulled in by qt6-qtbase-devel); that is reported
+#          but doesn't stop the build.
 set -euo pipefail
 
 guard=0
@@ -55,11 +57,17 @@ done
 if [ "$guard" = 1 ]; then
     rpm -qa --qf '%{NAME}.%{ARCH} %{EVR}\n' | sort > /tmp/pkgs-after
     changed="$(join /tmp/pkgs-before /tmp/pkgs-after | awk '$2 != $3')"
-    if [ -n "$changed" ]; then
-        echo "ERROR: build dependencies changed packages from the base image:" >&2
-        echo "$changed" | sed 's/^/  /' >&2
-        echo "The Fedora repos are ahead of the pinned base. Bump BASE_IMAGE in image/Containerfile." >&2
+    qt_changed="$(echo "$changed" | grep -E '^qt6-' || true)"
+    if [ -n "$qt_changed" ]; then
+        echo "ERROR: build dependencies changed Qt from the base image:" >&2
+        echo "$qt_changed" | sed 's/^/  /' >&2
+        echo "Fedora's repos have a newer Qt than the base. Bump BASE_IMAGE (tools/bump-base.sh) once" >&2
+        echo "Kinoite publishes an image with it." >&2
         exit 1
+    fi
+    if [ -n "$changed" ]; then
+        echo "Note: build dependencies are newer than the base for (not Qt, not used by Quickshell's ABI):"
+        echo "$changed" | sed 's/^/  /'
     fi
 fi
 
