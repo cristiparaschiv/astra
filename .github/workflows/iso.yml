@@ -38,7 +38,7 @@ jobs:
         run: |
           sudo qemu-img create -f qcow2 /mnt/disk.qcow2 40G
           # UEFI like real machines; the installer powers off when done
-          cp /usr/share/OVMF/OVMF_VARS_4M.fd /mnt/vars.fd
+          sudo cp /usr/share/OVMF/OVMF_VARS_4M.fd /mnt/vars.fd
           sudo timeout 3600 qemu-system-x86_64 -enable-kvm -cpu host -smp 4 -m 8192 -machine q35 \
             -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
             -drive if=pflash,format=raw,file=/mnt/vars.fd \
