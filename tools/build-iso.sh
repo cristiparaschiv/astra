@@ -14,6 +14,13 @@ for a in "$@"; do
         *) image="$a" ;;
     esac
 done
+# The installed system follows the channel the ISO was built from (a :testing ISO follows :testing), so it
+# never "updates" to an older image right after installing.
+channel="${image%@*}"
+case "$channel" in localhost/*) channel="ghcr.io/cristiparaschiv/astra:testing" ;; esac
+rendered=$(mktemp); trap 'rm -f "$rendered"' EXIT
+sed "s|@ASTRA_CHANNEL@|$channel|g" "$config" > "$rendered"; chmod 644 "$rendered"
+config="$rendered"
 out="$root/build/iso"
 rm -rf "$out"; mkdir -p "$out"
 [ "$(id -u)" = 0 ] || { echo "run with sudo (bootc-image-builder needs root podman)" >&2; exit 1; }

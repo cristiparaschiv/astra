@@ -43,7 +43,9 @@ qemu-system-x86_64 -enable-kvm -cpu host -smp 4 -m 6144 -machine q35 "${firmware
     -serial "file:$log" -monitor none -daemonize -pidfile "$out/qemu.pid"
 trap 'kill "$(cat "$out/qemu.pid")" 2>/dev/null || true' EXIT
 
-pass_health="astra-health: OK"
+# greenboot reaches greenboot-success.target only when all required health checks passed; that line survives
+# a busy serial console better than greenboot's own log line.
+pass_health="Reached target greenboot-success.target"
 pass_dm="Started plasmalogin.service"
 deadline=$(( $(date +%s) + timeout ))
 while [ "$(date +%s)" -lt "$deadline" ]; do

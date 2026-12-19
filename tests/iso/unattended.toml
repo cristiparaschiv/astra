@@ -17,6 +17,8 @@ poweroff
 
 %post --erroronfail --log=/var/log/astra-install.log
 set -eux
-bootc switch --mutate-in-place --enforce-container-sigpolicy --transport registry ghcr.io/cristiparaschiv/astra:latest
+bootc switch --mutate-in-place --enforce-container-sigpolicy --transport registry @ASTRA_CHANNEL@
+# The desktop starts at boot (Anaconda makes a text-mode install default to text mode).
+systemctl set-default graphical.target
 %end
 """
