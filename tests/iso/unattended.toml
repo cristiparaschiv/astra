@@ -1,0 +1,22 @@
+# CI install test only: same installer, fully automatic (erases the first disk, creates a test user, powers off).
+[customizations.installer.kickstart]
+contents = """
+text
+lang en_US.UTF-8
+keyboard us
+timezone UTC --utc
+network --bootproto=dhcp --activate
+zerombr
+clearpart --all --initlabel --disklabel=gpt
+autopart --nohome --type=btrfs
+user --name=astratest --password=astratest --plaintext --groups=wheel
+rootpw --lock
+# the install test reads the installed system's log on the serial console (tools/test/boot-test.sh)
+bootloader --append="console=tty0 console=ttyS0,115200 systemd.journald.forward_to_console=1"
+poweroff
+
+%post --erroronfail --log=/var/log/astra-install.log
+set -eux
+bootc switch --mutate-in-place --enforce-container-sigpolicy --transport registry ghcr.io/cristiparaschiv/astra:latest
+%end
+"""

@@ -4,7 +4,7 @@
 # instead of failing a 15-minute image build. Run in the dev VM: tools/dev/check-packages.sh
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-podman run --rm -v "$PWD:/src:ro,z" registry.fedoraproject.org/fedora:45 bash -c '
+podman run --rm --security-opt label=disable -v "$PWD:/src:ro" registry.fedoraproject.org/fedora:45 bash -c '
   set -e
   dnf -q -y --setopt=zchunk=False install rpm-build dnf5-plugins >/dev/null 2>&1
   cp -r /src/packaging /tmp/packaging

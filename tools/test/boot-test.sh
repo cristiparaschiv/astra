@@ -2,16 +2,21 @@
 # Boot test (CI, x86_64 with KVM): turn a built Astra image into a disk with bootc-image-builder, boot it in
 # QEMU, and pass only if greenboot's health checks pass and the login manager starts.
 #   sudo tools/test/boot-test.sh <image-ref-in-root-podman-storage> [timeout-seconds]
+#   sudo tools/test/boot-test.sh --disk <qcow2> [timeout-seconds]   (boot an existing disk, e.g. after an install)
+# BOOT_TEST_UEFI_VARS=<OVMF vars file>: boot with UEFI firmware (as installed by the ISO) instead of BIOS.
 # Output: tests/boot/out/serial.log (full console log, kept as a CI artifact).
 set -euo pipefail
-image="${1:?image reference (in root podman storage)}"
-timeout="${2:-900}"
+disk=""
+if [ "${1:-}" = "--disk" ]; then disk="${2:?qcow2 path}"; shift 2; else image="${1:?image reference (in root podman storage)}"; shift; fi
+timeout="${1:-900}"
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 out="$root/tests/boot/out"
-rm -rf "$out"; mkdir -p "$out"
+mkdir -p "$out"
 [ -e /dev/kvm ] || { echo "no /dev/kvm: the boot test needs hardware virtualisation" >&2; exit 2; }
 
+if [ -z "$disk" ]; then
 echo "== Disk image (bootc-image-builder)"
+rm -rf "$out/qcow2"
 podman run --rm --privileged --pull=newer \
     --security-opt label=type:unconfined_t \
     -v /var/lib/containers/storage:/var/lib/containers/storage \
@@ -21,11 +26,17 @@ podman run --rm --privileged --pull=newer \
     --type qcow2 --rootfs btrfs "$image"
 disk=$(find "$out" -name '*.qcow2' | head -1)
 [ -n "$disk" ] || { echo "no qcow2 produced" >&2; exit 1; }
+fi
 ls -la "$disk"
 
 echo "== Boot (QEMU/KVM, up to ${timeout}s)"
 log="$out/serial.log"; : > "$log"
-qemu-system-x86_64 -enable-kvm -cpu host -smp 4 -m 6144 -machine q35 \
+firmware=()
+if [ -n "${BOOT_TEST_UEFI_VARS:-}" ]; then
+    firmware=(-drive "if=pflash,format=raw,readonly=on,file=${OVMF_CODE:-/usr/share/OVMF/OVMF_CODE_4M.fd}"
+              -drive "if=pflash,format=raw,file=$BOOT_TEST_UEFI_VARS")
+fi
+qemu-system-x86_64 -enable-kvm -cpu host -smp 4 -m 6144 -machine q35 "${firmware[@]}" \
     -drive "file=$disk,if=virtio,format=qcow2" \
     -device virtio-vga -display none \
     -nic user,model=virtio-net-pci \

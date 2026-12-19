@@ -1,0 +1,22 @@
+# bootc-image-builder settings for Astra's installer ISO (tools/build-iso.sh).
+# Interactive: Anaconda asks for language, keyboard, time zone, network, disk and the user account
+# (no storage commands here, so nothing is erased without the user choosing a disk).
+
+[customizations.installer.modules]
+enable = [
+  "org.fedoraproject.Anaconda.Modules.Localization",
+  "org.fedoraproject.Anaconda.Modules.Timezone",
+  "org.fedoraproject.Anaconda.Modules.Network",
+  "org.fedoraproject.Anaconda.Modules.Storage",
+  "org.fedoraproject.Anaconda.Modules.Users",
+]
+
+[customizations.installer.kickstart]
+contents = """
+# After installing from the image on the ISO: follow Astra's update channel, with signatures enforced
+# (policy and key are in the image's /etc), so every update must be signed by Astra's build.
+%post --erroronfail --log=/var/log/astra-install.log
+set -eux
+bootc switch --mutate-in-place --enforce-container-sigpolicy --transport registry ghcr.io/cristiparaschiv/astra:latest
+%end
+"""

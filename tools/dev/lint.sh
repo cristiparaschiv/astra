@@ -9,7 +9,7 @@ if [ "${1:-}" != "--here" ]; then
     host="${ASTRA_DEV_HOST:-astra-dev}"
     rsync -a --delete --exclude .git --exclude /build "$root/" "$host:astra/"
     exec ssh "$host" 'cd ~/astra && podman build -q -t astra-lint -f tools/dev/lint.Containerfile tools/dev >/dev/null &&
-        podman run --rm -v "$PWD:/src:ro,z" -w /src astra-lint tools/dev/lint.sh --here'
+        podman run --rm --security-opt label=disable -v "$PWD:/src:ro" -w /src astra-lint tools/dev/lint.sh --here'
 fi
 cd "$root"
 fail=0

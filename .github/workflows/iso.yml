@@ -1,0 +1,77 @@
+name: Installer ISO
+
+# Builds Astra's x86_64 installer ISO from an image (default :testing), proves it by installing into an empty
+# VM disk automatically and booting the result, and keeps the interactive ISO as a download.
+on:
+  workflow_dispatch:
+    inputs:
+      image:
+        description: "Image to put on the ISO"
+        default: ghcr.io/cristiparaschiv/astra:testing
+
+jobs:
+  iso:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost || true
+          df -h /
+
+      - name: Tools
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q qemu-system-x86 qemu-utils ovmf >/dev/null
+          sudo chmod 666 /dev/kvm
+
+      - name: Unattended ISO (install test)
+        run: |
+          sudo tools/build-iso.sh "${{ inputs.image }}" --unattended
+          sudo mv build/iso/bootiso/install.iso /mnt/unattended.iso
+
+      - name: Install into an empty disk
+        run: |
+          sudo qemu-img create -f qcow2 /mnt/disk.qcow2 40G
+          # UEFI like real machines; the installer powers off when done
+          cp /usr/share/OVMF/OVMF_VARS_4M.fd /mnt/vars.fd
+          sudo timeout 3600 qemu-system-x86_64 -enable-kvm -cpu host -smp 4 -m 8192 -machine q35 \
+            -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
+            -drive if=pflash,format=raw,file=/mnt/vars.fd \
+            -drive file=/mnt/disk.qcow2,if=virtio,format=qcow2 \
+            -cdrom /mnt/unattended.iso -boot once=d \
+            -nic user,model=virtio-net-pci -display none -serial file:install-serial.log
+          echo "installer finished"; tail -5 install-serial.log || true
+
+      - name: Boot the installed system
+        run: |
+          # same checks as the image boot test: health checks pass and the login manager starts
+          sudo BOOT_TEST_UEFI_VARS=/mnt/vars.fd tools/test/boot-test.sh --disk /mnt/disk.qcow2 900
+
+      - name: Interactive ISO (for people)
+        run: |
+          sudo tools/build-iso.sh "${{ inputs.image }}"
+          sudo mv build/iso/bootiso/install.iso "astra-installer-x86_64.iso"
+          sha256sum astra-installer-x86_64.iso | tee SHA256SUMS
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: astra-installer-x86_64
+          path: |
+            astra-installer-x86_64.iso
+            SHA256SUMS
+          retention-days: 14
+          compression-level: 0
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: install-test-logs
+          path: |
+            install-serial.log
+            tests/boot/out/serial.log
+          if-no-files-found: ignore
