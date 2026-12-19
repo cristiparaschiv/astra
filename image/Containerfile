@@ -4,9 +4,9 @@
 
 # Base image, pinned by (multi-arch index) digest (ADR-0001).
 ARG FEDORA_VERSION=45
-ARG BASE_IMAGE=quay.io/fedora-ostree-desktops/kinoite:45@sha256:1a030c260a2dac4523d0b4b2e94c14656bb2a32abb34faf34dbbcd1cfcffd90d
+ARG BASE_IMAGE=quay.io/fedora-ostree-desktops/kinoite:45@sha256:01737750209b830fb20554d5498da933c99292ff99fa4c8cb64e5288edaae59b
 # Small build container for Astra's own packages (public Qt APIs only).
-ARG BUILD_IMAGE=registry.fedoraproject.org/fedora:45@sha256:ec61e465dfe1564a25464c78f4ab08deea77f1fb21081bc9ad3b2ec0b43e5db3
+ARG BUILD_IMAGE=registry.fedoraproject.org/fedora:45@sha256:16145613663a5e031a1c63d18496399a5a3479833d306c039d8f8c337cae66e3
 
 # ---- quickshell: built FROM the OS base, against its exact Qt (ADR-0003) ----------------
 # Mount only what this step reads: buildah includes bind-mount contents in the cache key, so
