@@ -4,6 +4,8 @@
 # text mode. Collects the installer's own log (Anaconda sends it over a virtio serial port) and screenshots.
 #   sudo tools/test/installer-gui-test.sh <install.iso> [seconds]
 # Output: tests/installer/out/{anaconda.log,serial.log,screen-*.png}
+# INSTALLER_TEST_GPU / INSTALLER_TEST_DISPLAY: e.g. virtio-gpu-gl-pci + egl-headless,rendernode=/dev/dri/renderD128
+# to test a 3D (virgl) GPU like UTM's "hardware OpenGL acceleration".
 set -uo pipefail
 iso="${1:?ISO}"; wait="${2:-420}"
 root="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -31,7 +33,7 @@ cp "$vars" "$out/vars.fd"
     -drive if=pflash,format=raw,readonly=on,file="$code" \
     -drive if=pflash,format=raw,file="$out/vars.fd" \
     "${media[@]}" \
-    -device "$gpu" -device qemu-xhci -device usb-kbd -display none \
+    -device "$gpu" -device qemu-xhci -device usb-kbd -display "${INSTALLER_TEST_DISPLAY:-none}" \
     -device virtio-serial-pci \
     -chardev file,id=alog,path="$out/anaconda.log" \
     -device virtserialport,chardev=alog,name=org.fedoraproject.anaconda.log.0 \

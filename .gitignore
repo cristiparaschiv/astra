@@ -1,7 +1,10 @@
 .DS_Store
+.env*
+*.img
 *.iso
 *.qcow2
-*.img
+/build/
 /out/
 /target/
-.env*
+tests/boot/out/
+tests/installer/out/

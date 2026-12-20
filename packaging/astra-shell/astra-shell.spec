@@ -38,7 +38,10 @@ install -d %{buildroot}%{_datadir}/astra/shell
 cp -a shell.qml services style surfaces %{buildroot}%{_datadir}/astra/shell/
 install -d %{buildroot}%{_datadir}/astra/shell/translations
 cp -a translations/*.qm %{buildroot}%{_datadir}/astra/shell/translations/ 2>/dev/null || :
-install -Dm644 session/astra.desktop %{buildroot}%{_datadir}/wayland-sessions/astra.desktop
+# Installed as plasma-astra.desktop: Plasma Login Manager lists "plasma*" sessions first, then alphabetically,
+# so Astra comes first and is pre-selected for users who haven't logged in yet; each user's last choice
+# (e.g. Plasma) is still remembered.
+install -Dm644 session/astra.desktop %{buildroot}%{_datadir}/wayland-sessions/plasma-astra.desktop
 for f in astra-welcome astra-appearance astra-quicksettings astra-notifications astra-launcher; do
     install -Dm644 session/$f.desktop %{buildroot}%{_datadir}/applications/$f.desktop
 done
@@ -49,7 +52,7 @@ ln -s ../astra-shell.service %{buildroot}%{_userunitdir}/plasma-core.target.want
 
 %files
 %{_datadir}/astra/shell
-%{_datadir}/wayland-sessions/astra.desktop
+%{_datadir}/wayland-sessions/plasma-astra.desktop
 %{_datadir}/applications/astra-welcome.desktop
 %{_datadir}/applications/astra-appearance.desktop
 %{_datadir}/applications/astra-quicksettings.desktop
