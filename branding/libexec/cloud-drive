@@ -127,7 +127,31 @@ PY
             # 2) Create the account with that token; answer the remaining questions (OneDrive: which drive)
             #    with their defaults. A failure here must not leave a half-made account behind.
             trap '"$RCLONE" config delete "$remote" 2>/dev/null || true' EXIT
-            configure "$RCLONE" config create "$remote" "$type" "${extra[@]}" "token=$token" config_refresh_token=false
+            # The token goes straight into rclone's config file (0600), never into a command line (process
+            # arguments are readable by every local user); the follow-up setup reads it from there.
+            conf=$("$RCLONE" config file | tail -1)
+            mkdir -p "$(dirname "$conf")"; touch "$conf"; chmod 600 "$conf"
+            TOKEN="$token" REMOTE="$remote" TYPE="$type" python3 - "$conf" "${extra[@]}" <<'PY'
+import configparser, os, sys
+path, extra = sys.argv[1], sys.argv[2:]
+c = configparser.RawConfigParser()
+c.optionxform = str
+c.read(path)
+r = os.environ["REMOTE"]
+if not c.has_section(r):
+    c.add_section(r)
+c.set(r, "type", os.environ["TYPE"])
+for kv in extra:
+    k, _, v = kv.partition("=")
+    c.set(r, k, v)
+c.set(r, "token", os.environ["TOKEN"])
+fd = os.open(path + ".tmp", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+with os.fdopen(fd, "w") as f:
+    c.write(f)
+os.replace(path + ".tmp", path)
+PY
+            unset token
+            configure "$RCLONE" config update "$remote" config_refresh_token=false
             trap - EXIT
         else
             # already signed in (e.g. an earlier attempt stopped at the follow-up questions): finish setup
