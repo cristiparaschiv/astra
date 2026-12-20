@@ -31,7 +31,7 @@ PanelWindow {
         id: lister
         command: ["sh", "-c", `
             for d in /usr/share/wallpapers/*/contents; do
-              n=$(basename qsTr("$(dirname ")$d")")
+              n=$(basename "$(dirname "$d")")
               light=$(ls -S "$d"/images/* 2>/dev/null | head -1)
               dark=$(ls -S "$d"/images_dark/* 2>/dev/null | head -1)
               thumb="$d/screenshot.png"; [ -f "$thumb" ] || thumb=$(ls -Sr "$d"/images/* 2>/dev/null | head -1)

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Online Accounts
+Comment=OneDrive and Google Drive as folders in Dolphin
+Exec=qs -p /usr/share/astra/shell/shell.qml ipc call astra accounts
+Icon=folder-cloud
+Categories=Settings;
+Keywords=onedrive;google;drive;cloud;sync;microsoft;account;

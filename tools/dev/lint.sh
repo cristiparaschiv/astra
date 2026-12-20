@@ -16,7 +16,7 @@ fail=0
 
 echo "== ShellCheck"
 mapfile -t scripts < <( { find . -name '*.sh' -not -path './build/*' -not -path './.git/*';
-    grep -rlE '^#!/(usr/)?bin/(env )?(ba)?sh' image/system_files/usr/libexec image/system_files/usr/lib/greenboot 2>/dev/null; } | sort -u)
+    grep -rlE '^#!/(usr/)?bin/(env )?(ba)?sh' image/system_files/usr/libexec image/system_files/usr/lib/greenboot branding/libexec 2>/dev/null; } | sort -u)
 if shellcheck -S warning "${scripts[@]}"; then echo "ok: ${#scripts[@]} scripts"; else fail=1; fi
 
 echo "== Generated theme files match design/themes.json"

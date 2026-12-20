@@ -1,0 +1,19 @@
+[Unit]
+Description=Online drive %i (rclone mount at ~/%i)
+Documentation=https://github.com/cristiparaschiv/astra/blob/main/docs/network.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=notify
+ExecStartPre=/usr/bin/mkdir -p %h/%i
+# Files are downloaded when opened and cached (10 GB max); changes upload in the background.
+ExecStart=/bin/sh -c 'exec "$(command -v rclone || echo %h/.local/bin/rclone)" mount "%i:" "%h/%i" \
+    --vfs-cache-mode full --vfs-cache-max-size 10G --vfs-cache-max-age 72h \
+    --dir-cache-time 5m --poll-interval 1m --volname "%i"'
+ExecStop=/usr/bin/fusermount3 -u %h/%i
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=default.target

@@ -24,6 +24,7 @@ ShellRoot {
             Wallpaper { screen: perScreen.modelData; screenName: perScreen.modelData.name }
             DesktopMenu { screen: perScreen.modelData; screenName: perScreen.modelData.name }
             AppearancePage { screen: perScreen.modelData; screenName: perScreen.modelData.name }
+            AccountsPage { screen: perScreen.modelData; screenName: perScreen.modelData.name }
             Panel { screen: perScreen.modelData; screenName: perScreen.modelData.name }
             Dock { screen: perScreen.modelData; screenName: perScreen.modelData.name }
             DockMenu { screen: perScreen.modelData; screenName: perScreen.modelData.name }
@@ -67,6 +68,7 @@ ShellRoot {
         function checkUpdates(): void { Updates.checkNow(); }
         function welcome(): void { welcomeSurface.show(); }
         function appearanceScroll(f: real): void { ShellState.testScroll = f; }
+        function accounts(): void { ShellState.toggle("accounts", Quickshell.screens[0].name); }
         function appearance(): void { ShellState.toggle("appearance", Quickshell.screens[0].name); }
         function style(mode: string): void { AppearanceControl.setStyle(mode); }
         function accent(key: string): void { AppearanceControl.setAccent(key); }

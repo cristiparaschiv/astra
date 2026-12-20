@@ -136,6 +136,7 @@ Popover {
             }
             Item { Layout.fillWidth: true; visible: !Power.hasBattery }
             IconButton { icon: "applications-graphics"; accessibleName: qsTr("Appearance and layout"); onClicked: ShellState.toggle("appearance", qs.screenName) }
+            IconButton { icon: "folder-cloud"; accessibleName: qsTr("Online accounts"); onClicked: ShellState.toggle("accounts", qs.screenName) }
             IconButton { icon: "configure"; accessibleName: qsTr("System settings"); onClicked: { ShellState.close(); Apps.launch("systemsettings"); } }
             IconButton { icon: "system-lock-screen"; accessibleName: qsTr("Lock screen"); onClicked: { ShellState.close(); Power.lock(); } }
             IconButton { icon: "system-shutdown"; accessibleName: qsTr("Log out, restart or shut down"); onClicked: { ShellState.close(); Power.sessionMenu(); } }

@@ -1,0 +1,75 @@
+#!/bin/bash
+# Online drives in Dolphin (OneDrive, Google Drive) through rclone.
+#   cloud-drive add onedrive|gdrive    sign in (browser), mount at login, add to Dolphin's sidebar
+#   cloud-drive remove onedrive|gdrive stop, forget the sign-in, remove from the sidebar (files in the cloud stay)
+#   cloud-drive list
+#   cloud-drive status                 one line per drive: <kind> <configured yes|no> <mounted yes|no> <folder>
+# Sign-in happens on Microsoft's/Google's own page in the browser; rclone stores the access token in
+# ~/.config/rclone/rclone.conf (readable only by the user). Files are downloaded when opened (cache, 10 GB max).
+set -euo pipefail
+RCLONE=$(command -v rclone || echo "$HOME/.local/bin/rclone")
+[ -x "$RCLONE" ] || { echo "rclone is not installed" >&2; exit 1; }
+
+kind=${2:-}
+case "$kind" in
+    onedrive) remote=OneDrive;    type=onedrive; title="OneDrive";     icon=folder-cloud; extra=() ;;
+    gdrive)   remote=GoogleDrive; type=drive;    title="Google Drive"; icon=folder-cloud; extra=(scope=drive) ;;
+    "")       case "${1:-}" in list|status) ;; *) echo "usage: $0 add|remove onedrive|gdrive | list | status" >&2; exit 2 ;; esac ;;
+    *)        echo "unknown drive: $kind (onedrive, gdrive)" >&2; exit 2 ;;
+esac
+places="${XDG_DATA_HOME:-$HOME/.local/share}/user-places.xbel"
+
+place() {  # add|remove the sidebar entry for ~/<remote>
+    python3 - "$1" "$places" "$HOME/$remote" "$title" "$icon" <<'PY'
+import sys, os, xml.etree.ElementTree as ET
+op, path, folder, title, icon = sys.argv[1:]
+NS = {"bookmark": "http://www.freedesktop.org/standards/desktop-bookmarks"}
+ET.register_namespace("bookmark", NS["bookmark"])
+ET.register_namespace("kdepriv", "http://www.kde.org/kdepriv")
+ET.register_namespace("mime", "http://www.freedesktop.org/standards/shared-mime-info")
+if not os.path.exists(path):
+    sys.exit(0)
+tree = ET.parse(path); root = tree.getroot(); href = "file://" + folder
+for b in root.findall("bookmark"):
+    if b.get("href") == href:
+        if op == "remove":
+            root.remove(b); tree.write(path, encoding="UTF-8", xml_declaration=True)
+        sys.exit(0)
+if op == "add":
+    b = ET.SubElement(root, "bookmark", href=href)
+    ET.SubElement(b, "title").text = title
+    info = ET.SubElement(b, "info")
+    md = ET.SubElement(info, "metadata", owner="http://freedesktop.org")
+    ET.SubElement(md, "{%s}icon" % NS["bookmark"], name=icon)
+    tree.write(path, encoding="UTF-8", xml_declaration=True)
+PY
+}
+
+case "${1:-}" in
+    add)
+        if ! "$RCLONE" listremotes | grep -qx "$remote:"; then
+            echo "Opening $title sign-in in your browser…"
+            "$RCLONE" config create "$remote" "$type" "${extra[@]}" >/dev/null
+        fi
+        mkdir -p "$HOME/$remote"
+        systemctl --user enable --now "astra-cloud@$remote.service"
+        place add
+        echo "$title is in Dolphin's sidebar (~/$remote)." ;;
+    remove)
+        systemctl --user disable --now "astra-cloud@$remote.service" 2>/dev/null || true
+        "$RCLONE" config delete "$remote" 2>/dev/null || true
+        place remove
+        rmdir "$HOME/$remote" 2>/dev/null || true
+        echo "$title removed from this computer (your files in $title are untouched)." ;;
+    list)
+        "$RCLONE" listremotes ;;
+    status)
+        remotes=$("$RCLONE" listremotes 2>/dev/null || true)
+        for k in onedrive:OneDrive gdrive:GoogleDrive; do
+            kk=${k%%:*}; r=${k#*:}
+            conf=no; grep -qx "$r:" <<<"$remotes" && conf=yes
+            mnt=no; systemctl --user is-active --quiet "astra-cloud@$r.service" && mountpoint -q "$HOME/$r" && mnt=yes
+            echo "$kk $conf $mnt $HOME/$r"
+        done ;;
+    *)  echo "usage: $0 add|remove onedrive|gdrive | list" >&2; exit 2 ;;
+esac
