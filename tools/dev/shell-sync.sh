@@ -37,5 +37,6 @@ case "${1:-}" in
     ssh "$host" "$session_env; mkdir -p ~/.local/share/applications && cp ~/astra/shell/dev/astra-launcher.desktop ~/.local/share/applications/ && kbuildsycoca6 >/dev/null 2>&1; echo 'shortcut installed (may need a re-login to register)'" ;;
   --shot)
     out="${2:?file}"
-    ssh "$host" "$session_env; timeout 20 spectacle -b -n -f -o /tmp/astra-shot.png >/dev/null 2>&1" && scp -q "$host:/tmp/astra-shot.png" "$out" && echo "screenshot → $out" ;;
+    # remove the previous shot first: if spectacle fails, scp must fail too (not copy a stale image)
+    ssh "$host" "$session_env; rm -f /tmp/astra-shot.png; timeout 20 spectacle -b -n -f -o /tmp/astra-shot.png >/dev/null 2>&1" && scp -q "$host:/tmp/astra-shot.png" "$out" && echo "screenshot → $out" ;;
 esac

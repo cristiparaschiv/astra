@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Astra user defaults
+Comment=Applies Astra's per-user defaults once (Dolphin sidebar and view)
+Exec=/usr/libexec/astra/user-defaults
+X-KDE-autostart-phase=1
+NoDisplay=true

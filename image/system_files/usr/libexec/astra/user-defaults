@@ -1,0 +1,102 @@
+#!/usr/bin/python3
+# Per-user defaults applied once at login (autostart): things KDE keeps per user, so /etc/xdg can't set them.
+#   Dolphin, Finder-like: sidebar without the internal-drives section (system partitions) and without
+#   "Recent Locations"; icon view with the same settings in every folder.
+# Each part runs once (marker in ~/.local/state/astra/) and never undoes what the user changed later.
+import json, os, sys
+import xml.etree.ElementTree as ET
+
+home = os.path.expanduser("~")
+state = os.path.join(os.environ.get("XDG_STATE_HOME", os.path.join(home, ".local/state")), "astra")
+data = os.environ.get("XDG_DATA_HOME", os.path.join(home, ".local/share"))
+os.makedirs(state, exist_ok=True)
+marker_path = os.path.join(state, "user-defaults.json")
+done = json.load(open(marker_path)) if os.path.exists(marker_path) else {}
+
+KDE = "http://www.kde.org"
+FD = "http://freedesktop.org"
+NS = {"bookmark": "http://www.freedesktop.org/standards/desktop-bookmarks",
+      "kdepriv": "http://www.kde.org/kdepriv", "mime": "http://www.freedesktop.org/standards/shared-mime-info"}
+for k, v in NS.items():
+    ET.register_namespace(k, v)
+
+
+def kde_md(el):
+    info = el.find("info")
+    if info is None:
+        info = ET.SubElement(el, "info")
+    for md in info.findall("metadata"):
+        if md.get("owner") == KDE:
+            return md
+    return ET.SubElement(info, "metadata", owner=KDE)
+
+
+def set_key(md, key, value):
+    e = md.find(key)
+    if e is None:
+        e = ET.SubElement(md, key)
+    e.text = value
+
+
+def new_places(path):
+    """Same structure KDE writes on first use (kde_places_version 4), Astra's selection."""
+    root = ET.Element("xbel")
+    md = kde_md(root)
+    set_key(md, "kde_places_version", "4")
+    for g in ("Places", "Remote", "Devices", "RemovableDevices", "Tags"):
+        set_key(md, f"GroupState-{g}-IsHidden", "false")
+    set_key(md, "withRecentlyUsed", "true")
+    items = [("Home", "file://" + home, "user-home"), ("Desktop", "file://" + home + "/Desktop", "user-desktop"),
+             ("Documents", "file://" + home + "/Documents", "folder-documents"),
+             ("Downloads", "file://" + home + "/Downloads", "folder-downloads"),
+             ("Pictures", "file://" + home + "/Pictures", "folder-pictures"),
+             ("Music", "file://" + home + "/Music", "folder-music"),
+             ("Videos", "file://" + home + "/Videos", "folder-videos"),
+             ("Network", "remote:/", "folder-network"), ("Trash", "trash:/", "user-trash"),
+             ("Recent Files", "recentlyused:/files", "document-open-recent"),
+             ("Recent Locations", "recentlyused:/locations", "folder-open-recent")]
+    for i, (title, href, icon) in enumerate(items):
+        b = ET.SubElement(root, "bookmark", href=href)
+        ET.SubElement(b, "title").text = title
+        info = ET.SubElement(b, "info")
+        fmd = ET.SubElement(info, "metadata", owner=FD)
+        ET.SubElement(fmd, "{%s}icon" % NS["bookmark"], name=icon)
+        kmd = ET.SubElement(info, "metadata", owner=KDE)
+        ET.SubElement(kmd, "ID").text = f"astra/{i}"
+        ET.SubElement(kmd, "isSystemItem").text = "true"
+    return ET.ElementTree(root)
+
+
+def dolphin_places():
+    path = os.path.join(data, "user-places.xbel")
+    tree = ET.parse(path) if os.path.exists(path) else new_places(path)
+    root = tree.getroot()
+    md = kde_md(root)
+    # Internal drives (system partitions) hidden; removable drives (USB) keep showing.
+    set_key(md, "GroupState-Devices-IsHidden", "true")
+    for b in root.findall("bookmark"):
+        if b.get("href") == "recentlyused:/locations":
+            set_key(kde_md(b), "IsHidden", "true")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tree.write(path, encoding="UTF-8", xml_declaration=True)
+
+
+def dolphin_view():
+    # Global view properties (dolphinrc GlobalViewProps=true): icon view everywhere, folders first, previews.
+    path = os.path.join(data, "dolphin/view_properties/global/.directory")
+    if os.path.exists(path):
+        return
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as f:
+        f.write("[Dolphin]\nVersion=4\nViewMode=0\nPreviewsShown=true\nSortFoldersFirst=true\n\n[Settings]\nHiddenFilesShown=false\n")
+
+
+for name, fn in (("dolphin-places-v1", dolphin_places), ("dolphin-view-v1", dolphin_view)):
+    if done.get(name):
+        continue
+    try:
+        fn()
+        done[name] = True
+    except Exception as e:   # never block login; try again next time
+        print(f"astra user-defaults: {name}: {e}", file=sys.stderr)
+json.dump(done, open(marker_path, "w"))

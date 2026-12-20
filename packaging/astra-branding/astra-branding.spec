@@ -47,7 +47,10 @@ install -m644 plymouth/astra/astra.plymouth plymouth/astra/astra.script plymouth
 install -m644 fontconfig/50-astra-rendering.conf %{buildroot}%{_datadir}/fontconfig/conf.avail/
 ln -s ../../..%{_datadir}/fontconfig/conf.avail/50-astra-rendering.conf %{buildroot}%{_sysconfdir}/fonts/conf.d/50-astra-rendering.conf
 find xdg -maxdepth 1 -type f -exec install -m644 {} %{buildroot}%{_sysconfdir}/xdg/ \;
-install -Dm644 xdg/autostart/astra-kdeconnect.desktop %{buildroot}%{_sysconfdir}/xdg/autostart/astra-kdeconnect.desktop
+for f in astra-kdeconnect astra-user-defaults; do
+    install -Dm644 xdg/autostart/$f.desktop %{buildroot}%{_sysconfdir}/xdg/autostart/$f.desktop
+done
+install -Dm644 kxmlgui/dolphin/dolphinui.rc %{buildroot}%{_datadir}/kxmlgui5/dolphin/dolphinui.rc
 install -m644 login/50-astra.conf %{buildroot}%{_sysconfdir}/plasmalogin.conf.d/50-astra.conf
 
 %files
@@ -57,12 +60,15 @@ install -m644 login/50-astra.conf %{buildroot}%{_sysconfdir}/plasmalogin.conf.d/
 %{_datadir}/plasma/look-and-feel/org.astra.ember.desktop
 %{_datadir}/plymouth/themes/astra
 %{_datadir}/fontconfig/conf.avail/50-astra-rendering.conf
+%{_datadir}/kxmlgui5/dolphin/dolphinui.rc
 %{_sysconfdir}/fonts/conf.d/50-astra-rendering.conf
 %config(noreplace) %{_sysconfdir}/xdg/kdeglobals
 %config(noreplace) %{_sysconfdir}/xdg/ksplashrc
 %config(noreplace) %{_sysconfdir}/xdg/kscreenlockerrc
 %config(noreplace) %{_sysconfdir}/xdg/kwinrc
+%config(noreplace) %{_sysconfdir}/xdg/dolphinrc
 %{_sysconfdir}/xdg/autostart/astra-kdeconnect.desktop
+%{_sysconfdir}/xdg/autostart/astra-user-defaults.desktop
 %config(noreplace) %{_sysconfdir}/plasmalogin.conf.d/50-astra.conf
 
 %changelog

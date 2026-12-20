@@ -17,6 +17,7 @@ case "$(uname -m)" in
     code=$(ls /usr/share/OVMF/OVMF_CODE_4M.fd /usr/share/edk2/ovmf/OVMF_CODE.fd 2>/dev/null | head -1)
     vars=$(ls /usr/share/OVMF/OVMF_VARS_4M.fd /usr/share/edk2/ovmf/OVMF_VARS.fd 2>/dev/null | head -1)
     qemu=(qemu-system-x86_64 -machine q35); gpu=${INSTALLER_TEST_GPU:-virtio-vga}
+    # shellcheck disable=SC2054  # commas are QEMU option syntax, not array separators
     media=(-drive file="$out/disk.qcow2",if=virtio,format=qcow2 -cdrom "$iso" -boot once=d) ;;
   aarch64)
     code=$(ls /usr/share/AAVMF/AAVMF_CODE.fd /usr/share/edk2/aarch64/QEMU_EFI-silent-pflash.raw 2>/dev/null | head -1)
@@ -24,6 +25,7 @@ case "$(uname -m)" in
     qemu=(qemu-system-aarch64 -machine virt); [ "${accel[0]}" = -accel ] && accel=(-accel tcg -cpu max)
     gpu=${INSTALLER_TEST_GPU:-virtio-gpu-pci}
     # no -boot on ARM: boot order per device (installer CD first, empty disk second)
+    # shellcheck disable=SC2054  # commas are QEMU option syntax, not array separators
     media=(-device virtio-scsi-pci
            -drive if=none,id=cd,media=cdrom,readonly=on,file="$iso" -device scsi-cd,drive=cd,bootindex=0
            -drive if=none,id=hd,format=qcow2,file="$out/disk.qcow2" -device virtio-blk-pci,drive=hd,bootindex=1) ;;

@@ -1,0 +1,20 @@
+# Astra defaults for Dolphin (Finder-like); users can change everything. /etc/xdg/dolphinrc
+[General]
+GlobalViewProps=true
+ShowSpaceInfo=false
+ShowZoomSlider=false
+RememberOpenedTabs=false
+
+[MainWindow]
+MenuBar=Disabled
+
+[IconsMode]
+IconSize=64
+PreviewSize=64
+MaximumTextLines=2
+
+[CompactMode]
+PreviewSize=22
+
+[DetailsMode]
+PreviewSize=22
