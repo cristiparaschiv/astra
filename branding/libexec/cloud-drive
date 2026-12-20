@@ -4,6 +4,9 @@
 #   cloud-drive remove onedrive|gdrive stop, forget the sign-in, remove from the sidebar (files in the cloud stay)
 #   cloud-drive list
 #   cloud-drive status                 one line per drive: <kind> <configured yes|no> <mounted yes|no> <folder>
+# Own app keys (rclone's shared keys are rate-limited by Google): put them in ~/.config/astra/cloud-clients.json,
+#   {"gdrive": {"client_id": "...", "client_secret": "..."}, "onedrive": {"client_id": "...", "client_secret": "..."}}
+# (Astra's own registered keys will be the default in a release.)
 # Sign-in happens on Microsoft's/Google's own page in the browser; rclone stores the access token in
 # ~/.config/rclone/rclone.conf (readable only by the user). Files are downloaded when opened (cache, 10 GB max).
 set -euo pipefail
@@ -47,9 +50,23 @@ PY
 
 case "${1:-}" in
     add)
+        clients="${XDG_CONFIG_HOME:-$HOME/.config}/astra/cloud-clients.json"
+        if [ -f "$clients" ]; then
+            while IFS= read -r kv; do [ -n "$kv" ] && extra+=("$kv"); done < <(python3 - "$clients" "$kind" <<'PY'
+import json, sys
+c = json.load(open(sys.argv[1])).get(sys.argv[2], {})
+for k in ("client_id", "client_secret"):
+    if c.get(k): print(f"{k}={c[k]}")
+PY
+)
+        fi
         if ! "$RCLONE" listremotes | grep -qx "$remote:"; then
             echo "Opening $title sign-in in your browser…"
+            # a failed or cancelled sign-in must not leave a half-made account behind
+            trap '"$RCLONE" config delete "$remote" 2>/dev/null || true' EXIT
             "$RCLONE" config create "$remote" "$type" "${extra[@]}" >/dev/null
+            "$RCLONE" config show "$remote" 2>/dev/null | grep -q '^token = ' || { echo "sign-in did not finish" >&2; exit 1; }
+            trap - EXIT
         fi
         mkdir -p "$HOME/$remote"
         systemctl --user enable --now "astra-cloud@$remote.service"
