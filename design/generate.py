@@ -130,6 +130,12 @@ def kvantum_map(key: str, t: dict) -> dict:
         "name": "Astra" + t["label"].replace(" ", ""),
         "titlebar": titlebar,
         "svg": svg,
+        # GTK (WhiteSur GTK theme, solid variant): greys -> Ember tones; blues -> accent in the builder
+        "gtk": ({"source": "WhiteSur-Dark-solid", "replace": {
+                    "#242424": k["window"], "#333333": window, "#373737": sh["surfaceHover"],
+                    "#2a2a2a": k["windowAlt"], "#dedede": k["text"]}}
+                if dark else
+                {"source": "WhiteSur-Light-solid", "replace": {"#f5f5f5": window}}),
         "template": "WhiteSurDark" if dark else "WhiteSur",
         "colors": {
             "window.color": window, "inactive.window.color": window,

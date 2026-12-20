@@ -21,7 +21,7 @@ RUN --mount=type=bind,source=packaging/quickshell,target=/src/packaging/quickshe
 FROM ${BUILD_IMAGE} AS astra-builder
 ARG ASTRA_HASH=unset
 RUN --mount=type=bind,source=.,target=/src \
-    ASTRA_HASH="${ASTRA_HASH}" /src/packaging/build-rpms.sh astra-shell astra-shell-bridge astra-update-agent astra-branding whitesur-icon-theme whitesur-kde-theme
+    ASTRA_HASH="${ASTRA_HASH}" /src/packaging/build-rpms.sh astra-shell astra-shell-bridge astra-update-agent astra-branding whitesur-icon-theme whitesur-kde-theme whitesur-gtk-theme
 
 # ---- final image: one layer (each extra layer costs minutes on an ~8 GB tree) --------
 FROM ${BASE_IMAGE}

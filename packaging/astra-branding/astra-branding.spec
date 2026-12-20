@@ -13,6 +13,8 @@ Requires:       rsms-inter-fonts
 Requires:       jetbrains-mono-fonts
 Requires:       whitesur-icon-theme
 Requires:       whitesur-kde-theme
+Requires:       whitesur-gtk-theme
+Requires:       python3-gobject-base
 Requires:       kvantum
 Requires:       python3
 Requires:       papirus-icon-theme
@@ -56,6 +58,9 @@ done
 install -Dm644 kxmlgui/dolphin/dolphinui.rc %{buildroot}%{_datadir}/kxmlgui5/dolphin/dolphinui.rc
 # App style: colour maps (from design/generate.py) + the builder; image/build.sh makes the system themes
 install -Dm755 libexec/kvantum-theme %{buildroot}%{_libexecdir}/astra/kvantum-theme
+install -Dm755 libexec/gtk-theme %{buildroot}%{_libexecdir}/astra/gtk-theme
+install -Dm644 gtk/settings-3.0.ini %{buildroot}%{_sysconfdir}/gtk-3.0/settings.ini
+install -Dm644 gtk/settings-4.0.ini %{buildroot}%{_sysconfdir}/gtk-4.0/settings.ini
 install -d %{buildroot}%{_datadir}/astra/kvantum
 install -m644 kvantum/AstraEmber*.json %{buildroot}%{_datadir}/astra/kvantum/
 install -m644 login/50-astra.conf %{buildroot}%{_sysconfdir}/plasmalogin.conf.d/50-astra.conf
@@ -69,6 +74,9 @@ install -m644 login/50-astra.conf %{buildroot}%{_sysconfdir}/plasmalogin.conf.d/
 %{_datadir}/fontconfig/conf.avail/50-astra-rendering.conf
 %{_datadir}/kxmlgui5/dolphin/dolphinui.rc
 %{_libexecdir}/astra/kvantum-theme
+%{_libexecdir}/astra/gtk-theme
+%config(noreplace) %{_sysconfdir}/gtk-3.0/settings.ini
+%config(noreplace) %{_sysconfdir}/gtk-4.0/settings.ini
 %{_datadir}/astra/kvantum
 %{_sysconfdir}/fonts/conf.d/50-astra-rendering.conf
 %config(noreplace) %{_sysconfdir}/xdg/kdeglobals

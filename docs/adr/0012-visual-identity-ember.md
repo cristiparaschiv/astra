@@ -42,3 +42,13 @@ clear separation between sidebars and content.
   macOS-like layouts, on the right for Windows-like; Appearance switches them with the layout.
 - **Dolphin:** full-width status bar (the small one truncated with Kvantum), solid file area.
 - Breeze remains installed; "As designed" app icons and Breeze are one Appearance switch away (to add).
+- **GTK apps (2026-12-20):** `AstraEmber`/`AstraEmberLight`/`AstraEmberHighContrast` GTK themes made by
+  `/usr/libexec/astra/gtk-theme` from WhiteSur GTK's prebuilt *solid* variants (`whitesur-gtk-theme`, MIT): the
+  `gtk.gresource` is unpacked into plain files, greys mapped to Ember tones, every blue (CSS, SVG, and PNG
+  palettes/pixels, pure Python) moved to the accent hue. System copies from `image/build.sh`; each user gets a
+  copy in `~/.local/share/themes` (Appearance rebuilds it with the accent) because Flatpaks can't read
+  `/usr/share/themes`. Flatpaks get read access to the theme folders and GTK/Kvantum settings (per-user
+  override). GTK 3 and 4 settings, `org.gnome.desktop.interface` theme/colour-scheme and the button layout follow
+  Appearance. libadwaita apps are not themed (by design); they follow dark mode and the accent via the portal.
+  Not yet: the Kvantum style inside Qt Flatpaks (needs the `org.kde.KStyle.Kvantum` extension per KDE runtime).
+

@@ -149,7 +149,32 @@ Singleton {
             + "kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library org.kde.kwin.aurorae; "
             + "kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme "
             + q("__aurorae__svg__" + name) + "; "
-            + root.buttonCommands() + "qdbus-qt6 org.kde.KWin /KWin reconfigure";
+            + root.buttonCommands() + "qdbus-qt6 org.kde.KWin /KWin reconfigure; "
+            + root.gtkCommands(t, accent);
+    }
+    // GTK apps (and Flatpaks): Astra's GTK theme, built per user (~/.local/share/themes, which Flatpaks can
+    // read) with the current accent; dark/light preference and title-bar buttons like the KDE side.
+    readonly property string gtkSource: Quickshell.env("ASTRA_GTK_SOURCE") || "/usr/share/themes"
+    function gtkCommands(t, accent) {
+        const name = t.kdeScheme, dark = t.mode !== "light";
+        const layout = DesktopLayout.taskbar ? "icon:minimize,maximize,close" : "close,minimize,maximize:icon";
+        let c = "python3 " + q(root.libexecDir + "/gtk-theme") + " " + q(root.kvantumMaps + "/" + name + ".json")
+              + " --source " + q(root.gtkSource) + (accent ? " --accent " + q(accent) : "") + " >/dev/null; ";
+        for (const v of ["3.0", "4.0"]) {
+            const f = "~/.config/gtk-" + v + "/settings.ini";
+            c += "mkdir -p ~/.config/gtk-" + v + "; "
+               + "kwriteconfig6 --file " + f + " --group Settings --key gtk-theme-name " + q(name) + "; "
+               + "kwriteconfig6 --file " + f + " --group Settings --key gtk-application-prefer-dark-theme " + (dark ? "true" : "false") + "; "
+               + "kwriteconfig6 --file " + f + " --group Settings --key gtk-decoration-layout " + q(layout) + "; ";
+        }
+        c += "gsettings set org.gnome.desktop.interface gtk-theme " + q(name) + " 2>/dev/null; "
+           + "gsettings set org.gnome.desktop.interface color-scheme " + (dark ? "prefer-dark" : "default") + " 2>/dev/null; "
+           + "gsettings set org.gnome.desktop.wm.preferences button-layout " + q(layout) + " 2>/dev/null; "
+           // Flatpaks can't see system themes: let them read the user's theme folders and GTK/Kvantum settings
+           // (classic GTK apps then follow the same choice; libadwaita apps ignore themes by design).
+           + "flatpak override --user --filesystem=xdg-data/themes:ro --filesystem=xdg-config/gtk-3.0:ro"
+           + " --filesystem=xdg-config/gtk-4.0:ro --filesystem=xdg-config/Kvantum:ro 2>/dev/null";
+        return c;
     }
     // Window buttons: left (close, minimise, maximise) like macOS for the Astra and macOS-like layouts,
     // right (minimise, maximise, close) for the Windows-like layout.
@@ -161,7 +186,7 @@ Singleton {
     Connections {
         target: DesktopLayout
         function onLayoutChanged() {
-            if (root.manageApps) Quickshell.execDetached(["sh", "-c", root.buttonCommands() + "qdbus-qt6 org.kde.KWin /KWin reconfigure"]);
+            if (root.manageApps) root.applyKde();      // window buttons (KDE and GTK) follow the layout
         }
     }
 

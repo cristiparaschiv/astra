@@ -1,6 +1,7 @@
 #!/usr/bin/python3
 # Per-user defaults applied once at login (autostart): things KDE keeps per user, so /etc/xdg can't set them.
 #   Kvantum: the Astra Ember app style for new users.
+#   GTK: a user copy of Astra's GTK themes and Flatpak access to themes/settings.
 #   Dolphin, Finder-like: sidebar without the internal-drives section (system partitions) and without
 #   "Recent Locations"; icon view with the same settings in every folder.
 # Each part runs once (marker in ~/.local/state/astra/) and never undoes what the user changed later.
@@ -102,8 +103,23 @@ def kvantum_theme():
         f.write("[General]\ntheme=AstraEmber\n")
 
 
+def gtk_flatpak():
+    # Flatpaks can't see /usr/share/themes: give each user a copy of Astra's GTK themes and let Flatpaks read
+    # the theme folders and GTK/Kvantum settings (Appearance keeps the copy current when colours change).
+    import shutil, subprocess
+    themes = os.path.join(data, "themes")
+    os.makedirs(themes, exist_ok=True)
+    for t in ("AstraEmber", "AstraEmberLight", "AstraEmberHighContrast"):
+        src, dst = "/usr/share/themes/" + t, os.path.join(themes, t)
+        if os.path.isdir(src) and not os.path.exists(dst):
+            shutil.copytree(src, dst)
+    subprocess.run(["flatpak", "override", "--user", "--filesystem=xdg-data/themes:ro",
+                    "--filesystem=xdg-config/gtk-3.0:ro", "--filesystem=xdg-config/gtk-4.0:ro",
+                    "--filesystem=xdg-config/Kvantum:ro"], check=False)
+
+
 for name, fn in (("dolphin-places-v1", dolphin_places), ("dolphin-view-v1", dolphin_view),
-                 ("kvantum-theme-v1", kvantum_theme)):
+                 ("kvantum-theme-v1", kvantum_theme), ("gtk-flatpak-v1", gtk_flatpak)):
     if done.get(name):
         continue
     try:

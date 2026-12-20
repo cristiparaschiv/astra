@@ -12,6 +12,12 @@
     "#c8c8c8": "#ecebeb",
     "#d2d2d2": "#efeeee"
   },
+  "gtk": {
+    "source": "WhiteSur-Light-solid",
+    "replace": {
+      "#f5f5f5": "#ecebeb"
+    }
+  },
   "template": "WhiteSur",
   "colors": {
     "window.color": "#ecebeb",

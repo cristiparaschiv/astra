@@ -17,6 +17,16 @@
     "#315bef": "@accent",
     "#5294e2": "@accent"
   },
+  "gtk": {
+    "source": "WhiteSur-Dark-solid",
+    "replace": {
+      "#242424": "#141416",
+      "#333333": "#1f1f23",
+      "#373737": "#2b2b31",
+      "#2a2a2a": "#18181b",
+      "#dedede": "#eeeef1"
+    }
+  },
   "template": "WhiteSurDark",
   "colors": {
     "window.color": "#1f1f23",
