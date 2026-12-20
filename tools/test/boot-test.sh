@@ -56,7 +56,8 @@ while [ "$(date +%s)" -lt "$deadline" ]; do
     fi
     if grep -q "$pass_health" "$log" && grep -q "$pass_dm" "$log"; then
         echo "PASS: health checks OK and login manager started after $(( timeout - (deadline - $(date +%s)) ))s"
-        grep -E "astra-health|plasmalogin.service|greenboot" "$log" | head -10
+        # (display only; || true: head closing the pipe early must not fail a passed test under pipefail)
+        grep -E "astra-health|plasmalogin.service|greenboot" "$log" | head -10 || true
         exit 0
     fi
     sleep 10
