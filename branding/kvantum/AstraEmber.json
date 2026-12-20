@@ -1,0 +1,43 @@
+{
+  "name": "AstraEmber",
+  "titlebar": {
+    "template": "WhiteSur-dark",
+    "replace": {
+      "#363636": "#1f1f23",
+      "#2d2d2d": "#18181b",
+      "#242424": "#141416",
+      "#1a1a1a": "#101012"
+    }
+  },
+  "svg": {
+    "#363636": "#1f1f23",
+    "#333333": "#1f1f23",
+    "#2d2d2d": "#18181b",
+    "#262626": "#2b2b31",
+    "#315bef": "@accent",
+    "#5294e2": "@accent"
+  },
+  "template": "WhiteSurDark",
+  "colors": {
+    "window.color": "#1f1f23",
+    "inactive.window.color": "#1f1f23",
+    "base.color": "#0e0e10",
+    "inactive.base.color": "#0e0e10",
+    "alt.base.color": "#141417",
+    "inactive.alt.base.color": "#141417",
+    "highlight.color": "#e2273c",
+    "inactive.highlight.color": "#e2273c",
+    "highlight.text.color": "#ffffff",
+    "inactive.highlight.text.color": "#ffffff",
+    "text.color": "#eeeef1",
+    "window.text.color": "#eeeef1",
+    "button.text.color": "#eeeef1",
+    "inactive.text.color": "#9d9da6",
+    "inactive.window.text.color": "#9d9da6",
+    "disabled.text.color": "#9d9da6",
+    "tooltip.base.color": "#202024",
+    "tooltip.text.color": "#eeeef1",
+    "link.color": "#ff6a7a",
+    "link.visited.color": "#c48b93"
+  }
+}

@@ -1,5 +1,6 @@
 #!/usr/bin/python3
 # Per-user defaults applied once at login (autostart): things KDE keeps per user, so /etc/xdg can't set them.
+#   Kvantum: the Astra Ember app style for new users.
 #   Dolphin, Finder-like: sidebar without the internal-drives section (system partitions) and without
 #   "Recent Locations"; icon view with the same settings in every folder.
 # Each part runs once (marker in ~/.local/state/astra/) and never undoes what the user changed later.
@@ -91,7 +92,18 @@ def dolphin_view():
         f.write("[Dolphin]\nVersion=4\nViewMode=0\nPreviewsShown=true\nSortFoldersFirst=true\n\n[Settings]\nHiddenFilesShown=false\n")
 
 
-for name, fn in (("dolphin-places-v1", dolphin_places), ("dolphin-view-v1", dolphin_view)):
+def kvantum_theme():
+    # Kvantum reads its theme only from ~/.config/Kvantum/kvantum.kvconfig; Appearance rewrites it later.
+    cfg = os.path.join(os.environ.get("XDG_CONFIG_HOME", os.path.join(home, ".config")), "Kvantum/kvantum.kvconfig")
+    if os.path.exists(cfg):
+        return
+    os.makedirs(os.path.dirname(cfg), exist_ok=True)
+    with open(cfg, "w") as f:
+        f.write("[General]\ntheme=AstraEmber\n")
+
+
+for name, fn in (("dolphin-places-v1", dolphin_places), ("dolphin-view-v1", dolphin_view),
+                 ("kvantum-theme-v1", kvantum_theme)):
     if done.get(name):
         continue
     try:

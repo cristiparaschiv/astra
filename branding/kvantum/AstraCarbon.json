@@ -1,0 +1,43 @@
+{
+  "name": "AstraCarbon",
+  "titlebar": {
+    "template": "WhiteSur-dark",
+    "replace": {
+      "#363636": "#25272b",
+      "#2d2d2d": "#202125",
+      "#242424": "#1b1c1f",
+      "#1a1a1a": "#17181b"
+    }
+  },
+  "svg": {
+    "#363636": "#25272b",
+    "#333333": "#25272b",
+    "#2d2d2d": "#202125",
+    "#262626": "#303338",
+    "#315bef": "@accent",
+    "#5294e2": "@accent"
+  },
+  "template": "WhiteSurDark",
+  "colors": {
+    "window.color": "#25272b",
+    "inactive.window.color": "#25272b",
+    "base.color": "#141518",
+    "inactive.base.color": "#141518",
+    "alt.base.color": "#1a1b1e",
+    "inactive.alt.base.color": "#1a1b1e",
+    "highlight.color": "#ff3344",
+    "inactive.highlight.color": "#ff3344",
+    "highlight.text.color": "#ffffff",
+    "inactive.highlight.text.color": "#ffffff",
+    "text.color": "#f3f3f4",
+    "window.text.color": "#f3f3f4",
+    "button.text.color": "#f3f3f4",
+    "inactive.text.color": "#a5a8ae",
+    "inactive.window.text.color": "#a5a8ae",
+    "disabled.text.color": "#a5a8ae",
+    "tooltip.base.color": "#26282c",
+    "tooltip.text.color": "#f3f3f4",
+    "link.color": "#ff6b78",
+    "link.visited.color": "#c9939a"
+  }
+}

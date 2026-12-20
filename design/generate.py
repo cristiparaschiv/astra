@@ -101,6 +101,51 @@ def konsole_profile(t: dict) -> str:
             f"[General]\nName=Astra\nParent=FALLBACK/\n")
 
 
+def kvantum_map(key: str, t: dict) -> dict:
+    """Kvantum colours for an Astra theme (applied to WhiteSur's style by /usr/libexec/astra/kvantum-theme).
+    Sidebars and toolbars use the window colour, file/list areas the base colour: they must differ so
+    the sidebar reads as separate (dark: raised surface vs view)."""
+    k, sh = t["kde"], t["shell"]
+    dark = t.get("mode", "dark") != "light"
+    window = sh["surfaceRaised"] if dark else k["windowAlt"]
+    sel_text = k.get("selectionText", "#ffffff")
+    # Title bars (Aurorae): WhiteSur's design with its greys replaced, so the title bar continues the
+    # toolbar/sidebar tone (one band, like macOS). Keys are WhiteSur's own colours.
+    titlebar = ({"template": "WhiteSur-dark", "replace": {
+                    "#363636": window,             # active title bar
+                    "#2d2d2d": k["windowAlt"],     # inactive title bar
+                    "#242424": k["window"],        # active frame edge
+                    "#1a1a1a": k["header"]}}       # inactive frame edge
+                if dark else
+                {"template": "WhiteSur", "replace": {"#f5f5f5": window}})
+    # Kvantum SVG: WhiteSur paints toolbars, panels and fields with its own greys and checks/sliders with
+    # its own blue. Replace them ("@accent" = the highlight colour, so a custom accent reaches them too).
+    svg = ({"#363636": window, "#333333": window, "#2d2d2d": k["windowAlt"], "#262626": sh["surfaceHover"],
+            "#315bef": "@accent", "#5294e2": "@accent"}
+           if dark else
+           {"#f5f5f5": window, "#0860f2": "@accent",
+            # WhiteSur light paints panels (Dolphin's sidebar, status bar) a heavy mid-grey: lighten
+            "#c8c8c8": k["windowAlt"], "#d2d2d2": k["header"]})
+    return {
+        "name": "Astra" + t["label"].replace(" ", ""),
+        "titlebar": titlebar,
+        "svg": svg,
+        "template": "WhiteSurDark" if dark else "WhiteSur",
+        "colors": {
+            "window.color": window, "inactive.window.color": window,
+            "base.color": k["view"], "inactive.base.color": k["view"],
+            "alt.base.color": k["viewAlt"], "inactive.alt.base.color": k["viewAlt"],
+            "highlight.color": k["accent"], "inactive.highlight.color": k["accent"],
+            "highlight.text.color": sel_text, "inactive.highlight.text.color": sel_text,
+            "text.color": k["text"], "window.text.color": k["text"], "button.text.color": k["text"],
+            "inactive.text.color": k["textInactive"], "inactive.window.text.color": k["textInactive"],
+            "disabled.text.color": k["textInactive"],
+            "tooltip.base.color": k["button"], "tooltip.text.color": k["text"],
+            "link.color": k["link"], "link.visited.color": k["visited"],
+        },
+    }
+
+
 (ROOT / "shell/style/Themes.qml").write_text(qml_themes())
 (ROOT / "branding/konsole").mkdir(parents=True, exist_ok=True)
 for key, t in spec["themes"].items():
@@ -110,4 +155,7 @@ default = spec["themes"][spec["default"]]
 (ROOT / "branding/konsole/Astra.profile").write_text(konsole_profile(default))
 for key, t in spec["themes"].items():
     (ROOT / f"branding/color-schemes/Astra{t['label'].replace(' ', '')}.colors").write_text(kde_scheme(key, t))
+    (ROOT / "branding/kvantum").mkdir(exist_ok=True)
+    m = kvantum_map(key, t)
+    (ROOT / f"branding/kvantum/{m['name']}.json").write_text(json.dumps(m, indent=2) + "\n")
 print("generated: shell/style/Themes.qml,", ", ".join(f"Astra{t['label'].replace(' ', '')}.colors" for t in spec["themes"].values()))

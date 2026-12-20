@@ -1,0 +1,38 @@
+{
+  "name": "AstraEmberLight",
+  "titlebar": {
+    "template": "WhiteSur",
+    "replace": {
+      "#f5f5f5": "#ecebeb"
+    }
+  },
+  "svg": {
+    "#f5f5f5": "#ecebeb",
+    "#0860f2": "@accent",
+    "#c8c8c8": "#ecebeb",
+    "#d2d2d2": "#efeeee"
+  },
+  "template": "WhiteSur",
+  "colors": {
+    "window.color": "#ecebeb",
+    "inactive.window.color": "#ecebeb",
+    "base.color": "#ffffff",
+    "inactive.base.color": "#ffffff",
+    "alt.base.color": "#f7f6f6",
+    "inactive.alt.base.color": "#f7f6f6",
+    "highlight.color": "#d11f35",
+    "inactive.highlight.color": "#d11f35",
+    "highlight.text.color": "#ffffff",
+    "inactive.highlight.text.color": "#ffffff",
+    "text.color": "#17171a",
+    "window.text.color": "#17171a",
+    "button.text.color": "#17171a",
+    "inactive.text.color": "#6b6b74",
+    "inactive.window.text.color": "#6b6b74",
+    "disabled.text.color": "#6b6b74",
+    "tooltip.base.color": "#ecebec",
+    "tooltip.text.color": "#17171a",
+    "link.color": "#b3152a",
+    "link.visited.color": "#8a4a55"
+  }
+}

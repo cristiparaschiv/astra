@@ -29,7 +29,7 @@ case "${1:-}" in
     # In the Astra session the packaged shell (astra-shell.service) runs; the dev shell replaces it until logout.
     ssh "$host" "$session_env; systemctl --user stop astra-shell 2>/dev/null; systemctl --user stop astra-dev-shell 2>/dev/null; systemctl --user reset-failed astra-dev-shell 2>/dev/null;
       systemd-run --user --unit=astra-dev-shell -p Restart=on-failure -E QT_QPA_PLATFORM=wayland -E WAYLAND_DISPLAY=\$WAYLAND_DISPLAY \
-        -E QML_IMPORT_PATH=\$HOME/astra/build/bridge/qml -E ASTRA_WALLPAPER_DIR=\$HOME/astra/branding/wallpapers \
+        -E QML_IMPORT_PATH=\$HOME/astra/build/bridge/qml -E ASTRA_WALLPAPER_DIR=\$HOME/astra/branding/wallpapers -E ASTRA_LIBEXEC=\$HOME/astra/branding/libexec -E ASTRA_KVANTUM_MAPS=\$HOME/astra/branding/kvantum -E ASTRA_KVANTUM_TEMPLATES=\$HOME/.config/Kvantum/WhiteSur -E ASTRA_AURORAE_TEMPLATES=\$HOME/.local/share/aurorae/themes \
         qs -p \$HOME/astra/$entry >/dev/null && echo 'dev shell started ($entry)'" ;;
   --logs)
     ssh "$host" "journalctl --user -u astra-dev-shell -f -o cat" ;;

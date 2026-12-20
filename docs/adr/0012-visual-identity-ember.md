@@ -24,3 +24,21 @@
   and `/etc/xdg/konsolerc`, wallpapers in `/usr/share/astra/wallpapers`.
 - **Consequences:** a light variant (PRD: "excellent dark and light themes") is still to be designed in the same
   file; non-KDE apps follow via KDE's GTK integration as far as their toolkits allow.
+
+## Addendum (2026-12-20): app style and title bars
+
+Product owner's choice after comparing refined Breeze (A) with WhiteSur (B): **B, in Astra's colours**, with a
+clear separation between sidebars and content.
+
+- **Style:** Kvantum with Astra's themes (`AstraEmber`, `AstraEmberLight`, `AstraEmberHighContrast`), built by
+  `/usr/libexec/astra/kvantum-theme` from WhiteSur-kde's Kvantum style (`whitesur-kde-theme`, pinned release)
+  and colour maps generated from `design/themes.json` (`branding/kvantum/*.json`). The builder replaces
+  WhiteSur's greys with Ember tones (sidebar = raised surface, content = view tone), recolours every blue to
+  the accent's hue (keeping each shade's lightness), and makes windows solid (WhiteSur's 25% window
+  translucency tinted sidebars with whatever was behind). System themes are built in `image/build.sh`; a
+  custom accent gets a per-user copy in `~/.config/Kvantum`.
+- **Title bars:** Aurorae themes of the same names: WhiteSur's design (traffic-light buttons, rounded corners)
+  with its greys replaced so the title bar continues the toolbar tone. Buttons on the left for the Astra and
+  macOS-like layouts, on the right for Windows-like; Appearance switches them with the layout.
+- **Dolphin:** full-width status bar (the small one truncated with Kvantum), solid file area.
+- Breeze remains installed; "As designed" app icons and Breeze are one Appearance switch away (to add).

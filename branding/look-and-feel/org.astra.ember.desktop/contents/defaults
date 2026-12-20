@@ -10,7 +10,7 @@ fixed=JetBrains Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
 Theme=WhiteSur-red-dark
 
 [kdeglobals][KDE]
-widgetStyle=Breeze
+widgetStyle=kvantum
 
 [kdeglobals][WM]
 activeFont=Inter,10,-1,5,500,0,0,0,0,0,0,0,0,0,0,1
@@ -22,8 +22,10 @@ name=default
 cursorTheme=breeze_cursors
 
 [kwinrc][org.kde.kdecoration2]
-library=org.kde.breeze
-theme=Breeze
+library=org.kde.kwin.aurorae
+theme=__aurorae__svg__AstraEmber
+ButtonsOnLeft=XIA
+ButtonsOnRight=
 
 [ksplashrc][KSplash]
 Engine=KSplashQML

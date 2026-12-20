@@ -12,6 +12,9 @@ BuildRequires:  librsvg2-tools
 Requires:       rsms-inter-fonts
 Requires:       jetbrains-mono-fonts
 Requires:       whitesur-icon-theme
+Requires:       whitesur-kde-theme
+Requires:       kvantum
+Requires:       python3
 Requires:       papirus-icon-theme
 Requires:       papirus-icon-theme-dark
 Requires:       plymouth-plugin-script
@@ -51,6 +54,10 @@ for f in astra-kdeconnect astra-user-defaults; do
     install -Dm644 xdg/autostart/$f.desktop %{buildroot}%{_sysconfdir}/xdg/autostart/$f.desktop
 done
 install -Dm644 kxmlgui/dolphin/dolphinui.rc %{buildroot}%{_datadir}/kxmlgui5/dolphin/dolphinui.rc
+# App style: colour maps (from design/generate.py) + the builder; image/build.sh makes the system themes
+install -Dm755 libexec/kvantum-theme %{buildroot}%{_libexecdir}/astra/kvantum-theme
+install -d %{buildroot}%{_datadir}/astra/kvantum
+install -m644 kvantum/AstraEmber*.json %{buildroot}%{_datadir}/astra/kvantum/
 install -m644 login/50-astra.conf %{buildroot}%{_sysconfdir}/plasmalogin.conf.d/50-astra.conf
 
 %files
@@ -61,6 +68,8 @@ install -m644 login/50-astra.conf %{buildroot}%{_sysconfdir}/plasmalogin.conf.d/
 %{_datadir}/plymouth/themes/astra
 %{_datadir}/fontconfig/conf.avail/50-astra-rendering.conf
 %{_datadir}/kxmlgui5/dolphin/dolphinui.rc
+%{_libexecdir}/astra/kvantum-theme
+%{_datadir}/astra/kvantum
 %{_sysconfdir}/fonts/conf.d/50-astra-rendering.conf
 %config(noreplace) %{_sysconfdir}/xdg/kdeglobals
 %config(noreplace) %{_sysconfdir}/xdg/ksplashrc

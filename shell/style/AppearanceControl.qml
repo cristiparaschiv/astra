@@ -118,10 +118,53 @@ Singleton {
                 + cmd.map(a => "'" + a + "'").join(" ") + "; "
                 + "/usr/libexec/plasma-changeicons '" + t.iconTheme + "'; "
                 + "mkdir -p ~/.local/share/konsole; [ -f '" + konsoleProfile + "' ] || cp /usr/share/konsole/Astra.profile '" + konsoleProfile + "' 2>/dev/null; "
-                + "kwriteconfig6 --file '" + konsoleProfile + "' --group Appearance --key ColorScheme '" + t.kdeScheme + "'"]);
+                + "kwriteconfig6 --file '" + konsoleProfile + "' --group Appearance --key ColorScheme '" + t.kdeScheme + "'; "
+                + root.appStyleCommands(t)]);
             root.appsScheme = t.kdeScheme;
         }
     }
+    // ---- App style (ADR 0012): Astra's Kvantum theme (WhiteSur style, Astra colours) + WhiteSur title bars ----
+    // Kvantum theme names match the KDE colour schemes (AstraEmber, AstraEmberLight, AstraEmberHighContrast).
+    readonly property string libexecDir: Quickshell.env("ASTRA_LIBEXEC") || "/usr/libexec/astra"
+    readonly property string kvantumMaps: Quickshell.env("ASTRA_KVANTUM_MAPS") || "/usr/share/astra/kvantum"
+    readonly property string kvantumTemplates: Quickshell.env("ASTRA_KVANTUM_TEMPLATES") || "/usr/share/Kvantum/WhiteSur"
+    function q(v) { return "'" + String(v).replace(/'/g, "") + "'"; }
+    function appStyleCommands(t) {
+        const name = t.kdeScheme;
+        const accent = Appearance.accent !== "" ? root.accentHex(Appearance.accent, t.mode) : "";
+        // A per-user copy only when it differs from the system theme (custom accent), so package updates
+        // of the system theme still reach users with the default accent.
+        const build = "python3 " + q(root.libexecDir + "/kvantum-theme") + " " + q(root.kvantumMaps + "/" + name + ".json")
+            + " --templates " + q(root.kvantumTemplates) + (accent ? " --accent " + q(accent) : "")
+            + (Quickshell.env("ASTRA_AURORAE_TEMPLATES") ? " --aurorae-templates " + q(Quickshell.env("ASTRA_AURORAE_TEMPLATES")) : "")
+            + " >/dev/null";
+        // (the per-user build also writes the title bars to ~/.local/share/aurorae; remove those too)
+        const kvantum = accent
+            ? build
+            : "if [ -d /usr/share/Kvantum/" + name + " ]; then rm -rf ~/.config/Kvantum/" + name
+              + " ~/.local/share/aurorae/themes/" + name + "; else " + build + "; fi";
+        return kvantum + "; "
+            + "kwriteconfig6 --file ~/.config/Kvantum/kvantum.kvconfig --group General --key theme " + q(name) + "; "
+            + "kwriteconfig6 --file kdeglobals --group KDE --key widgetStyle kvantum --notify; "
+            + "kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library org.kde.kwin.aurorae; "
+            + "kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme "
+            + q("__aurorae__svg__" + name) + "; "
+            + root.buttonCommands() + "qdbus-qt6 org.kde.KWin /KWin reconfigure";
+    }
+    // Window buttons: left (close, minimise, maximise) like macOS for the Astra and macOS-like layouts,
+    // right (minimise, maximise, close) for the Windows-like layout.
+    function buttonCommands() {
+        const left = DesktopLayout.taskbar ? "" : "XIA", right = DesktopLayout.taskbar ? "IAX" : "";
+        return "kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnLeft " + q(left) + "; "
+             + "kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnRight " + q(right) + "; ";
+    }
+    Connections {
+        target: DesktopLayout
+        function onLayoutChanged() {
+            if (root.manageApps) Quickshell.execDetached(["sh", "-c", root.buttonCommands() + "qdbus-qt6 org.kde.KWin /KWin reconfigure"]);
+        }
+    }
+
     function applyLockScreen() {
         Quickshell.execDetached(["kwriteconfig6", "--file", "kscreenlockerrc", "--group", "Greeter", "--group", "Wallpaper",
                                  "--group", "org.kde.image", "--group", "General", "--key", "Image", "file://" + Tokens.wallpaper]);

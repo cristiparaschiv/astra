@@ -48,4 +48,4 @@ jobs:
         # build-rpms.sh expects the repository at /src
         run: |
           ln -s "$GITHUB_WORKSPACE" /src
-          packaging/build-rpms.sh astra-shell astra-shell-bridge astra-update-agent astra-branding whitesur-icon-theme
+          packaging/build-rpms.sh astra-shell astra-shell-bridge astra-update-agent astra-branding whitesur-icon-theme whitesur-kde-theme

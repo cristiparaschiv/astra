@@ -1,2 +1,10 @@
 [Windows]
 Placement=Centered
+
+# Title bars: Astra Ember (WhiteSur design in Astra tones, made in image/build.sh), buttons on the left (Astra layout). Appearance switches light/dark and the
+# button side with the layout preset.
+[org.kde.kdecoration2]
+library=org.kde.kwin.aurorae
+theme=__aurorae__svg__AstraEmber
+ButtonsOnLeft=XIA
+ButtonsOnRight=

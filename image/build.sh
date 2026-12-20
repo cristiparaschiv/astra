@@ -12,7 +12,7 @@ set -euo pipefail
 # greenboot: boot health checks + automatic rollback (PRD H1).
 shopt -s nullglob
 astra_rpms=(/rpms/*/*.rpm)
-for want in quickshell astra-shell astra-shell-bridge astra-update-agent astra-branding whitesur-icon-theme; do
+for want in quickshell astra-shell astra-shell-bridge astra-update-agent astra-branding whitesur-icon-theme whitesur-kde-theme; do
     ls /rpms/*/"$want"-[0-9]*.rpm >/dev/null 2>&1 || { echo "missing Astra RPM: $want" >&2; exit 1; }
 done
 for i in 1 2 3; do
@@ -69,6 +69,14 @@ dracut --no-hostonly --reproducible --force --kver "$kver" "/usr/lib/modules/$kv
 # greenboot isn't enabled by preset; enabling the health check also enables the rollback
 # trigger (Also=). astra-boot-counting puts GRUB boot counting in place (see its script).
 systemctl enable greenboot-healthcheck.service astra-boot-message.service astra-boot-counting.service astra-update-agent.service astra-flathub.service astra-greeter-defaults.service
+# App style (ADR 0012): Astra's Kvantum themes = WhiteSur's style (whitesur-kde-theme) + Astra's colours
+# (maps from design/generate.py, in astra-branding). Built here because both packages are needed.
+for map in /usr/share/astra/kvantum/AstraEmber*.json; do
+    /usr/libexec/astra/kvantum-theme "$map" --templates /usr/share/Kvantum/WhiteSur --out /usr/share/Kvantum --link-svg \
+        --aurorae-templates /usr/share/aurorae/themes --aurorae-out /usr/share/aurorae/themes
+done
+ls -d /usr/share/Kvantum/AstraEmber{,Light,HighContrast} /usr/share/aurorae/themes/AstraEmber{,Light,HighContrast}
+
 # Signed updates (PRD §7.3): Astra images must be signed with Astra's key. bootc enforces this for systems
 # installed with --enforce-container-sigpolicy (tools/switch-to-astra.sh, the installer). Skipped until the
 # key exists (tools/setup-signing.sh).

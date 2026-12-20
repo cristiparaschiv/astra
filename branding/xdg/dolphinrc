@@ -3,6 +3,8 @@
 GlobalViewProps=true
 ShowSpaceInfo=false
 ShowZoomSlider=false
+# Full-width status bar (like Finder's); the small floating one cuts its text short with the Kvantum style
+ShowStatusBar=FullWidth
 RememberOpenedTabs=false
 
 [MainWindow]
