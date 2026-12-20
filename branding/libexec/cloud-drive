@@ -21,6 +21,60 @@ case "$kind" in
     *)        echo "unknown drive: $kind (onedrive, gdrive)" >&2; exit 2 ;;
 esac
 places="${XDG_DATA_HOME:-$HOME/.local/share}/user-places.xbel"
+log="${XDG_STATE_HOME:-$HOME/.local/state}/astra/cloud-drive.log"
+mkdir -p "$(dirname "$log")"
+note() { printf '%s %s\n' "$(date '+%F %T')" "$*" >>"$log"; }
+
+configure() {  # run an rclone config command non-interactively, answering every question with its default
+    CLOUD_DRIVE_LOG="$log" python3 - "$@" <<'PY'
+import json, os, subprocess, sys
+cmd, remote = sys.argv[1:], sys.argv[4]
+log = os.environ["CLOUD_DRIVE_LOG"]
+def run(args):
+    return subprocess.run(args, capture_output=True, text=True)
+
+def say(text):
+    with open(log, "a") as f:
+        f.write(text + "\n")
+
+def answers(opt):
+    """Answers to try: the default first; for a choice of drive (OneDrive lists internal drives too, which
+    Microsoft rejects), every listed drive, those labelled OneDrive first."""
+    default = opt.get("Default")
+    default = "true" if default is True else "false" if default is False else ("" if default is None else str(default))
+    ex = [e.get("Value", "") for e in opt.get("Examples") or []]
+    if opt.get("Name") == "config_driveid":
+        ex.sort(key=lambda v: 0 if "onedrive" in next((e.get("Help", "") for e in opt["Examples"] if e.get("Value") == v), "").lower() else 1)
+        return ex or [default]
+    return [default] if default != "" else (ex[:1] or [""])
+
+out = run(cmd + ["--non-interactive"])
+for _ in range(20):
+    try:
+        q = json.loads(out.stdout or "{}")
+    except json.JSONDecodeError:
+        say("  not JSON: %s | %s" % (out.stdout.strip()[-300:], out.stderr.strip()[-300:]))
+        sys.exit("rclone: " + (out.stderr or out.stdout).strip())
+    if q.get("Error"):
+        say("  error: %s" % q["Error"])
+        sys.exit("rclone: " + q["Error"])
+    state = q.get("State", "")
+    if not state:
+        sys.exit(0)
+    opt = q.get("Option") or {}
+    for ans in answers(opt):
+        say("  question %s (state %s) -> %r" % (opt.get("Name"), state, ans))
+        out = run([cmd[0], "config", "update", remote, "--continue", "--state", state, "--result", ans, "--non-interactive"])
+        try:
+            nxt = json.loads(out.stdout or "{}")
+        except json.JSONDecodeError:
+            break
+        if not nxt.get("Error") or opt.get("Name") != "config_driveid":
+            break
+        say("    rejected: %s" % nxt["Error"][:160])
+sys.exit("rclone: too many questions")
+PY
+}
 
 place() {  # add|remove the sidebar entry for ~/<remote>
     python3 - "$1" "$places" "$HOME/$remote" "$title" "$icon" <<'PY'
@@ -61,12 +115,24 @@ PY
 )
         fi
         if ! "$RCLONE" listremotes | grep -qx "$remote:"; then
+            # 1) Sign-in only: rclone authorize opens the provider's page in the browser, waits for the user,
+            #    and prints the token between two markers.
             echo "Opening $title sign-in in your browser…"
-            # a failed or cancelled sign-in must not leave a half-made account behind
+            auth=(); for kv in "${extra[@]}"; do case "$kv" in client_id=*) auth[0]=${kv#*=} ;; client_secret=*) auth[1]=${kv#*=} ;; esac; done
+            note "add $kind: authorize"
+            out=$("$RCLONE" authorize "$type" "${auth[@]}" 2>&1) || { note "authorize failed: $(tail -3 <<<"$out")"; echo "sign-in did not finish: ${out##*$'\n'}" >&2; exit 1; }
+            token=$(sed -n '/--->/,/<---End paste/p' <<<"$out" | sed '1d;$d' | tr -d '\n')
+            note "authorize done; token ${#token} chars; output lines: $(wc -l <<<"$out")"
+            [ -n "$token" ] || { note "no token found in: $(sed -E 's/"[a-z_]*token"[^,]*/<redacted>/g' <<<"$out" | tail -8)"; echo "sign-in did not finish (no token returned)" >&2; exit 1; }
+            # 2) Create the account with that token; answer the remaining questions (OneDrive: which drive)
+            #    with their defaults. A failure here must not leave a half-made account behind.
             trap '"$RCLONE" config delete "$remote" 2>/dev/null || true' EXIT
-            "$RCLONE" config create "$remote" "$type" "${extra[@]}" >/dev/null
-            "$RCLONE" config show "$remote" 2>/dev/null | grep -q '^token = ' || { echo "sign-in did not finish" >&2; exit 1; }
+            configure "$RCLONE" config create "$remote" "$type" "${extra[@]}" "token=$token" config_refresh_token=false
             trap - EXIT
+        else
+            # already signed in (e.g. an earlier attempt stopped at the follow-up questions): finish setup
+            # without a new sign-in
+            configure "$RCLONE" config update "$remote" config_refresh_token=false
         fi
         mkdir -p "$HOME/$remote"
         systemctl --user enable --now "astra-cloud@$remote.service"

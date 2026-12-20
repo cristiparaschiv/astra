@@ -59,8 +59,20 @@ PanelWindow {
         command: [page.helper, verb, kind]
         stderr: StdioCollector { id: actionErr }
         onExited: (code, exitStatus) => {
-            if (action.verb === "add" && code !== 0 && page.busyKind !== "")
-                page.message = qsTr("Couldn't connect: %1").arg(actionErr.text.trim().split("\n").pop() || qsTr("sign-in was cancelled"));
+            const d = page.drives.find(x => x.kind === action.kind);
+            if (action.verb === "add" && page.busyKind !== "") {
+                // The browser takes the screen during sign-in (this window gives up the keyboard), so the
+                // result comes as a notification too.
+                if (code === 0) {
+                    page.message = qsTr("%1 is connected: it's in Dolphin's sidebar.").arg(d.name);
+                    Quickshell.execDetached(["notify-send", "-a", "Astra", "-i", "folder-cloud", qsTr("%1 connected").arg(d.name),
+                                             qsTr("Your files are in Dolphin's sidebar.")]);
+                } else {
+                    const why = actionErr.text.trim().split("\n").pop() || qsTr("sign-in was cancelled");
+                    page.message = qsTr("Couldn't connect %1: %2").arg(d.name).arg(why);
+                    Quickshell.execDetached(["notify-send", "-a", "Astra", "-i", "dialog-warning", qsTr("Couldn't connect %1").arg(d.name), why]);
+                }
+            }
             page.busyKind = "";
             page.refresh();
         }
