@@ -1,0 +1,39 @@
+name: Installer test
+
+# Boots the interactive installer ISO like a person would and checks the graphical installer comes up and
+# waits for input. Keeps the installer log and screenshots.
+on:
+  workflow_dispatch:
+    inputs:
+      image:
+        description: "Image to put on the ISO"
+        default: ghcr.io/cristiparaschiv/astra:testing
+
+jobs:
+  installer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+      - name: Tools
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q qemu-system-x86 qemu-utils ovmf socat imagemagick >/dev/null
+          sudo chmod 666 /dev/kvm
+      - name: Interactive ISO
+        run: sudo tools/build-iso.sh "${{ inputs.image }}"
+      - name: Boot it and check the graphical installer
+        run: sudo tools/test/installer-gui-test.sh build/iso/bootiso/install.iso 420
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: installer-test
+          path: |
+            tests/installer/out/*.png
+            tests/installer/out/anaconda.log
+            tests/installer/out/serial.log
+          if-no-files-found: ignore
