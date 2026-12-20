@@ -18,8 +18,9 @@ Singleton {
     // Dock context menu: which dock item, and where (screen x of the item's centre)
     property var dockMenuItem: null
     property real dockMenuX: 0
-    function openDockMenu(item, x, screen) {
-        dockMenuItem = item; dockMenuX = x; screenName = screen; popup = "dockmenu";
+    property real dockMenuY: 0      // vertical dock: screen y of the item (menu opens beside the dock)
+    function openDockMenu(item, x, screen, y) {
+        dockMenuItem = item; dockMenuX = x; dockMenuY = y || 0; screenName = screen; popup = "dockmenu";
     }
 
     // `screen` is a screen name (string)

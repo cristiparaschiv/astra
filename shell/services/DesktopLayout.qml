@@ -24,6 +24,16 @@ Singleton {
     readonly property bool clockCentered: layout === "astra"
     readonly property int panelHeight: taskbar ? 46 : 34
 
+    // Dock edge (dock layouts only): "bottom" (default), "left" or "right".
+    readonly property var dockEdges: ["bottom", "left", "right"]
+    readonly property string dockEdge: dockEdges.indexOf(config.dockEdge) >= 0 ? config.dockEdge : "bottom"
+    readonly property bool dockVertical: dock && dockEdge !== "bottom"
+    function setDockEdge(edge) {
+        if (dockEdges.indexOf(edge) < 0 || edge === config.dockEdge) return;
+        config.dockEdge = edge;
+        store.writeAdapter();
+    }
+
     function setLayout(key) {
         if (!presets[key] || key === config.layout) return;
         config.layout = key;
@@ -38,6 +48,7 @@ Singleton {
             id: config
             property int schema: 1
             property string layout: ""
+            property string dockEdge: ""
         }
     }
 }

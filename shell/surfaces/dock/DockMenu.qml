@@ -16,11 +16,16 @@ PanelWindow {
     readonly property var appActions: item && item.entry ? item.entry.actions : []
 
     visible: open
-    anchors { bottom: true; left: true }
+    // Bottom dock / taskbar: above the item. Side dock: beside the dock, level with the item.
+    readonly property string edge: DesktopLayout.taskbar ? "bottom" : DesktopLayout.dockEdge
+    readonly property int dockThickness: Tokens.dockIconSize + Tokens.spaceMd + Tokens.dockPadding * 2 + Tokens.dockMargin + Tokens.spaceSm
+    anchors { bottom: edge === "bottom"; left: edge !== "right"; right: edge === "right"; top: edge !== "bottom" }
     margins {
-        bottom: DesktopLayout.taskbar ? DesktopLayout.panelHeight + Tokens.spaceSm
-              : Tokens.dockIconSize + Tokens.spaceMd + Tokens.dockPadding * 2 + Tokens.dockMargin + Tokens.spaceSm
-        left: Math.max(Tokens.spaceSm, ShellState.dockMenuX - implicitWidth / 2)
+        bottom: edge !== "bottom" ? 0 : DesktopLayout.taskbar ? DesktopLayout.panelHeight + Tokens.spaceSm : dockThickness
+        left: edge === "bottom" ? Math.max(Tokens.spaceSm, ShellState.dockMenuX - implicitWidth / 2)
+            : edge === "left" ? dockThickness : 0
+        right: edge === "right" ? dockThickness : 0
+        top: edge === "bottom" ? 0 : Math.max(Tokens.spaceSm, ShellState.dockMenuY - implicitHeight / 2)
     }
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "astra-dockmenu"

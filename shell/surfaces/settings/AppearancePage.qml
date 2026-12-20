@@ -291,6 +291,34 @@ PanelWindow {
                         }
                     }
                 }
+                // Dock position (layouts with a dock)
+                RowLayout {
+                    visible: DesktopLayout.dock
+                    spacing: Tokens.spaceSm
+                    Text { text: qsTr("Dock position"); color: Tokens.text; font.pixelSize: Tokens.fontMd; font.weight: Font.DemiBold; Layout.rightMargin: Tokens.spaceMd }
+                    Repeater {
+                        model: [{ label: qsTr("Bottom"), key: "bottom" }, { label: qsTr("Left"), key: "left" }, { label: qsTr("Right"), key: "right" }]
+                        delegate: Rectangle {
+                            id: de
+                            required property var modelData
+                            readonly property bool selected: DesktopLayout.dockEdge === modelData.key
+                            implicitWidth: deLabel.implicitWidth + 28; implicitHeight: 34
+                            radius: Tokens.radiusSm
+                            color: selected ? Tokens.accent : (deMouse.containsMouse ? Tokens.surfaceHover : Tokens.surfaceRaised)
+                            Text { id: deLabel; anchors.centerIn: parent; text: de.modelData.label; color: de.selected ? Tokens.textOnAccent : Tokens.text; font.pixelSize: Tokens.fontMd }
+                            activeFocusOnTab: visible
+                            Keys.onReturnPressed: DesktopLayout.setDockEdge(de.modelData.key)
+                            Keys.onSpacePressed: DesktopLayout.setDockEdge(de.modelData.key)
+                            Accessible.role: Accessible.RadioButton
+                            Accessible.ignored: !visible
+                            Accessible.name: qsTr("Dock position: %1").arg(de.modelData.label)
+                            Accessible.checked: de.selected
+                            FocusRing {}
+                            MouseArea { id: deMouse; anchors.fill: parent; hoverEnabled: true; onClicked: DesktopLayout.setDockEdge(de.modelData.key) }
+                        }
+                    }
+                }
+
                 // ---- Apps ----
                 SectionTitle { text: qsTr("Apps") }
                 RowLayout {
